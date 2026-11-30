@@ -2,8 +2,8 @@
 id: 2026-11-30-apps-worker-upload
 titulo: apps/worker com Procrastinate e envio de documentos pela API
 trilha: padrao
-estado: proposta
-aprovacao: null
+estado: aprovada
+aprovacao: { por: humano, em: 2026-11-30, palavras: "aprovo, porém, só documente" }
 ---
 
 ## Por quê
@@ -34,8 +34,10 @@ O chat pela API (mudança `2026-11-26-apps-api-autenticacao`) só consulta docum
 - **Carga no Postgres**: fila, linhagem e API no mesmo banco (limite aceito na ADR-0012, com critério de revisão).
 - **Custo das APIs**: cada documento gera um embedding por chunk e chamadas ao juiz de injeção nos chunks suspeitos.
 
-## Esclarecer
+## Esclarecido (humano, G1, 2026-11-30)
 
-- [ESCLARECER: tamanho máximo do arquivo enviado. Proposta: 20 MiB, configurável.]
-- [ESCLARECER: onde guardar o arquivo até o worker processar. Opções: (a) bytes numa tabela do Postgres da aplicação, apagados quando a ingestão termina (backup único, sem volume novo); (b) diretório local montado como volume, compartilhado entre API e worker. Proposta: (a).]
-- [ESCLARECER: limite de envios por usuário. Proposta: 10 por hora e no máximo 2 ingestões simultâneas por usuário, configuráveis.]
+- Tamanho máximo do arquivo: **20 MiB**, configurável.
+- Armazenamento até o processamento: **bytes no Postgres da aplicação**, apagados quando a ingestão termina.
+- Limite por usuário: **10 envios por hora e 2 ingestões simultâneas**, configuráveis.
+- Dependência `procrastinate` aprovada junto com a proposta.
+- "Só documente": nesta etapa só delta, design e tarefas; nenhuma tarefa é despachada sem permissão específica (G2).
