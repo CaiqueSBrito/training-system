@@ -1,5 +1,7 @@
 [tool.uv.workspace]
 members = ["packages/*", "apps/*", "tools/*", "evals"]
+# A apps/web é Node (ADR-0013), fora do workspace Python.
+exclude = ["apps/web"]
 
 [tool.uv]
 # Carência de 7 dias para versões novas (ADR-0007).
@@ -10,3 +12,4 @@ dev = ["pytest>=8"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "apps", "tools", "evals"]
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "apps/web"]
