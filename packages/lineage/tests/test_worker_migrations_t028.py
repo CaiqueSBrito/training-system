@@ -32,7 +32,7 @@ def worker_migration_database():
 def snapshot(engine, tables):
     with engine.connect() as conn:
         return (conn.scalar(text('SELECT version_num FROM alembic_version')),
-                inspect(conn).get_table_names(),
+                sorted(inspect(conn).get_table_names()),
                 {table: conn.execute(text(f'SELECT * FROM {table} ORDER BY 1')).all() for table in tables})
 
 

@@ -1,0 +1,6 @@
+Decisão: opção 1 pelo coordenador por delegação humana registrada em governanca/progresso/progresso.md, 2026-12-01.
+Arquivo: packages/lineage/tests/test_worker_migrations_t028.py
+Única mudança: linha 35, inspect(conn).get_table_names() -> sorted(inspect(conn).get_table_names()).
+SHA-256 antigo: 93d860e925b99d6cd55300eb11bd133d5d6090122d779cdbd354de53f877b429
+SHA-256 novo: ed2019c26bb3feead76d49d243f88e98ca778eab67b0fe51aae609eb2f440345
+Motivo: comparar o conjunto estável de tabelas sem depender da ordem incidental do catálogo, preservando todas as demais verificações e dados.
