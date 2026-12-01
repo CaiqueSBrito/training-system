@@ -1,0 +1,4 @@
+Status: Passou
+Bancos descartáveis remanescentes: []
+Containers descartáveis remanescentes: []
+Somente recursos próprios foram removidos pelos finally dos fixtures.

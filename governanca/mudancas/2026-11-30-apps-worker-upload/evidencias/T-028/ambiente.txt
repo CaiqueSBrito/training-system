@@ -1,0 +1,11 @@
+Status: Passou
+uv lock: exit 0; uv sync --all-packages: exit 0
+Carência: exclude-newer = 7 days mantida, sem override
+Versões existentes alteradas: {}
+Pacotes adicionados:
+asgiref==3.13.0 | publicação: 2026-10-23T08:13:14.715Z
+croniter==7.0.0 | publicação: 2026-11-09T06:52:40.106Z
+procrastinate==3.12.0 | publicação: 2026-11-19T00:22:26.76Z
+psycopg-pool==3.3.3 | publicação: 2026-09-22T15:53:24.947Z
+training-worker==0.1.0 | publicação: workspace local
+uv run validar-governanca: exit 0; governança OK: 8 mudanças, 29 tarefas, 28 requisitos vivos

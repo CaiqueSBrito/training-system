@@ -1,0 +1,788 @@
+T-028 fase 1 / G3
+Comando: uv run pytest apps/worker/tests packages/lineage/tests/test_worker_migrations_t028.py -q --tb=short
+FFFFFFFFFFFFFFEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFF           [100%]
+==================================== ERRORS ====================================
+_______ ERROR at setup of test_WRK_JOB_001_durable_across_stopped_worker _______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_WRK_ING_001_reuse_version_chunks_points_and_chat_scope _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[0] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[1] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[2] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[3] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[4] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[5] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[6] ____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_______ ERROR at setup of test_WRK_JOB_001_last_transient_deletes_bytes ________
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+__ ERROR at setup of test_WRK_JOB_001_permanent_no_retry_sanitized[permanent] __
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_____ ERROR at setup of test_WRK_JOB_001_permanent_no_retry_sanitized[bug] _____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_______ ERROR at setup of test_WRK_JOB_001_retry_strategy_only_transient _______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_____ ERROR at setup of test_WRK_JOB_001_retry_queue_persisted_until_final _____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_DOC_ENV_003_worker_refuses_before_ingestion[executable-formato_nao_suportado] _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_DOC_ENV_003_worker_refuses_before_ingestion[zip_bomb-pacote_excede_limites] _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_DOC_ENV_003_worker_refuses_before_ingestion[bad_crc-arquivo_invalido] _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_____ ERROR at setup of test_DOC_ARM_001_injection_refusal_clears_content ______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+____ ERROR at setup of test_WRK_JOB_001_exhausted_before_claim[pendente-8] _____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+___ ERROR at setup of test_WRK_JOB_001_exhausted_before_claim[processando-8] ___
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+__ ERROR at setup of test_WRK_JOB_001_terminal_before_claim_and_obsolete_job ___
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_______ ERROR at setup of test_WRK_REC_001_no_duplicate_active_job[todo] _______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+______ ERROR at setup of test_WRK_REC_001_no_duplicate_active_job[doing] _______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_WRK_REC_001_requeue_missing_bounded_and_fenced[pendente] _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_WRK_REC_001_requeue_missing_bounded_and_fenced[processando] _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_______ ERROR at setup of test_WRK_REC_001_requeued_request_is_processed _______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_____ ERROR at setup of test_WRK_REC_001_concurrent_reconcilers_single_job _____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_ ERROR at setup of test_WRK_REC_001_periodic_registration_and_stalled_heartbeat _
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+______ ERROR at setup of test_WRK_JOB_001_enqueue_rolls_back_with_request ______
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+_____ ERROR at setup of test_DOC_ENV_003_worker_uses_configured_zip_limits _____
+apps/worker/tests/test_worker_documentos.py:68: in product
+    runtime = import_module('training_worker.app')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.app'
+=================================== FAILURES ===================================
+___________________ test_WRK_JOB_001_config_defaults_and_env ___________________
+apps/worker/tests/test_worker_config.py:9: in test_WRK_JOB_001_config_defaults_and_env
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+________ test_WRK_JOB_001_config_refuses_invalid[0-WORKER_CONCURRENCY] _________
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+_____ test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_ENTRADAS] ______
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+____ test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_TOTAL_BYTES] ____
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+_______ test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_RAZAO] _______
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+________ test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_CONCURRENCY] ________
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+_____ test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_ENTRADAS] _____
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+___ test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_TOTAL_BYTES] ____
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+______ test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_RAZAO] _______
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+_____ test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_CONCURRENCY] ______
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+__ test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_ENTRADAS] ___
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+_ test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_TOTAL_BYTES] _
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+____ test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_RAZAO] ____
+apps/worker/tests/test_worker_config.py:31: in test_WRK_JOB_001_config_refuses_invalid
+    config = import_module('training_worker.config')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1333: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'training_worker.config'
+________________ test_WRK_JOB_001_startup_refuses_old_revision _________________
+apps/worker/tests/test_worker_config.py:38: in test_WRK_JOB_001_startup_refuses_old_revision
+    from training_worker.config import WorkerSettings
+E   ModuleNotFoundError: No module named 'training_worker.config'
+________________ test_WRK_JOB_001_linear_head_and_frozen_schema ________________
+packages/lineage/tests/test_worker_migrations_t028.py:57: in test_WRK_JOB_001_linear_head_and_frozen_schema
+    assert script.get_heads() == ['0008']
+E   AssertionError: assert ['0006'] == ['0008']
+E     
+E     At index 0 diff: '0006' != '0008'
+E     Use -v to get more diff
+___________ test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006 ____________
+packages/lineage/tests/test_worker_migrations_t028.py:74: in test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006
+    migrate(engine, '0007')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+__________ test_WRK_JOB_001_downgrade_0007_refuses_active_queue[todo] __________
+packages/lineage/tests/test_worker_migrations_t028.py:92: in test_WRK_JOB_001_downgrade_0007_refuses_active_queue
+    migrate(engine, '0007')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_________ test_WRK_JOB_001_downgrade_0007_refuses_active_queue[doing] __________
+packages/lineage/tests/test_worker_migrations_t028.py:92: in test_WRK_JOB_001_downgrade_0007_refuses_active_queue
+    migrate(engine, '0007')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_______ test_DOC_ARM_001_downgrade_0008_refuses_any_user_request[False] ________
+packages/lineage/tests/test_worker_migrations_t028.py:104: in test_DOC_ARM_001_downgrade_0008_refuses_any_user_request
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+________ test_DOC_ARM_001_downgrade_0008_refuses_any_user_request[True] ________
+packages/lineage/tests/test_worker_migrations_t028.py:104: in test_DOC_ARM_001_downgrade_0008_refuses_any_user_request
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[DELETE FROM document_request_content] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request_content SET content=convert_to('corrupted','UTF8')] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET owner_id='different'] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET sha256=repeat('b',64)] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET size_bytes=99] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET filename='../unsafe.md'] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET requeues=4] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET state='recusado',reason='erro_interno',finished_at=now()] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET state='falhou',reason='erro_interno',finished_at=now()] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[DELETE FROM document_request] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_ test_DOC_ARM_001_database_rejects_inconsistent_commit[TRUNCATE document_request CASCADE] _
+packages/lineage/tests/test_worker_migrations_t028.py:136: in test_DOC_ARM_001_database_rejects_inconsistent_commit
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+_________ test_DOC_ARM_001_terminal_immutable_and_bytes_cannot_return __________
+packages/lineage/tests/test_worker_migrations_t028.py:148: in test_DOC_ARM_001_terminal_immutable_and_bytes_cannot_return
+    migrate(engine, '0008')
+packages/lineage/src/training_lineage/migration.py:32: in migrate
+    raise ValueError('Revisão de migração inválida') from None
+E   ValueError: Revisão de migração inválida
+=========================== short test summary info ============================
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_defaults_and_env
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[0-WORKER_CONCURRENCY]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_ENTRADAS]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_TOTAL_BYTES]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[0-WORKER_DOCX_MAX_RAZAO]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_CONCURRENCY]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_ENTRADAS]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_TOTAL_BYTES]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[-1-WORKER_DOCX_MAX_RAZAO]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_CONCURRENCY]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_ENTRADAS]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_TOTAL_BYTES]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_config_refuses_invalid[invalid-WORKER_DOCX_MAX_RAZAO]
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_startup_refuses_old_revision
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_linear_head_and_frozen_schema
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_downgrade_0007_refuses_active_queue[todo]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_downgrade_0007_refuses_active_queue[doing]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_downgrade_0008_refuses_any_user_request[False]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_downgrade_0008_refuses_any_user_request[True]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[DELETE FROM document_request_content]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request_content SET content=convert_to('corrupted','UTF8')]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET owner_id='different']
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET sha256=repeat('b',64)]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET size_bytes=99]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET filename='../unsafe.md']
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET requeues=4]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET state='recusado',reason='erro_interno',finished_at=now()]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[UPDATE document_request SET state='falhou',reason='erro_interno',finished_at=now()]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[DELETE FROM document_request]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_database_rejects_inconsistent_commit[TRUNCATE document_request CASCADE]
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_DOC_ARM_001_terminal_immutable_and_bytes_cannot_return
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_durable_across_stopped_worker
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_ING_001_reuse_version_chunks_points_and_chat_scope
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[0]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[1]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[2]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[3]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[4]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[5]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_DOC_ARM_001_transient_keeps_bytes[6]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_last_transient_deletes_bytes
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_permanent_no_retry_sanitized[permanent]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_permanent_no_retry_sanitized[bug]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_retry_strategy_only_transient
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_retry_queue_persisted_until_final
+ERROR apps/worker/tests/test_worker_documentos.py::test_DOC_ENV_003_worker_refuses_before_ingestion[executable-formato_nao_suportado]
+ERROR apps/worker/tests/test_worker_documentos.py::test_DOC_ENV_003_worker_refuses_before_ingestion[zip_bomb-pacote_excede_limites]
+ERROR apps/worker/tests/test_worker_documentos.py::test_DOC_ENV_003_worker_refuses_before_ingestion[bad_crc-arquivo_invalido]
+ERROR apps/worker/tests/test_worker_documentos.py::test_DOC_ARM_001_injection_refusal_clears_content
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_exhausted_before_claim[pendente-8]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_exhausted_before_claim[processando-8]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_terminal_before_claim_and_obsolete_job
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_no_duplicate_active_job[todo]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_no_duplicate_active_job[doing]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_requeue_missing_bounded_and_fenced[pendente]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_requeue_missing_bounded_and_fenced[processando]
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_requeued_request_is_processed
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_concurrent_reconcilers_single_job
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_REC_001_periodic_registration_and_stalled_heartbeat
+ERROR apps/worker/tests/test_worker_documentos.py::test_WRK_JOB_001_enqueue_rolls_back_with_request
+ERROR apps/worker/tests/test_worker_documentos.py::test_DOC_ENV_003_worker_uses_configured_zip_limits
+32 failed, 30 errors in 7.97s
+
+Exit code: 1
+Duração: 9.53s
+Status: Falhou

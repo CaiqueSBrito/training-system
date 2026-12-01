@@ -1,0 +1,20 @@
+[project]
+name = "training-worker"
+version = "0.1.0"
+description = "Worker de ingestão durável (ADR-0012)."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "procrastinate==3.12.0",
+    "training-contracts",
+    "training-lineage",
+    "training-ingestion",
+]
+
+[tool.uv.sources]
+training-contracts = { workspace = true }
+training-lineage = { workspace = true }
+training-ingestion = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
