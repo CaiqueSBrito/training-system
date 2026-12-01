@@ -327,7 +327,7 @@ def reconciliar_pedidos(connection, *, max_requeues: int = 3, limit: int = 100) 
 - os estados e motivos são gravados pelo worker, conferidos pelo banco e expostos pela API: uma só enumeração;
 - a validação de formato é usada pela API e pelo worker (ADR-0010 item 4).
 
-Nada existente muda: `__init__.py` não reexporta o módulo novo (import por `training_contracts.documentos`), e nenhum contrato atual é editado. Consumidores a avisar: `rag-backend` (T-028, T-029) e, quando existir, `frontend` (tipos do OpenAPI).
+Nenhum contrato atual é editado; o `__init__.py` só ganha a reexportação dos nomes do módulo novo (pedido do orquestrador na fase 2 da T-027), que também segue importável por `training_contracts.documentos`. Consumidores a avisar: `rag-backend` (T-028, T-029) e, quando existir, `frontend` (tipos do OpenAPI).
 
 ## Consequências
 

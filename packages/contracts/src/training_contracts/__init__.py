@@ -16,6 +16,21 @@ from training_contracts.chat import (
     Source,
 )
 from training_contracts.comum import BloomLevel, Intent, MotivoRejeicao, RetrievalMode
+from training_contracts.documentos import (
+    MOTIVOS_FALHOU,
+    MOTIVOS_RECUSADO,
+    DocumentoPedido,
+    EstadoPedido,
+    FormatoDocumento,
+    FormatoRecusado,
+    LimitesDocx,
+    ListaDocumentos,
+    MotivoPedido,
+    MotivoRecusaEnvio,
+    RecusaEnvio,
+    detectar_formato,
+    normalizar_nome_arquivo,
+)
 from training_contracts.geracao import (
     Citation,
     ContextChunk,
@@ -70,6 +85,19 @@ from training_contracts.vereditos import (
 )
 
 __all__ = [
+    "MOTIVOS_FALHOU",
+    "MOTIVOS_RECUSADO",
+    "DocumentoPedido",
+    "EstadoPedido",
+    "FormatoDocumento",
+    "FormatoRecusado",
+    "LimitesDocx",
+    "ListaDocumentos",
+    "MotivoPedido",
+    "MotivoRecusaEnvio",
+    "RecusaEnvio",
+    "detectar_formato",
+    "normalizar_nome_arquivo",
     "CanonicalTextRecord",
     "CanonicalSpan",
     "ChunkProvenanceRecord",
