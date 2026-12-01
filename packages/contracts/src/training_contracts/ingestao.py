@@ -21,6 +21,7 @@ SafeId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$")]
 ErrorCode = Literal[
     "provider", "invalid_output", "timeout", "configuration", "storage",
     "conflict", "stale_generation", "legacy_insufficient", "index_divergent",
+    "internal",  # falha não reconhecida (bug): sem nova tentativa (T-028, decisão humana)
 ]
 ReasonCode = Literal[
     "suspected", "rule_block", "judge_block", "judge_release", "no_suspicion",

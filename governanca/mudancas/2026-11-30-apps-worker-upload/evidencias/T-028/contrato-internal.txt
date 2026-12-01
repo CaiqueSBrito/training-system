@@ -1,0 +1,14 @@
+# T-028 — ErrorCode 'internal' (papel arquiteto)
+# comando: uv run pytest packages/contracts -q
+# data: 2026-12-01T20:47:50Z
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+........................................................................ [100%]
+360 passed in 0.26s
+# exit: 0
+# sha256 dos casos (congelados inalterados; arquivo novo por último):
+301b53f74dac9948cef2bee056fb0857bb6b12a41bbddb28f61ec3afb0415c5d  packages/contracts/tests/test_documentos.py
+514efb9d1c8c994344cf98b75b3338e7c6e3b7b377ff785758f60c967f25f2f3  packages/contracts/tests/test_ressalvas_contratos.py
+2b7794c845da8777bbb661e30d54b79b176658e435bc1f8540eb7caa959ffef2  packages/contracts/tests/test_ingestao_error_code.py
