@@ -1,0 +1,17 @@
+{
+  "status": "Passou",
+  "fonte_aponta_versao_ingerida": true,
+  "itens": 1,
+  "citacoes": 2,
+  "paragrafos_estudo": 4,
+  "tamanho_bytes": 1318,
+  "reranker": {
+    "status": "Não se aplica",
+    "motivo": "Modo cobertura não executa reranking temático",
+    "score": null
+  },
+  "consultas_reescritas": [
+    "estrutura e composição da membrana celular",
+    "funções da membrana plasmática"
+  ]
+}

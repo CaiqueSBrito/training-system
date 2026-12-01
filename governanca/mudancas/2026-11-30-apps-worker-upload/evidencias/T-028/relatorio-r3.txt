@@ -1,0 +1,54 @@
+T-028 — fechamento R3
+
+1. Alteração autorizada do caso G3: Passou.
+Decisão do coordenador por delegação humana de 2026-12-01 registrada em
+progresso.md: apenas linha 35 de snapshot(), sorted(inspect(conn).get_table_names()).
+Nenhuma outra linha desse arquivo foi alterada. SHA antigo/novo e motivo em
+alteracao-caso-ordenacao.txt; hashes dos quatro arquivos em casos-intactos-r3.txt.
+Três arquivos conservam exatamente o hash original; o quarto tem o novo hash
+ed2019c26bb3feead76d49d243f88e98ca778eab67b0fe51aae609eb2f440345.
+
+2. Focal única dos oito casos: Passou.
+pytest-focal-migracoes-r2.txt: exit 0, 8 passed em 2,27 s.
+A focal r1 e a suíte original ficaram preservadas, sem reinterpretar suas falhas.
+
+3. Prova real única R3: Passou.
+real-r3/manifest.json, SHA-256 e33665128db53d1dfff687ebeac4929b734adfa2fe2a576a72cd0b28de13b34b.
+Run 5fd7511312904198af523c95ff00f74e; pedido 919dfec8-7816-4e89-b63f-29d374691b70.
+Documento Markdown sintético de quatro parágrafos sobre membrana celular,
+1318 bytes, sem dados pessoais; hash fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa.
+Worker real, ingestão real, modelos configurados do .env, Postgres e Qdrant reais
+descartáveis; sem dublês nem mudança de produto/modelo/prompt/cutoff.
+Uma execução de worker e uma de training-chat, sem reenfileiramento ou nova
+tentativa do job; attempts=1 ao concluir a primeira execução na Procrastinate.
+Pedido pronto, job succeeded, bytes apagados, 1 chunk, 1 ponto.
+Versão c9b34e6c-2c26-4688-8edb-04cc8535b9c3.
+Chat do mesmo dono: exit 0, status ok, 1 flashcard, 2 citações, 1 turno.
+A fonte aponta exatamente para a versão ingerida, validada em verificacao.json.
+Autorização preservada: ready, allowed=true, decisão e ack com revisão 2.
+Langfuse desligado; credenciais não impressas nem copiadas para arquivo novo.
+
+4. Plano/reranker capturados: Passou; score temático Não se aplica.
+chat-registros.json guarda classificação gerar_flashcards/modo cobertura, as
+consultas reescritas reais e o candidato selecionado. Score e cutoff aplicados
+são null, pois cobertura não executa E6 temático. Não foi inventado score nem
+executado reranking adicional para produzir um número. O manifesto de calibração
+continua nos diagnósticos como configuração disponível, sem aplicação nesta prova.
+Consultas: ["estrutura e composição da membrana celular", "funções da membrana plasmática"].
+
+5. Limpeza: Passou.
+Manifesto confirma remoção do banco e container próprios; limpeza-r3.json confirma
+que não restaram recursos próprios desses prefixos. Infra compartilhada preservada.
+
+6. Governança: Passou.
+validador-r3.txt: governança OK: 9 mudança(s), 31 tarefa(s), 28 requisito(s) na spec viva.
+Nenhum código de produto foi alterado nesta rodada; somente o caso autorizado,
+o material do roteiro e os artefatos de prova. Sem commit/push/merge/deploy.
+
+Limites: este complemento não é uma nova suíte integral nem reverte o status
+Falhou da suíte original. HTTP 503 dos casos reais antigos não foi repetido;
+C13 permaneceu falha pré-existente demonstrada no baseline f17a7b7. A real-r2
+continua registrada como conteudo_insuficiente e sua nota/consultas históricas não
+foram recuperadas retroativamente. R3 valida a integração pelo modo cobertura,
+sem alegar qualidade geral do reranking ou prontidão de deploy. Revisão independente,
+revisão de segurança e aceite do gate final pertencem ao fluxo do coordenador.

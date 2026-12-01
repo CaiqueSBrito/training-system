@@ -1,0 +1,6 @@
+Comando: uv run pytest apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_startup_refuses_old_revision packages/lineage/tests/test_auth_migration.py::test_auth_head_is_0008_and_occupied_downgrade_preserves_data packages/lineage/tests/test_chat.py::test_downgrade_preserves_history packages/lineage/tests/test_lineage.py::test_ING_LIN_001_migration_upgrade_downgrade_empty_database packages/lineage/tests/test_lineage.py::test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_empty_downgrade_preserves_0002_and_protections packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_history_refuses_downgrade_before_any_drop packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006 -q
+........                                                                 [100%]
+8 passed in 2.27s
+
+Exit code: 0
+Status: Passou

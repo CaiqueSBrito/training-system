@@ -24,9 +24,25 @@ from training_llm import read_settings
 
 BASE = Path('governanca/mudancas/2026-11-30-apps-worker-upload/evidencias/T-028/real')
 MESSAGE = 'Gere 1 flashcard em modo cobertura, cobrindo o documento inteiro fornecido sobre membrana celular.'
-CONTENT = ('# Membrana celular\n\nA membrana celular delimita a célula e regula a entrada e a saída de '
-           'substâncias. A bicamada de fosfolipídios forma uma barreira seletiva. Proteínas de '
-           'membrana transportam moléculas específicas e recebem sinais do ambiente.\n').encode()
+CONTENT = ('# Membrana celular\n\n'
+    'A membrana celular delimita a célula e separa o citoplasma do meio externo. '
+    'Ela regula a entrada e a saída de substâncias e ajuda a manter condições '
+    'adequadas para as reações metabólicas. Essa permeabilidade seletiva permite '
+    'controlar a composição interna sem isolar completamente a célula.\n\n'
+    'A estrutura básica da membrana é uma bicamada de fosfolipídios. As regiões '
+    'hidrofílicas dessas moléculas ficam voltadas para os meios aquosos, enquanto '
+    'as regiões hidrofóbicas ficam no interior da bicamada. Essa organização '
+    'forma uma barreira que dificulta a passagem livre de íons e moléculas polares.\n\n'
+    'Proteínas inseridas na membrana participam do transporte de substâncias. '
+    'Canais permitem a passagem de determinados íons, e proteínas carreadoras '
+    'transportam moléculas específicas. No transporte passivo, o deslocamento '
+    'acompanha o gradiente de concentração; no transporte ativo, pode ocorrer '
+    'contra esse gradiente com gasto de energia.\n\n'
+    'A membrana também participa da comunicação celular. Receptores reconhecem '
+    'sinais do ambiente e iniciam respostas dentro da célula. Componentes da '
+    'superfície ajudam no reconhecimento entre células e na adesão aos tecidos. '
+    'Transporte seletivo, comunicação e delimitação atuam juntos na manutenção '
+    'do funcionamento celular.\n').encode()
 
 
 def main():

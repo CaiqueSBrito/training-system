@@ -1,0 +1,44 @@
+{
+  "inicio": "2026-12-01T23:38:19.275938+00:00",
+  "run_id": "5fd7511312904198af523c95ff00f74e",
+  "status": "Passou",
+  "owner": "t028-owner-5fd7511312904198af523c95ff00f74e",
+  "database": "test_t028_real_5fd7511312904198af523c95ff00f74e",
+  "container": "test-t028-real-qdrant-5fd7511312904198af523c95ff00f74e",
+  "sha256": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+  "worker_execucoes": 1,
+  "chat_execucoes": 1,
+  "langfuse": false,
+  "repeticao_para_obter_sucesso": false,
+  "roundtrip_esquema_vazio": "Passou",
+  "prompt_source": "offline (ADR-0016; explícito só no subprocesso)",
+  "mensagem_chat": "Gere 1 flashcard em modo cobertura, cobrindo o documento inteiro fornecido sobre membrana celular.",
+  "request_id": "919dfec8-7816-4e89-b63f-29d374691b70",
+  "job_id": 1,
+  "worker_exit": 0,
+  "pedido": {
+    "state": "pronto",
+    "reason": null,
+    "document_version_id": "c9b34e6c-2c26-4688-8edb-04cc8535b9c3",
+    "requeues": 0
+  },
+  "job": {
+    "status": "succeeded",
+    "attempts": 1
+  },
+  "bytes_presentes": false,
+  "escopo_mesmo_dono": [
+    "c9b34e6c-2c26-4688-8edb-04cc8535b9c3"
+  ],
+  "chunks": 1,
+  "pontos": 1,
+  "chat_exit": 0,
+  "chat_status": "ok",
+  "citacoes": 2,
+  "turnos": 1,
+  "limpeza": {
+    "database_removido": true,
+    "container_removido": true
+  },
+  "fim": "2026-12-01T23:38:54.550121+00:00"
+}
