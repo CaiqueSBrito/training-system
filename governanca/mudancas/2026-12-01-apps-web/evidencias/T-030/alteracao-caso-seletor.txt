@@ -1,0 +1,53 @@
+Autorização: decisão do coordenador (msg_8566d960808a, delegação humana 2026-12-01)
+Arquivo: apps/web/e2e/conta.spec.ts
+sha256_antigo: a21df9a566ce93643fc8e1648e4ff8ca7d469ace6b0d7d6cc759b36de950cc97
+sha256_novo:   8c0135d63dfb4a229da29f34b4a27e12328269214d1190acfdaf6b56802e28f6
+
+=== diff -u ===
+--- a/apps/web/e2e/conta.spec.ts
++++ b/apps/web/e2e/conta.spec.ts
+@@ -85,13 +85,13 @@
+     await page.getByLabel(/e-mail/i).fill(emailUnico("nao-existe"));
+     await page.getByLabel(/senha/i).fill("qualquer-senha-123");
+     await page.getByRole("button", { name: /entrar/i }).click();
+-    const msgInexistente = (await page.getByRole("alert").textContent())?.trim();
++    const msgInexistente = (await page.getByRole("main").getByRole("alert").textContent())?.trim();
+ 
+     await page.goto("/entrar");
+     await page.getByLabel(/e-mail/i).fill(email);
+     await page.getByLabel(/senha/i).fill("senha-errada-123456");
+     await page.getByRole("button", { name: /entrar/i }).click();
+-    const msgSenhaErrada = (await page.getByRole("alert").textContent())?.trim();
++    const msgSenhaErrada = (await page.getByRole("main").getByRole("alert").textContent())?.trim();
+ 
+     expect(msgInexistente).toBeTruthy();
+     expect(msgInexistente).toBe(msgSenhaErrada);
+@@ -107,11 +107,16 @@
+     for (let i = 0; i < 4; i++) {
+       await page.getByLabel(/e-mail/i).fill(email);
+       await page.getByLabel(/senha/i).fill(`senha-incorreta-${i}-12345`);
+-      await page.getByRole("button", { name: /entrar/i }).click();
+-      await expect(page.getByRole("alert")).toBeVisible();
++      await Promise.all([
++        page.waitForResponse(
++          (resp) => resp.url().includes("/api/auth/login") && resp.request().method() === "POST",
++        ),
++        page.getByRole("button", { name: /entrar/i }).click(),
++      ]);
++      await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+     }
+ 
+-    const texto = (await page.getByRole("alert").textContent()) ?? "";
++    const texto = (await page.getByRole("main").getByRole("alert").textContent()) ?? "";
+     expect(texto).toMatch(/mais tarde|tentativas/i);
+     expect(texto).not.toMatch(/não existe|cadastrad|encontrad/i);
+   });
+@@ -139,7 +144,7 @@
+     await page.getByLabel(/e-mail/i).fill(email);
+     await page.getByLabel(/senha/i).fill(SENHA_INICIAL);
+     await page.getByRole("button", { name: /entrar/i }).click();
+-    await expect(page.getByRole("alert")).toBeVisible();
++    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+ 
+     // Nova senha entra com sucesso.
+     await page.getByLabel(/e-mail/i).fill(email);

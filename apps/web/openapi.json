@@ -322,6 +322,90 @@
         "title": "DeliveredItem",
         "type": "object"
       },
+      "DocumentoPedido": {
+        "additionalProperties": false,
+        "description": "Estado de um pedido do próprio usuário; sem bytes, `sha256` nem dono.",
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "document_version_id": {
+            "anyOf": [
+              {
+                "description": "Identificador opaco do registro.",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version Id"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoPedido"
+          },
+          "formato": {
+            "$ref": "#/components/schemas/FormatoDocumento"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MotivoPedido"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nome_arquivo": {
+            "description": "Nome de exibição já normalizado (normalizar_nome_arquivo).",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Nome Arquivo",
+            "type": "string"
+          },
+          "pedido_id": {
+            "format": "uuid",
+            "title": "Pedido Id",
+            "type": "string"
+          },
+          "tamanho_bytes": {
+            "minimum": 1.0,
+            "title": "Tamanho Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pedido_id",
+          "nome_arquivo",
+          "formato",
+          "tamanho_bytes",
+          "estado",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "DocumentoPedido",
+        "type": "object"
+      },
+      "EstadoPedido": {
+        "enum": [
+          "pendente",
+          "processando",
+          "pronto",
+          "recusado",
+          "falhou"
+        ],
+        "title": "EstadoPedido",
+        "type": "string"
+      },
       "Flashcard": {
         "additionalProperties": false,
         "properties": {
@@ -364,6 +448,15 @@
         ],
         "title": "Flashcard",
         "type": "object"
+      },
+      "FormatoDocumento": {
+        "enum": [
+          "pdf",
+          "docx",
+          "markdown"
+        ],
+        "title": "FormatoDocumento",
+        "type": "string"
       },
       "HTTPValidationError": {
         "properties": {
@@ -437,6 +530,41 @@
         "title": "ItemLineage",
         "type": "object"
       },
+      "ListaDocumentos": {
+        "additionalProperties": false,
+        "description": "Até 100 pedidos do usuário, mais recentes primeiro.",
+        "properties": {
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoPedido"
+            },
+            "maxItems": 100,
+            "title": "Documentos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "documentos"
+        ],
+        "title": "ListaDocumentos",
+        "type": "object"
+      },
+      "MotivoPedido": {
+        "description": "Motivo do pedido terminado em `recusado` ou `falhou` (design §10).",
+        "enum": [
+          "formato_nao_suportado",
+          "arquivo_vazio",
+          "pacote_excede_limites",
+          "arquivo_invalido",
+          "documento_sem_texto",
+          "conteudo_nao_suportado",
+          "injecao_detectada",
+          "indisponibilidade_temporaria",
+          "erro_interno"
+        ],
+        "title": "MotivoPedido",
+        "type": "string"
+      },
       "MotivoRecusa": {
         "description": "Motivos de recusa de E1 (higiene) e E2 (juiz de entrada, com falha fechada).",
         "enum": [
@@ -446,6 +574,20 @@
           "falha_do_juiz_de_entrada"
         ],
         "title": "MotivoRecusa",
+        "type": "string"
+      },
+      "MotivoRecusaEnvio": {
+        "description": "Motivo do envio recusado antes de gravar (corpo de 400/413/415/429).",
+        "enum": [
+          "tamanho_excedido",
+          "formato_nao_suportado",
+          "arquivo_vazio",
+          "pacote_excede_limites",
+          "nome_arquivo_invalido",
+          "limite_de_envios",
+          "ingestoes_simultaneas"
+        ],
+        "title": "MotivoRecusaEnvio",
         "type": "string"
       },
       "MotivoRejeicao": {
@@ -581,6 +723,19 @@
           "citations"
         ],
         "title": "Question",
+        "type": "object"
+      },
+      "RecusaEnvio": {
+        "additionalProperties": false,
+        "properties": {
+          "motivo": {
+            "$ref": "#/components/schemas/MotivoRecusaEnvio"
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "title": "RecusaEnvio",
         "type": "object"
       },
       "Source": {
@@ -933,6 +1088,120 @@
           }
         },
         "summary": "Chat"
+      }
+    },
+    "/documents": {
+      "get": {
+        "operationId": "list_documents_documents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaDocumentos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Documents"
+      },
+      "post": {
+        "operationId": "upload_document_documents_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoPedido"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaEnvio"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaEnvio"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaEnvio"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaEnvio"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Upload Document"
+      }
+    },
+    "/documents/{pedido_id}": {
+      "get": {
+        "operationId": "get_document_documents__pedido_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pedido Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoPedido"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Document"
       }
     },
     "/lineage/items/{item_id}": {

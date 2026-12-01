@@ -89,6 +89,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_documents_get"];
+        put?: never;
+        /** Upload Document */
+        post: operations["upload_document_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{pedido_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document */
+        get: operations["get_document_documents__pedido_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lineage/items/{item_id}": {
         parameters: {
             query?: never;
@@ -293,6 +328,44 @@ export interface components {
              */
             item_id: string;
         };
+        /**
+         * DocumentoPedido
+         * @description Estado de um pedido do próprio usuário; sem bytes, `sha256` nem dono.
+         */
+        DocumentoPedido: {
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Document Version Id */
+            document_version_id?: string | null;
+            estado: components["schemas"]["EstadoPedido"];
+            formato: components["schemas"]["FormatoDocumento"];
+            motivo?: components["schemas"]["MotivoPedido"] | null;
+            /**
+             * Nome Arquivo
+             * @description Nome de exibição já normalizado (normalizar_nome_arquivo).
+             */
+            nome_arquivo: string;
+            /**
+             * Pedido Id
+             * Format: uuid
+             */
+            pedido_id: string;
+            /** Tamanho Bytes */
+            tamanho_bytes: number;
+        };
+        /**
+         * EstadoPedido
+         * @enum {string}
+         */
+        EstadoPedido: "pendente" | "processando" | "pronto" | "recusado" | "falhou";
         /** Flashcard */
         Flashcard: {
             /**
@@ -317,6 +390,11 @@ export interface components {
              */
             tipo: "flashcard";
         };
+        /**
+         * FormatoDocumento
+         * @enum {string}
+         */
+        FormatoDocumento: "pdf" | "docx" | "markdown";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -351,11 +429,31 @@ export interface components {
             trace_id: string;
         };
         /**
+         * ListaDocumentos
+         * @description Até 100 pedidos do usuário, mais recentes primeiro.
+         */
+        ListaDocumentos: {
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoPedido"][];
+        };
+        /**
+         * MotivoPedido
+         * @description Motivo do pedido terminado em `recusado` ou `falhou` (design §10).
+         * @enum {string}
+         */
+        MotivoPedido: "formato_nao_suportado" | "arquivo_vazio" | "pacote_excede_limites" | "arquivo_invalido" | "documento_sem_texto" | "conteudo_nao_suportado" | "injecao_detectada" | "indisponibilidade_temporaria" | "erro_interno";
+        /**
          * MotivoRecusa
          * @description Motivos de recusa de E1 (higiene) e E2 (juiz de entrada, com falha fechada).
          * @enum {string}
          */
         MotivoRecusa: "tamanho_excedido" | "limite_de_taxa" | "prompt_malicioso" | "falha_do_juiz_de_entrada";
+        /**
+         * MotivoRecusaEnvio
+         * @description Motivo do envio recusado antes de gravar (corpo de 400/413/415/429).
+         * @enum {string}
+         */
+        MotivoRecusaEnvio: "tamanho_excedido" | "formato_nao_suportado" | "arquivo_vazio" | "pacote_excede_limites" | "nome_arquivo_invalido" | "limite_de_envios" | "ingestoes_simultaneas";
         /**
          * MotivoRejeicao
          * @description Motivos de rejeição ou omissão de um item (E9, E10, E11).
@@ -410,6 +508,10 @@ export interface components {
              * @enum {string}
              */
             tipo: "question";
+        };
+        /** RecusaEnvio */
+        RecusaEnvio: {
+            motivo: components["schemas"]["MotivoRecusaEnvio"];
         };
         /**
          * Source
@@ -652,6 +754,113 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaDocumentos"];
+                };
+            };
+        };
+    };
+    upload_document_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoPedido"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaEnvio"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaEnvio"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaEnvio"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaEnvio"];
+                };
+            };
+        };
+    };
+    get_document_documents__pedido_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoPedido"];
                 };
             };
             /** @description Validation Error */

@@ -4,12 +4,14 @@ const apiOrigin = (process.env.TRAINING_API_ORIGIN ?? "http://127.0.0.1:8000").r
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${apiOrigin}/:path*`,
-      },
-    ];
+    return {
+      fallback: [
+        {
+          source: "/api/:path*",
+          destination: `${apiOrigin}/:path*`,
+        },
+      ],
+    };
   },
 };
 

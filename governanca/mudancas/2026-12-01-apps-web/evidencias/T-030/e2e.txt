@@ -1,0 +1,19 @@
+
+> training-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] Chat indisponível categoria=ValueError
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/acessibilidade-conta.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /entrar sem violações axe A/AA e sem rolagem horizontal em 360 px (985ms)
+  ✓  2 [chromium] › e2e/acessibilidade-conta.spec.ts:35:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px (682ms)
+  ✓  3 [chromium] › e2e/acessibilidade-conta.spec.ts:42:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /documentos e /conta/senha (autenticado) sem violações axe A/AA e sem rolagem horizontal em 360 px (2.2s)
+  ✓  4 [chromium] › e2e/conta.spec.ts:35:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › cadastro e entrada levam à tela de documentos com sessão válida e CSRF só em memória (768ms)
+  ✓  5 [chromium] › e2e/conta.spec.ts:60:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › saída volta à tela de entrada e bloqueia rotas protegidas (1.2s)
+  ✓  6 [chromium] › e2e/conta.spec.ts:74:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › falha de entrada mostra exatamente a mesma mensagem para e-mail inexistente e senha errada (855ms)
+  ✓  7 [chromium] › e2e/conta.spec.ts:100:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › 429 da API na entrada informa para tentar mais tarde sem revelar se a conta existe (702ms)
+  ✓  8 [chromium] › e2e/conta.spec.ts:124:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › troca de senha exige CSRF, revoga a sessão atual e exige login com a nova senha (1.6s)
+  ✓  9 [chromium] › e2e/conta.spec.ts:156:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › rotas protegidas redirecionam para /entrar quando sem sessão (439ms)
+
+  9 passed (13.1s)

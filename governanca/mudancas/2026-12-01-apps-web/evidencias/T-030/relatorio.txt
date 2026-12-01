@@ -1,0 +1,45 @@
+# Relatório — T-030 (fase 2: implementação e prova única)
+
+Data: 2026-12-01
+Tarefa: T-030 (`2026-12-01-apps-web`)
+Papel: `frontend` (google)
+Dispatch: `ctx_5612317332a2`
+
+## Resumo da implementação
+
+- **Cliente HTTP e CSRF**:
+  - `apps/web/src/api/csrf.ts`: armazenamento do `csrf_token` exclusivamente em memória da aba (`getCsrfToken`, `setCsrfToken`, `clearCsrfToken`), sem `localStorage`, `sessionStorage` ou cookie acessível por JS.
+  - `apps/web/src/api/client.ts`: cliente `openapi-fetch` tipado sobre `paths` gerado em `src/api/schema.d.ts`, `credentials: "same-origin"`, middleware anexando `X-CSRF-Token` em métodos mutáveis (`POST`, `PUT`, `PATCH`, `DELETE`).
+  - `apps/web/openapi.json` e `apps/web/src/api/schema.d.ts`: sincronizados com o OpenAPI atual da `apps/api` (que passou a incluir `/documents` e `/documents/{pedido_id}` após a T-029) via `npm run openapi:generate`.
+- **Proxy de mesma origem (`/api/*`)**:
+  - `apps/web/src/app/api/[...path]/route.ts` + `fallback` em `apps/web/next.config.ts`: encaminha `/api/*` para `${TRAINING_API_ORIGIN}/*` preservando o cabeçalho `Host` original do navegador (necessário para `require_same_origin` da `apps/api` validar `Origin` contra `request.base_url`), repassando múltiplos `Set-Cookie` (`__Host-training_session`), respostas `204` e streaming sem buffering.
+- **Layout e telas de conta (`pt-BR`, WCAG 2.2 AA, >= 360 px)**:
+  - `apps/web/src/app/layout.tsx`, `apps/web/src/app/globals.css`: `<html lang="pt-BR">`, skip link, foco visível, contraste AA, layout fluido sem rolagem horizontal em 360 px.
+  - `apps/web/src/components/auth/{LoginForm,RegisterForm,ChangePasswordForm,AccountHeader,ProtectedShell,PublicOnlyShell}.tsx`.
+  - Rotas App Router: `/`, `/entrar`, `/cadastro`, `/documentos` (esqueleto protegido da área de documentos), `/conta/senha`.
+  - Renderização somente como texto do React, sem `dangerouslySetInnerHTML` nem `innerHTML` (proibidos no `eslint.config.mjs`).
+  - Sem dependência nova além das registradas em `evidencias/T-030/dependencias.md`; `apps/api`, pacotes Python, `infra/` e frontmatter não foram editados.
+
+## Alteração autorizada em caso congelado
+
+- Autorização: decisão do coordenador `msg_8566d960808a` (delegação humana 2026-12-01).
+- Arquivo: `apps/web/e2e/conta.spec.ts` (escopo de `getByRole("alert")` em `getByRole("main")` para não colidir com `#__next-route-announcer__` do Next.js 16 e `waitForResponse` de `POST /api/auth/login` no loop de 429).
+- Registro completo (sha256 antigo `a21df9a566ce93643fc8e1648e4ff8ca7d469ace6b0d7d6cc759b36de950cc97`, sha256 novo `8c0135d63dfb4a229da29f34b4a27e12328269214d1190acfdaf6b56802e28f6` e diff): `evidencias/T-030/alteracao-caso-seletor.txt`.
+- Os outros 6 arquivos congelados permanecem com sha256 idêntico a `g3-casos.txt` (`evidencias/T-030/casos-intactos.txt`).
+
+## Resultados da prova única
+
+| Verificação | Status | Evidência | Detalhes |
+| --- | --- | --- | --- |
+| ESLint (`npm run lint`) | Passou | `evidencias/T-030/lint.txt` | 0 erros, 0 avisos |
+| Vitest (`npm test`) | Passou | `evidencias/T-030/vitest.txt` | 3 arquivos, 14/14 casos |
+| Build (`npm run build`) | Passou | `evidencias/T-030/build.txt` | Next.js 16.4.6 + TypeScript estrito |
+| Playwright E2E (`npm run test:e2e`) | Passou | `evidencias/T-030/e2e.txt` | 9/9 casos contra API real + Postgres descartável; banco removido (`DBs e2e restantes: []`) |
+| Validador (`uv run validar-governanca`) | Passou | `evidencias/T-030/validador.txt` | governança OK: 10 mudança(s), 36 tarefa(s), 48 requisito(s) na spec viva |
+
+## Evidência por requisito
+
+- **WEB-TIP-001**: `Passou` — `vitest.txt` (4/4 em `tests/openapi-tipos.test.ts`), `build.txt`.
+- **WEB-TXT-001**: `Passou` — `lint.txt`, `vitest.txt` (2/2 em `tests/texto-puro.test.tsx`).
+- **WEB-CTA-001**: `Passou` — `vitest.txt` (8/8 em `tests/conta-componentes.test.tsx`), `e2e.txt` (6/6 em `e2e/conta.spec.ts` contra API real).
+- **WEB-ACS-001**: `Passou` — `e2e.txt` (3/3 em `e2e/acessibilidade-conta.spec.ts`: `lang="pt-BR"`, axe WCAG 2.2 A/AA sem violações e 360 px sem rolagem horizontal em `/entrar`, `/cadastro`, `/documentos` e `/conta/senha`).

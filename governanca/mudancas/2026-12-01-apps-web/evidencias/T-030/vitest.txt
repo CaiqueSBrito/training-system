@@ -1,0 +1,22 @@
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ✓ tests/conta-componentes.test.tsx (8 tests) 950ms
+ ✓ tests/texto-puro.test.tsx (2 tests) 1209ms
+   ✓ WEB-TXT-001 — Conteúdo gerado só como texto (2)
+     ✓ ESLint proíbe dangerouslySetInnerHTML no código JSX 912ms
+ ✓ tests/openapi-tipos.test.ts (4 tests) 3600ms
+   ✓ WEB-TIP-001 — Tipos gerados do OpenAPI (4)
+     ✓ openapi.json versionado coincide com o OpenAPI atual da apps/api 1028ms
+     ✓ src/api/schema.d.ts coincide com o gerado pelo openapi-typescript a partir de openapi.json 511ms
+     ✓ falha a compilação TypeScript quando um campo de ChatResponse é removido do OpenAPI 2057ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  20:56:29
+   Duration  4.22s (tests 79%, environment 16%, setup 4%, import 1%)
+
