@@ -1,0 +1,7 @@
+f6dacd0c48caa5c15c870a23f157a9801eea0c792f9c6e4d9a29374fa10b3e39  apps/web/tests/setup.ts
+99250a4ccd393dd5fbff33127ac4ace2110a951c9b75a51fc099df35e973858d  apps/web/tests/openapi-tipos.test.ts
+f5f88c6eb277e01eb753cd721f5eeb1c3cbc6ef64236858f22353d7a777108e4  apps/web/tests/texto-puro.test.tsx
+cfe80e474affc7386104f09a0e79092e5fdf5e68ea1c41dc3255fc5d08e1266f  apps/web/tests/conta-componentes.test.tsx
+b99387c06b3aefc120e85544b7ab269e9258a6fe703234414387fc787b99a743  apps/web/e2e/run_e2e_api.py
+a21df9a566ce93643fc8e1648e4ff8ca7d469ace6b0d7d6cc759b36de950cc97  apps/web/e2e/conta.spec.ts
+f2f2d848ae85f01fde3aae47d322937b322cb54f1ea328f9a0b772d577d9871c  apps/web/e2e/acessibilidade-conta.spec.ts

@@ -1,0 +1,526 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                      [100%]
+=================================== FAILURES ===================================
+_ test_doc_env_001_accepts_content_and_commits_request_bytes_job[../aula \xe7.md-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-markdown] _
+apps/api/tests/test_api_documentos.py:49: in test_doc_env_001_accepts_content_and_commits_request_bytes_job
+    assert response.status_code == 202, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.MARKDOWN-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-markdown] _
+apps/api/tests/test_api_documentos.py:49: in test_doc_env_001_accepts_content_and_commits_request_bytes_job
+    assert response.status_code == 202, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.pdf-%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n-pdf] _
+apps/api/tests/test_api_documentos.py:49: in test_doc_env_001_accepts_content_and_commits_request_bytes_job
+    assert response.status_code == 202, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.docx-data3-docx] _
+apps/api/tests/test_api_documentos.py:49: in test_doc_env_001_accepts_content_and_commits_request_bytes_job
+    assert response.status_code == 202, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_____ test_doc_env_001_doc_est_001_requires_session[None-POST-/documents] ______
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______ test_doc_env_001_doc_est_001_requires_session[None-GET-/documents] ______
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_doc_est_001_requires_session[None-GET-/documents/2b0eaf94-97dc-4cbc-8f24-25b1834e3f81] _
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_doc_est_001_requires_session[invalid-session-POST-/documents] _
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_doc_est_001_requires_session[invalid-session-GET-/documents] _
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_001_doc_est_001_requires_session[invalid-session-GET-/documents/2b0eaf94-97dc-4cbc-8f24-25b1834e3f81] _
+apps/api/tests/test_api_documentos.py:75: in test_doc_env_001_doc_est_001_requires_session
+    assert response.status_code == 401, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 401
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+________________ test_doc_env_001_csrf_without_effect[missing] _________________
+apps/api/tests/test_api_documentos.py:86: in test_doc_env_001_csrf_without_effect
+    assert response.status_code == 403, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 403
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+________________ test_doc_env_001_csrf_without_effect[invalid] _________________
+apps/api/tests/test_api_documentos.py:86: in test_doc_env_001_csrf_without_effect
+    assert response.status_code == 403, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 403
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_____________ test_doc_env_001_csrf_without_effect[other-session] ______________
+apps/api/tests/test_api_documentos.py:86: in test_doc_env_001_csrf_without_effect
+    assert response.status_code == 403, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 403
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_env_001_queue_insert_failure_rolls_back _______________
+apps/api/tests/test_api_documentos.py:101: in test_doc_env_001_queue_insert_failure_rolls_back
+    assert response.status_code in (500, 503), response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 in (500, 503)
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______________ test_doc_env_002_limit_before_reading_tail[False] _______________
+apps/api/tests/test_api_documentos.py:110: in test_doc_env_002_limit_before_reading_tail
+    assert status == 413, body
+E   AssertionError: {'detail': 'Not Found'}
+E   assert 404 == 413
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_env_002_limit_before_reading_tail[True] _______________
+apps/api/tests/test_api_documentos.py:110: in test_doc_env_002_limit_before_reading_tail
+    assert status == 413, body
+E   AssertionError: {'detail': 'Not Found'}
+E   assert 404 == 413
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+___________________ test_doc_env_002_exact_limit_is_accepted ___________________
+apps/api/tests/test_api_documentos.py:120: in test_doc_env_002_exact_limit_is_accepted
+    assert response.status_code == 202, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_____________ test_doc_env_001_auth_precedes_body[False-False-401] _____________
+apps/api/tests/test_api_documentos.py:129: in test_doc_env_001_auth_precedes_body
+    assert actual == status
+E   assert 404 == 401
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_____________ test_doc_env_001_auth_precedes_body[True-False-403] ______________
+apps/api/tests/test_api_documentos.py:129: in test_doc_env_001_auth_precedes_body
+    assert actual == status
+E   assert 404 == 403
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_003_rejects_content_without_writes[evil.pdf-MZ\x00\x01executable-formato_nao_suportado] _
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_003_rejects_content_without_writes[fake.pdf-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-formato_nao_suportado] _
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_003_rejects_content_without_writes[fake.md-%PDF-1.4\n%%EOF-formato_nao_suportado] _
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+___ test_doc_env_003_rejects_content_without_writes[empty.md--arquivo_vazio] ___
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_003_rejects_content_without_writes[bad.md-\xff\x00-formato_nao_suportado] _
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_env_003_rejects_content_without_writes[bomb.docx-data5-pacote_excede_limites] _
+apps/api/tests/test_api_documentos.py:142: in test_doc_env_003_rejects_content_without_writes
+    refusal(upload(api, sender, data, name), 415, reason)
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 415
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+___________________ test_doc_env_001_invalid_filename[None] ____________________
+apps/api/tests/test_api_documentos.py:150: in test_doc_env_001_invalid_filename
+    refusal(response, 400, 'nome_arquivo_invalido')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+__________________ test_doc_env_001_invalid_filename[%ZZ.md] ___________________
+apps/api/tests/test_api_documentos.py:150: in test_doc_env_001_invalid_filename
+    refusal(response, 400, 'nome_arquivo_invalido')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+__________________ test_doc_env_001_invalid_filename[%FF.md] ___________________
+apps/api/tests/test_api_documentos.py:150: in test_doc_env_001_invalid_filename
+    refusal(response, 400, 'nome_arquivo_invalido')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_____________________ test_doc_env_001_invalid_filename[%] _____________________
+apps/api/tests/test_api_documentos.py:150: in test_doc_env_001_invalid_filename
+    refusal(response, 400, 'nome_arquivo_invalido')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_________________ test_doc_env_001_invalid_filename[%2E%2E%2F] _________________
+apps/api/tests/test_api_documentos.py:150: in test_doc_env_001_invalid_filename
+    refusal(response, 400, 'nome_arquivo_invalido')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_lim_001_tenth_allowed_eleventh_rejected _______________
+apps/api/tests/test_api_documentos.py:157: in test_doc_lim_001_tenth_allowed_eleventh_rejected
+    assert upload(api, sender).status_code == 202
+E   AssertionError: assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+E    +    where <Response [404 Not Found]> = upload(<api_auth_support.Api object at 0x78417c625af0>, Session(token='PFFJrOAFJmkX3GzONIDSP5s664YXr1YFFT7Te7I1y5w', csrf='C5hFHEBjbhrz6lOmPxDeYgaEbCRoLyX9aZu8HpOIewY'))
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_lim_001_two_active_block_third[states0] _______________
+apps/api/tests/test_api_documentos.py:169: in test_doc_lim_001_two_active_block_third
+    refusal(upload(api, sender), 429, 'ingestoes_simultaneas')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 429
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_lim_001_two_active_block_third[states1] _______________
+apps/api/tests/test_api_documentos.py:169: in test_doc_lim_001_two_active_block_third
+    refusal(upload(api, sender), 429, 'ingestoes_simultaneas')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 429
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______________ test_doc_lim_001_two_active_block_third[states2] _______________
+apps/api/tests/test_api_documentos.py:169: in test_doc_lim_001_two_active_block_third
+    refusal(upload(api, sender), 429, 'ingestoes_simultaneas')
+apps/api/tests/test_api_documentos.py:35: in refusal
+    assert response.status_code == status, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 429
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_________________ test_doc_lim_001_window_and_owner_isolation __________________
+apps/api/tests/test_api_documentos.py:179: in test_doc_lim_001_window_and_owner_isolation
+    assert upload(api, sender).status_code == 202
+E   AssertionError: assert 404 == 202
+E    +  where 404 = <Response [404 Not Found]>.status_code
+E    +    where <Response [404 Not Found]> = upload(<api_auth_support.Api object at 0x784177fd8410>, Session(token='Aw27SDLh55GAd2GBcO7NO7v782vMm7cFG9-g1-nCqKE', csrf='_fmKR8XG-dbSX7cC26WfN3gY-2oXCBtTcx18YBHtwFk'))
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______________ test_doc_lim_001_concurrent_same_owner_serialized _______________
+apps/api/tests/test_api_documentos.py:193: in test_doc_lim_001_concurrent_same_owner_serialized
+    assert sorted(r.status_code for r in responses) == [202, 429]
+E   assert [404, 404] == [202, 429]
+E     
+E     At index 0 diff: 404 != 202
+E     Use -v to get more diff
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______ test_doc_est_001_get_states_categorical_and_private[pendente-None] ______
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+____ test_doc_est_001_get_states_categorical_and_private[processando-None] _____
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_______ test_doc_est_001_get_states_categorical_and_private[pronto-None] _______
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_est_001_get_states_categorical_and_private[recusado-injecao_detectada] _
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_est_001_get_states_categorical_and_private[recusado-formato_nao_suportado] _
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_est_001_get_states_categorical_and_private[recusado-pacote_excede_limites] _
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+___ test_doc_est_001_get_states_categorical_and_private[falhou-erro_interno] ___
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_ test_doc_est_001_get_states_categorical_and_private[falhou-indisponibilidade_temporaria] _
+apps/api/tests/test_api_documentos.py:205: in test_doc_est_001_get_states_categorical_and_private
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+___________________ test_doc_est_001_list_only_owner_ordered ___________________
+apps/api/tests/test_api_documentos.py:220: in test_doc_est_001_list_only_owner_ordered
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______________ test_doc_est_001_other_owner_and_missing_same_404 _______________
+apps/api/tests/test_api_documentos.py:231: in test_doc_est_001_other_owner_and_missing_same_404
+    assert all(r.headers.get('cache-control') == 'no-store' for r in responses)
+E   assert False
+E    +  where False = all(<generator object test_doc_est_001_other_owner_and_missing_same_404.<locals>.<genexpr> at 0x784176c63c60>)
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_________________________ test_doc_est_001_empty_list __________________________
+apps/api/tests/test_api_documentos.py:236: in test_doc_est_001_empty_list
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+__________________ test_doc_env_002_doc_lim_001_configurable ___________________
+apps/api/tests/test_api_documentos.py:243: in test_doc_env_002_doc_lim_001_configurable
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+_________________ test_doc_lim_001_precheck_does_not_read_body _________________
+apps/api/tests/test_api_documentos.py:262: in test_doc_lim_001_precheck_does_not_read_body
+    assert status == 429, body
+E   AssertionError: {'detail': 'Not Found'}
+E   assert 404 == 429
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+______________________ test_doc_est_001_list_maximum_100 _______________________
+apps/api/tests/test_api_documentos.py:270: in test_doc_est_001_list_maximum_100
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+WARNING  training_api.app:app.py:64 Chat indisponível categoria=ValueError
+________________ test_doc_env_001_doc_est_001_openapi_contracts ________________
+apps/api/tests/test_api_documentos.py:278: in test_doc_env_001_doc_est_001_openapi_contracts
+    assert '/documents' in paths, 'Rotas /documents ausentes'
+E   AssertionError: Rotas /documents ausentes
+E   assert '/documents' in {'/chat': {'post': {'summary': 'Chat', 'operationId': 'chat_chat_post', 'requestBody': {'content': {'application/json'...application/json': {...}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {...}}}}}}, ...}
+=========================== short test summary info ============================
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_accepts_content_and_commits_request_bytes_job[../aula \xe7.md-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-markdown]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.MARKDOWN-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-markdown]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.pdf-%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n-pdf]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_accepts_content_and_commits_request_bytes_job[aula.docx-data3-docx]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[None-POST-/documents]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[None-GET-/documents]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[None-GET-/documents/2b0eaf94-97dc-4cbc-8f24-25b1834e3f81]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[invalid-session-POST-/documents]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[invalid-session-GET-/documents]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_requires_session[invalid-session-GET-/documents/2b0eaf94-97dc-4cbc-8f24-25b1834e3f81]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_csrf_without_effect[missing]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_csrf_without_effect[invalid]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_csrf_without_effect[other-session]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_queue_insert_failure_rolls_back
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_002_limit_before_reading_tail[False]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_002_limit_before_reading_tail[True]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_002_exact_limit_is_accepted
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_auth_precedes_body[False-False-401]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_auth_precedes_body[True-False-403]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[evil.pdf-MZ\x00\x01executable-formato_nao_suportado]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[fake.pdf-# Biologia\n\nA membrana controla a entrada de subst\xc3\xa2ncias.-formato_nao_suportado]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[fake.md-%PDF-1.4\n%%EOF-formato_nao_suportado]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[empty.md--arquivo_vazio]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[bad.md-\xff\x00-formato_nao_suportado]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_003_rejects_content_without_writes[bomb.docx-data5-pacote_excede_limites]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_invalid_filename[None]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_invalid_filename[%ZZ.md]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_invalid_filename[%FF.md]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_invalid_filename[%]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_invalid_filename[%2E%2E%2F]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_tenth_allowed_eleventh_rejected
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_two_active_block_third[states0]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_two_active_block_third[states1]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_two_active_block_third[states2]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_window_and_owner_isolation
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_concurrent_same_owner_serialized
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[pendente-None]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[processando-None]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[pronto-None]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[recusado-injecao_detectada]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[recusado-formato_nao_suportado]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[recusado-pacote_excede_limites]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[falhou-erro_interno]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_get_states_categorical_and_private[falhou-indisponibilidade_temporaria]
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_list_only_owner_ordered
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_other_owner_and_missing_same_404
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_empty_list - A...
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_002_doc_lim_001_configurable
+FAILED apps/api/tests/test_api_documentos.py::test_doc_lim_001_precheck_does_not_read_body
+FAILED apps/api/tests/test_api_documentos.py::test_doc_est_001_list_maximum_100
+FAILED apps/api/tests/test_api_documentos.py::test_doc_env_001_doc_est_001_openapi_contracts
+51 failed in 17.54s
+pytest exit code: 1

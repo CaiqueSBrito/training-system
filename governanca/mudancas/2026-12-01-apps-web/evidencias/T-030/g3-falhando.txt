@@ -1,0 +1,360 @@
+=== T-030 G3 — Execução inicial (antes da implementação das telas) ===
+Data: 2026-12-01T20:45:27-03:00
+
+>>> 1) Vitest (npm test)
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ❯ tests/conta-componentes.test.tsx (0 test)
+ ❯ tests/texto-puro.test.tsx (0 test)
+ ❯ tests/openapi-tipos.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/conta-componentes.test.tsx [ tests/conta-componentes.test.tsx ]
+Error: Failed to resolve import "../src/api/csrf" from "tests/conta-componentes.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/caique-brito/Documentos/Caique/Training System/apps/web/tests/conta-componentes.test.tsx:39:30
+  36 |  describe("WEB-CTA-001 — Armazenamento de CSRF e cliente HTTP", () => {
+  37 |  	it("guarda o token CSRF apenas em memória, nunca em localStorage ou sessionStorage", async () => {
+  38 |  		const csrf = await import("../src/api/csrf");
+     |                              ^
+  39 |  		csrf.clearCsrfToken();
+  40 |  		expect(csrf.getCsrfToken()).toBeNull();
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8865:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8862:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26552:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26651:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26624:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8636:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20112:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/openapi-tipos.test.ts [ tests/openapi-tipos.test.ts ]
+Error: Failed to resolve import "../src/api/client" from "tests/openapi-tipos.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/caique-brito/Documentos/Caique/Training System/apps/web/tests/openapi-tipos.test.ts:133:29
+  136 |  	});
+  137 |  	it("exporta cliente HTTP tipado em src/api/client.ts", async () => {
+  138 |  		const mod = await import("../src/api/client");
+      |                             ^
+  139 |  		expect(typeof mod.createApiClient).toBe("function");
+  140 |  		expect(mod.apiClient).toBeDefined();
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8865:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8862:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26552:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26651:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26624:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8636:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20112:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/texto-puro.test.tsx [ tests/texto-puro.test.tsx ]
+Error: Failed to resolve import "../src/components/auth/RegisterForm" from "tests/texto-puro.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/caique-brito/Documentos/Caique/Training System/apps/web/tests/texto-puro.test.tsx:66:42
+  62 |  			headers: { "content-type": "application/json" }
+  63 |  		}));
+  64 |  		const { RegisterForm } = await import("../src/components/auth/RegisterForm");
+     |                                          ^
+  65 |  		const user = userEvent.setup();
+  66 |  		const { container } = render(/* @__PURE__ */ _jsxDEV(RegisterForm, {}, void 0, false, {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8865:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8862:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26552:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26651:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26624:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8636:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20112:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  20:45:28
+   Duration  742ms (environment 78%, setup 18%, transform 3%, worker 1%)
+
+EXIT_CODE_VITEST=1
+
+>>> 2) Playwright E2E (npm run test:e2e)
+
+> training-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] Chat indisponível categoria=ValueError
+
+Running 9 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/acessibilidade-conta.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /entrar sem violações axe A/AA e sem rolagem horizontal em 360 px (1.1s)
+  ✘  2 [chromium] › e2e/acessibilidade-conta.spec.ts:35:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px (305ms)
+  ✘  3 [chromium] › e2e/acessibilidade-conta.spec.ts:42:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /documentos e /conta/senha (autenticado) sem violações axe A/AA e sem rolagem horizontal em 360 px (5.3s)
+  ✘  4 [chromium] › e2e/conta.spec.ts:35:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › cadastro e entrada levam à tela de documentos com sessão válida e CSRF só em memória (5.3s)
+  ✘  5 [chromium] › e2e/conta.spec.ts:60:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › saída volta à tela de entrada e bloqueia rotas protegidas (5.3s)
+  ✘  6 [chromium] › e2e/conta.spec.ts:74:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › falha de entrada mostra exatamente a mesma mensagem para e-mail inexistente e senha errada (5.3s)
+  ✘  7 [chromium] › e2e/conta.spec.ts:100:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › 429 da API na entrada informa para tentar mais tarde sem revelar se a conta existe (5.3s)
+  ✘  8 [chromium] › e2e/conta.spec.ts:119:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › troca de senha exige CSRF, revoga a sessão atual e exige login com a nova senha (5.3s)
+  ✘  9 [chromium] › e2e/conta.spec.ts:151:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › rotas protegidas redirecionam para /entrar quando sem sessão (5.3s)
+
+
+  1) [chromium] › e2e/acessibilidade-conta.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /entrar sem violações axe A/AA e sem rolagem horizontal em 360 px 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      28 |   test("/entrar sem violações axe A/AA e sem rolagem horizontal em 360 px", async ({ page }) => {
+      29 |     const resp = await page.goto("/entrar");
+    > 30 |     expect(resp?.status()).toBe(200);
+         |                            ^
+      31 |     await expect(page.getByRole("button", { name: /entrar/i })).toBeVisible();
+      32 |     await auditarPagina(page, "/entrar");
+      33 |   });
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/acessibilidade-conta.spec.ts:30:28
+
+    Error Context: test-results/acessibilidade-conta-WEB-A-71249-olagem-horizontal-em-360-px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-conta-WEB-A-71249-olagem-horizontal-em-360-px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-conta-WEB-A-71249-olagem-horizontal-em-360-px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/acessibilidade-conta.spec.ts:35:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      35 |   test("/cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px", async ({ page }) => {
+      36 |     const resp = await page.goto("/cadastro");
+    > 37 |     expect(resp?.status()).toBe(200);
+         |                            ^
+      38 |     await expect(page.getByRole("button", { name: /criar conta/i })).toBeVisible();
+      39 |     await auditarPagina(page, "/cadastro");
+      40 |   });
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/acessibilidade-conta.spec.ts:37:28
+
+    Error Context: test-results/acessibilidade-conta-WEB-A-fc3df-olagem-horizontal-em-360-px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-conta-WEB-A-fc3df-olagem-horizontal-em-360-px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-conta-WEB-A-fc3df-olagem-horizontal-em-360-px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/acessibilidade-conta.spec.ts:42:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /documentos e /conta/senha (autenticado) sem violações axe A/AA e sem rolagem horizontal em 360 px 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      45 |     const email = `a11y-${Date.now()}-${Math.random().toString(16).slice(2, 8)}@example.com`;
+      46 |     await page.goto("/cadastro");
+    > 47 |     await page.getByLabel(/e-mail/i).fill(email);
+         |                                      ^
+      48 |     await page.getByLabel(/^senha$/i).fill(SENHA);
+      49 |     await page.getByLabel(/confirmar senha/i).fill(SENHA);
+      50 |     await page.getByRole("button", { name: /criar conta/i }).click();
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/acessibilidade-conta.spec.ts:47:38
+
+    Error Context: test-results/acessibilidade-conta-WEB-A-ba163-olagem-horizontal-em-360-px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-conta-WEB-A-ba163-olagem-horizontal-em-360-px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-conta-WEB-A-ba163-olagem-horizontal-em-360-px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e/conta.spec.ts:35:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › cadastro e entrada levam à tela de documentos com sessão válida e CSRF só em memória 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      18 | async function cadastrarEEntrar(page: Page, email: string, senha: string) {
+      19 |   await page.goto("/cadastro");
+    > 20 |   await page.getByLabel(/e-mail/i).fill(email);
+         |                                    ^
+      21 |   await page.getByLabel(/^senha$/i).fill(senha);
+      22 |   await page.getByLabel(/confirmar senha/i).fill(senha);
+      23 |   await page.getByRole("button", { name: /criar conta/i }).click();
+        at cadastrarEEntrar (/home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:20:36)
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:40:5
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--ddf36-válida-e-CSRF-só-em-memória-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--ddf36-válida-e-CSRF-só-em-memória-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--ddf36-válida-e-CSRF-só-em-memória-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › e2e/conta.spec.ts:60:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › saída volta à tela de entrada e bloqueia rotas protegidas 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      18 | async function cadastrarEEntrar(page: Page, email: string, senha: string) {
+      19 |   await page.goto("/cadastro");
+    > 20 |   await page.getByLabel(/e-mail/i).fill(email);
+         |                                    ^
+      21 |   await page.getByLabel(/^senha$/i).fill(senha);
+      22 |   await page.getByLabel(/confirmar senha/i).fill(senha);
+      23 |   await page.getByRole("button", { name: /criar conta/i }).click();
+        at cadastrarEEntrar (/home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:20:36)
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:62:5
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--dec1b-e-bloqueia-rotas-protegidas-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--dec1b-e-bloqueia-rotas-protegidas-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--dec1b-e-bloqueia-rotas-protegidas-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium] › e2e/conta.spec.ts:74:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › falha de entrada mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      77 |     const email = emailUnico("carol");
+      78 |     await page.goto("/cadastro");
+    > 79 |     await page.getByLabel(/e-mail/i).fill(email);
+         |                                      ^
+      80 |     await page.getByLabel(/^senha$/i).fill(SENHA_INICIAL);
+      81 |     await page.getByLabel(/confirmar senha/i).fill(SENHA_INICIAL);
+      82 |     await page.getByRole("button", { name: /criar conta/i }).click();
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:79:38
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--05168--inexistente-e-senha-errada-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--05168--inexistente-e-senha-errada-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--05168--inexistente-e-senha-errada-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chromium] › e2e/conta.spec.ts:100:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › 429 da API na entrada informa para tentar mais tarde sem revelar se a conta existe 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      106 |     // Limite por conta configurado na API E2E = 3 tentativas; a 4ª retorna 429.
+      107 |     for (let i = 0; i < 4; i++) {
+    > 108 |       await page.getByLabel(/e-mail/i).fill(email);
+          |                                        ^
+      109 |       await page.getByLabel(/senha/i).fill(`senha-incorreta-${i}-12345`);
+      110 |       await page.getByRole("button", { name: /entrar/i }).click();
+      111 |       await expect(page.getByRole("alert")).toBeVisible();
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:108:40
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--a8fb0-m-revelar-se-a-conta-existe-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--a8fb0-m-revelar-se-a-conta-existe-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--a8fb0-m-revelar-se-a-conta-existe-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [chromium] › e2e/conta.spec.ts:119:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › troca de senha exige CSRF, revoga a sessão atual e exige login com a nova senha 
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/e-mail/i)
+
+
+      18 | async function cadastrarEEntrar(page: Page, email: string, senha: string) {
+      19 |   await page.goto("/cadastro");
+    > 20 |   await page.getByLabel(/e-mail/i).fill(email);
+         |                                    ^
+      21 |   await page.getByLabel(/^senha$/i).fill(senha);
+      22 |   await page.getByLabel(/confirmar senha/i).fill(senha);
+      23 |   await page.getByRole("button", { name: /criar conta/i }).click();
+        at cadastrarEEntrar (/home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:20:36)
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:123:5
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--a1c87-xige-login-com-a-nova-senha-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--a1c87-xige-login-com-a-nova-senha-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--a1c87-xige-login-com-a-nova-senha-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [chromium] › e2e/conta.spec.ts:151:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › rotas protegidas redirecionam para /entrar quando sem sessão 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/entrar/
+    Received string:  "http://localhost:3100/documentos"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="pt-BR">…</html>
+           - unexpected value "http://localhost:3100/documentos"
+
+
+      151 |   test("rotas protegidas redirecionam para /entrar quando sem sessão", async ({ page }) => {
+      152 |     await page.goto("/documentos");
+    > 153 |     await expect(page).toHaveURL(/\/entrar/);
+          |                        ^
+      154 |
+      155 |     await page.goto("/conta/senha");
+      156 |     await expect(page).toHaveURL(/\/entrar/);
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e/conta.spec.ts:153:24
+
+    Error Context: test-results/conta-WEB-CTA-001-—-Conta--09973-ra-entrar-quando-sem-sessão-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/conta-WEB-CTA-001-—-Conta--09973-ra-entrar-quando-sem-sessão-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/conta-WEB-CTA-001-—-Conta--09973-ra-entrar-quando-sem-sessão-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9 failed
+    [chromium] › e2e/acessibilidade-conta.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /entrar sem violações axe A/AA e sem rolagem horizontal em 360 px 
+    [chromium] › e2e/acessibilidade-conta.spec.ts:35:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px 
+    [chromium] › e2e/acessibilidade-conta.spec.ts:42:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /documentos e /conta/senha (autenticado) sem violações axe A/AA e sem rolagem horizontal em 360 px 
+    [chromium] › e2e/conta.spec.ts:35:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › cadastro e entrada levam à tela de documentos com sessão válida e CSRF só em memória 
+    [chromium] › e2e/conta.spec.ts:60:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › saída volta à tela de entrada e bloqueia rotas protegidas 
+    [chromium] › e2e/conta.spec.ts:74:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › falha de entrada mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 
+    [chromium] › e2e/conta.spec.ts:100:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › 429 da API na entrada informa para tentar mais tarde sem revelar se a conta existe 
+    [chromium] › e2e/conta.spec.ts:119:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › troca de senha exige CSRF, revoga a sessão atual e exige login com a nova senha 
+    [chromium] › e2e/conta.spec.ts:151:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › rotas protegidas redirecionam para /entrar quando sem sessão 
+EXIT_CODE_PLAYWRIGHT=1
