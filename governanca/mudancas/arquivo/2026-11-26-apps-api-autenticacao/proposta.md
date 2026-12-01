@@ -2,7 +2,7 @@
 id: 2026-11-26-apps-api-autenticacao
 titulo: apps/api com autenticação própria, chat por SSE e contratos pelo OpenAPI
 trilha: padrao
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-11-26, palavras: "aprovado" }
 ---
 

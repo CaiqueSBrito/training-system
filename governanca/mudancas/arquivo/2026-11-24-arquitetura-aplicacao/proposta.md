@@ -2,7 +2,7 @@
 id: 2026-11-24-arquitetura-aplicacao
 titulo: Arquitetura de aplicação e stacks de back e front
 trilha: padrao
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-11-24, palavras: "aprovo a proposta de arquitetura, Procrastinate, autenticação depois" }
 ---
 

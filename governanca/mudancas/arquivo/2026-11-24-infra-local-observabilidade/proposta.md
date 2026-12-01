@@ -2,7 +2,7 @@
 id: 2026-11-24-infra-local-observabilidade
 titulo: Infraestrutura local e observabilidade base
 trilha: padrao
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-11-24, palavras: "aprovo as duas propostas" }
 ---
 

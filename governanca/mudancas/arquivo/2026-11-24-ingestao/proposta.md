@@ -2,7 +2,7 @@
 id: 2026-11-24-ingestao
 titulo: Ingestão de documentos
 trilha: llm
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-11-24, palavras: "aprovo as duas propostas" }
 ---
 

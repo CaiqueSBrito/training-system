@@ -2,6 +2,21 @@
 
 Entrada mais recente no topo. Cada entrada: data, o que foi feito, estado do validador, próximo passo e pendências com o humano.
 
+## 2026-12-01 — consolidação da governança: quatro mudanças arquivadas, duas bloqueadas
+
+- G4 registrado por delegação do humano (2026-12-01, frase literal na entrada seguinte), em cada tarefa, só onde a última evidência de todos os requisitos é Passou/Não se aplica com arquivo e há revisão de outro provedor aprovada; nenhum aceite atribuído ao humano para itens específicos.
+- **Arquivadas** em `governanca/mudancas/arquivo/`: `2026-11-24-arquitetura-aplicacao` (T-009), `2026-11-24-infra-local-observabilidade` (T-002–T-004), `2026-11-24-ingestao` (T-005–T-008; T-006 e T-008 estavam em `provar` com provas e revisões posteriores) e `2026-11-26-apps-api-autenticacao` (T-023–T-026; evidência de RAG-SAI-001 da T-023 registrada a partir de `inspecao-adr-0018.md`).
+- **Specs vivas**: criadas `aplicacao` (4 ARQ), `infra` (3 OBS-INF/CFG) e `api` (9 AUT/API); `ingestao` passa de 6 para 10 (ING-FMT-001, ING-CHK-002, ING-INJ-002, ING-LIN-001); `chat` mantém 22, com RAG-SAI-001 substituído pelo texto puro validado (decisão A4). Total 48 requisitos.
+- **Concluídas sem arquivar a mudança**: T-019 e T-020 (`2026-11-24-pipeline-chat-rag`; na T-019, RAG-CLS-002, RAG-JUI-003 e OBS-TRC-001/002 passam a Não se aplica porque o executor registrou que pertencem à T-021, que os mantém); T-010–T-016 (`2026-11-24-correcao-integral-ressalvas`; na T-016, OBS-DIA-001 ganhou entrada Passou a partir da R2 da T-017, com a causa histórica r2/run3 mantida Bloqueado).
+- **Estados corrigidos**: T-018 `revisar` → `bloqueada` (RAG-REC-002 Passou registrado a partir da reavaliação Anthropic e das provas `rec002-*`); T-021 `construir` → `bloqueada`; T-010 `provar` → `concluida`.
+- **Bloqueios que mantêm as duas mudanças abertas** (ação que fecha cada um nas próprias tarefas):
+  - T-017 / EVAL-INT-001 Falhou (HTTP 503 no controle `negative-10` da R2): executar uma vez, com o provedor disponível, só `packages/ingestion/tests/test_indexing.py::test_ING_INJ_001_each_r3_case_with_configured_real_judge`, como plano focal explícito.
+  - T-018 / RAG-REC-001 Bloqueado: adaptador do RetrievalService (E5–E7) no `evals/runner_ressalvas.py` e uma execução do diff RAGAS contra a baseline `ragas-run-b647f4ac987c`.
+  - T-021: OBS-TRC-001 Bloqueado (Langfuse desligado; exige um turno real com trace `chat_turn` lido no Langfuse), T-018 concluída e uma prova focal do snapshot final com evidência por requisito para os 15 requisitos ainda sem entrada e para RAG-REC-002 (última entrada Falhou).
+  - T-022: RAG-JUI-003 Não executado (artefato real sem reparo); execução real com reparo no E10 e revisão OpenAI independente dos resultados reais; depende da T-021.
+- Regressão: REG-015 recolocado na tabela; REG-016 a REG-027 acrescentados, todos com teste executável conferido no caminho.
+- Validador: `uv run --no-sync validar-governanca` OK (9 mudanças, 31 tarefas, 48 requisitos). Sem commit.
+
 ## 2026-12-01 — delegação autônoma até a aplicação pronta para deploy
 
 - Instrução literal do humano: "Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma".

@@ -2,7 +2,7 @@
 
 Estado atual do sistema para a pipeline de chat (E1–E12), sua segurança e observabilidade. Só muda ao arquivar uma mudança.
 
-Origem: mudança `2026-11-24-spec-contratos-chat` (arquivada). Referências `§` apontam para `docs/arquitetura/pipeline-rag.md`.
+Origem: mudança `2026-11-24-spec-contratos-chat` (arquivada); RAG-SAI-001 modificado pela mudança `2026-11-26-apps-api-autenticacao` (arquivada). Referências `§` apontam para `docs/arquitetura/pipeline-rag.md`.
 
 ## Requisitos
 
@@ -90,10 +90,11 @@ SE um item for reprovado em E9 ou E10, ENTÃO o sistema DEVE regenerar só os re
 
 - Cenário: Dado um item reprovado duas vezes, Quando a resposta é montada, Então ele não aparece entre os itens e aparece entre as omissões com o motivo.
 
-### RAG-SAI-001 — Saída sanitizada
-O sistema DEVE escapar o conteúdo gerado para renderização web e validá-lo contra o schema antes de entregá-lo. (§2, E11; §5)
+### RAG-SAI-001 — Saída em texto puro e validada
+O sistema DEVE entregar o conteúdo gerado como texto puro, sem escape HTML, removendo caracteres de controle e invisíveis, e validá-lo contra o schema antes de entregá-lo; todo cliente DEVE renderizar esse conteúdo como texto (`textContent`), nunca como HTML. (Decisão humana A4, 2026-11-26, "autorizo"; §2, E11; §5)
 
-- Cenário: Dado um item cujo verso contém `<script>`, Quando entregue, Então o conteúdo chega escapado.
+- Cenário: Dado um item cujo verso contém `<script>`, Quando entregue pelo SSE e consultado na linhagem, Então chega idêntico nas duas rotas, sem escape parcial.
+- Cenário: Dado um item com caractere de controle, Quando entregue, Então o caractere foi removido.
 
 ### RAG-SAI-002 — Linhagem antes da entrega
 O sistema DEVE gravar a linhagem da mensagem (turno, plano, recuperação, itens, citações, vereditos e `trace_id`) antes de entregar a resposta e, SE a gravação falhar, não entregar a resposta. (§2, E12; §7)
