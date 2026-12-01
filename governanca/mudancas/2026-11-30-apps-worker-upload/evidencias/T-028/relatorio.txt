@@ -1,0 +1,141 @@
+T-028 fase 2 — implementação e provas (sem commit)
+
+Estado global: Falhou — suíte original preservada; focal autorizada 7 Passou/1
+Falhou por ordenação de catálogo em caso G3; C13 pré-existente confirmado em
+baseline; real-r2 executou o chat, que retornou conteudo_insuficiente sem fontes.
+Os resultados abaixo não são G4 humano e não há afirmação de suíte verde.
+
+IMPLEMENTAÇÃO
+- apps/worker: configuração validada; App Procrastinate com pools limitados e
+  revisão 0008 obrigatória; CLI training-worker / --once; tarefa de ingestão real
+  com owner do pedido, validação de conteúdo/DOCX, arquivo privado 0600 em diretório
+  0700 e remoção no finally; classificação explícita; oito execuções máximas,
+  somente transitórias; reconciliação periódica com heartbeat e prioridade.
+- packages/lineage: enqueue na mesma conexão/transação psycopg sem pool extra;
+  repositório de pedido, limites por dono, claim/finish com fencing, exclusão
+  atômica dos bytes, leitura pública sem conteúdo, reconciliação com SKIP LOCKED,
+  lock/queueing_lock e máximo de três reposições; tabelas/índices/checks/triggers.
+- Migração 0007: esquema 3.12.0 copiado e SHA-256 conferido, cadeia 0006->0007;
+  downgrade recusa jobs ativos e remove somente objetos do esquema fixado.
+- Migração 0008: pedido/conteúdo, integridade adiada (hash/tamanho/presença),
+  transições/imutabilidade, proteção contra exclusão/truncate; CHECKs aditivos
+  internal em reserva/job de linhagem; downgrade recusa dados e internal existente.
+- Exceção desconhecida no protocolo da ingestão agora é internal/retryable=False;
+  banco/E/S conhecidos são storage/True; PermissionError precede OSError;
+  TimeoutError é timeout/True; demais categorias declaradas são preservadas.
+- Tabela completa em classificacao-erros.md. Novos testes escritos antes do código
+  em packages/ingestion/tests/test_classificacao_falhas.py e
+  apps/worker/tests/test_worker_classificacao.py, incluindo persistência real da
+  falha internal. Contrato ErrorCode foi ampliado pelo arquiteto, não por este worker.
+- Dependências: só a procrastinate já aprovada, declarada também em lineage;
+  lock/sync sem nova versão externa ou dependência adicional. README e .env.example
+  documentam a execução e o orçamento de conexões. Modelos/prompts não alterados.
+
+CASOS E AJUSTES AUTORIZADOS
+- Quatro arquivos G3 intactos, SHA-256 em casos-intactos.txt (iguais ao G3).
+- test_auth_migration.py não congelado: head explícita/snapshot 0008, preservada a
+  recusa do downgrade ocupado até 0005 com autenticação e esquema intactos.
+- Três comparações não congeladas de metadata ignoram só tabelas procrastinate_*,
+  conforme design; todas as outras tabelas continuam comparadas. Lista explícita
+  do roundtrip em test_lineage.py adiciona exatamente as seis tabelas novas.
+- test_indexing.py não congelado: só expectativa do RuntimeError desconhecido
+  mudou de storage para internal, conforme decisão humana. Nenhum caso congelado
+  foi ajustado para passar; nenhum outro comportamento de ingestão foi alterado.
+
+PROVA ÚNICA DA SUÍTE — Falhou
+Comando: uv run pytest apps/worker packages/lineage packages/contracts packages/ingestion -q
+Saída integral sanitizada: pytest.txt. Exit 1; 757 passed, 10 failed, 24 warnings,
+279,61 s. Sem repetição. Snapshot dos fontes em snapshot-suite.json.
+- Oito falhas têm a mesma causa: ordem do downgrade 0007 tentava remover
+  procrastinate_jobs antes da função procrastinate_fetch_job_v2, que retorna o
+  tipo composto implícito dessa tabela. Correção posterior: remover essa função
+  específica antes das tabelas, e as funções de trigger depois das tabelas;
+  nenhum CASCADE amplo. Focal posterior autorizada: 7 Passou, 1 Falhou pela
+  comparação não ordenada do catálogo; saída original preservada.
+- Um teste de juiz real: attack-04 e negative-08 Bloqueado por provider HTTP 503,
+  uma tentativa por caso; detalhes preservados em juiz-suite.json. Nenhuma nova
+  chamada foi feita para obter aprovação desses casos.
+- test_C13_repairs_projection_twice_and_reuses_point_ids falhou porque esperava
+  que o ponto inicial não tivesse decision_revision, mas a ingestão atual já o
+  publica com a revisão. Expectativa/código desse cenário fora do escopo foram
+  preservados. Não se atribui causalidade à classificação de exceção, não chamada
+  no caminho de sucesso; baseline posterior autorizada em f17a7b7 confirmou a
+  mesma falha, conforme seção de complementos abaixo.
+- Dos 62 casos G3: 60 Passou; startup_refuses_old_revision e o roundtrip da migração
+  Falhou pela mesma ordem do DROP acima. Seus hashes continuam intactos.
+- A suíte não comprova integralmente o snapshot final corrigido. As duas mudanças
+  posteriores estão explicitadas em alteracoes-apos-suite.json, sem apagar falhas.
+
+PROVA REAL ÚNICA — Falhou no roteiro, worker Passou, chat Não executado
+Artefato imutável: real/manifest.json. Execução 2026-12-01T20:54:27Z,
+run f69e3f5ac2934dea83d403bd824b7fe7, pedido c2b8db4d-4d89-49ea-ab28-51364e52136d.
+- Preflight real do esquema vazio head->base->head Passou, incluindo o downgrade
+  corrigido. Não foi uma segunda execução da suíte nem uma chamada de modelo.
+- Worker real, GEMINI_API_KEY do .env sem impressão, Markdown pequeno, banco e
+  Qdrant descartáveis; uma execução do processo, exit 0, estado pronto, sem motivo,
+  versão 223438af-db12-4f04-8479-250f5b510808; job succeeded; zero reenfileiramentos;
+  bytes apagados. Langfuse desligado.
+- Erro evitável no roteiro: esperava attempts=0 no job já concluído. O SQL fixado
+  da Procrastinate (finish_job_v1, linhas 308-310) incrementa attempts ao concluir
+  doing, então attempts=1 é a primeira execução concluída. A guarda incorreta
+  abortou antes de chamar training-chat, embora o worker tivesse concluído.
+- Nenhuma chamada de chat foi feita (chat_execucoes=0); nenhuma versão foi
+  inventada como visível ao chat. A limpeza já removeu o banco/container próprios.
+- Corrigida somente a guarda do roteiro para attempts=1; destino --output-dir
+  preserva a primeira prova; o coordenador autorizou real-r2 após o erro do
+  roteiro, mantendo real/ intocado. Resultado no complemento abaixo.
+
+VERIFICAÇÃO E LIMPEZA
+- uv run validar-governanca: Passou, 8 mudanças, 29 tarefas, 28 requisitos vivos;
+  validador.txt. Hashes G3: Passou. Sem alterações em migrações 0001–0006.
+- Limpeza: Passou, bancos e containers próprios remanescentes vazios em
+  limpeza-fase2.txt; real/manifest.json registra remoção do banco/container real.
+  Nenhuma infraestrutura compartilhada foi derrubada; nenhum segredo versionado.
+- Sem commit/push/merge/deploy. Frontmatter/contrato/design editados pelo
+  coordenador/arquiteto não são autoria deste worker.
+
+COMPLEMENTOS AUTORIZADOS (SEM SOBRESCREVER AS PROVAS ORIGINAIS)
+1. Focal: pytest-focal-migracoes.txt, exit 1, 7 passed/1 failed, 2,33 s.
+   A ordem do DROP foi corrigida e os sete cenários passaram, inclusive downgrade
+   com autenticação/história, recusa da revisão antiga e roundtrips históricos.
+   O único restante é o G3 upgrade_downgrade_empty_preserves_0006: snapshot()
+   compara get_table_names() sem sorted; as mesmas tabelas reaparecem em ordem
+   diferente após ALTER dos CHECKs. Falha de ordenação incidental, não perda de
+   linhas/tabelas. Arquivo congelado preservado; correção submetida ao humano
+   pelo coordenador, ainda sem autorização para alterar o hash G3.
+
+2. Baseline C13: pytest-baseline-C13.txt, exit 1, 1 failed em 3,28 s, commit
+   f17a7b7 em worktree temporário. Imports verificados no checkout sem alterações
+   da T-028. Mesma falha na linha 130: decision_revision já está no primeiro ponto.
+   protocol.py:221-223 nesse commit já fornece decision_revision no upsert inicial.
+   Falha pré-existente confirmada; não é regressão causada por este worker.
+   Caso/produto não alterados para acomodar a expectativa. Worktree removido;
+   limpeza-baseline-C13.json e baseline-C13-causa.txt.
+
+3. Real-r2: real-r2/manifest.json, exit do roteiro 1, execução autorizada após
+   corrigir a guarda, sem sobrescrever real/. Run 20e9a39ec06b4538b575298a56c621b0,
+   pedido 177e315f-2f07-4847-850d-a438a479b9bc, versão
+   2aad2ed0-e39e-4770-bb4f-0c7fbc743e4a.
+   - Worker: Passou. Uma execução, exit 0, pronto, job succeeded/attempts=1,
+     zero reenfileiramentos, bytes apagados, 1 chunk e 1 ponto; dono/versão no
+     escopo real pronto do protocolo; roundtrip do esquema vazio Passou.
+   - Chat: Falhou quanto ao objetivo de produzir contexto/fontes. Executou
+     training-chat uma vez com esse dono/versão; exit 0, status
+     conteudo_insuficiente, 1 turno e 0 citações. Não houve exceção nos diagnósticos.
+     E1/E2/E3/E4/E5_E7/E12 executaram; cinco chamadas admitidas; E8 não executou.
+     A condição context=None foi alcançada; motivo específico do descarte em
+     recuperação/reranking/cobertura não foi capturado no roteiro e não é inferido
+     como causa comprovada. Não houve novo retry para buscar sucesso nem ajuste
+     de modelo, prompt, cutoff ou material depois desse resultado.
+   - Langfuse desligado; banco e container exclusivos removidos. Credenciais
+     lidas do .env sem impressão nem novo arquivo de segredo.
+
+PENDÊNCIAS
+- Decisão humana sobre a ordenação no snapshot G3; quatro hashes seguem intactos.
+- Objetivo ponta a ponta até fontes do chat não passou, apesar de worker/escopo
+  prontos. Diagnóstico posterior depende de nova tarefa/escopo; não repetir a
+  prova real para obter sucesso nem mudar o pipeline de chat nesta T-028.
+- Juiz: dois casos internos Bloqueado por HTTP 503, sem novas tentativas.
+- C13: falha pré-existente comprovada; tratamento fora desta implementação.
+- Suíte original permanece Falhou; revisão por outro provedor e segurança,
+  e G4 humano, continuam pendentes. Nenhum commit foi feito pelo worker.

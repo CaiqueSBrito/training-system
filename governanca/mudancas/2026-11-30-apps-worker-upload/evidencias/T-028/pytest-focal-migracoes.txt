@@ -1,0 +1,38 @@
+Comando: uv run pytest apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_startup_refuses_old_revision packages/lineage/tests/test_auth_migration.py::test_auth_head_is_0008_and_occupied_downgrade_preserves_data packages/lineage/tests/test_chat.py::test_downgrade_preserves_history packages/lineage/tests/test_lineage.py::test_ING_LIN_001_migration_upgrade_downgrade_empty_database packages/lineage/tests/test_lineage.py::test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_empty_downgrade_preserves_0002_and_protections packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_history_refuses_downgrade_before_any_drop packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006 -q
+.......F                                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006 ____________
+
+worker_migration_database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t028_migration_54a0dbcd9058404ea45f8f14f3a4fa6a)
+
+    def test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006(worker_migration_database):
+        engine = worker_migration_database
+        account_id = uuid4()
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO app_user(id,email,hashed_password) VALUES (:id,'keep@t028.test','$argon2id$test')"),
+                         {'id': account_id})
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO document_version(document_version_id,document_id,owner_id,sha256,parser_version,created_at) VALUES ('legacy-version','legacy-doc','legacy-owner',repeat('a',64),'legacy-parser',now())"))
+        old = snapshot(engine, ['app_user', 'document_version'])
+        migrate(engine, '0007')
+        assert {'procrastinate_jobs', 'procrastinate_workers', 'procrastinate_events', 'procrastinate_periodic_defers'} <= set(inspect(engine).get_table_names())
+        migrate(engine, '0008')
+        assert {'document_request', 'document_request_content'} <= set(inspect(engine).get_table_names())
+        assert snapshot(engine, ['app_user', 'document_version'])[2] == old[2]
+        migrate(engine, '0007')
+        assert 'document_request' not in inspect(engine).get_table_names()
+        migrate(engine, '0006')
+>       assert snapshot(engine, ['app_user', 'document_version']) == old
+E       AssertionError: assert ('0006', ['al...ezone.utc))]}) == ('0006', ['al...ezone.utc))]})
+E         
+E         At index 1 diff: ['alembic_version', 'document_version', 'chunk', 'canonical_text', 'canonical_span', 'chunk_provenance', 'embedding_input', 'ingestion_audit_event', 'effective_chunk_decision', 'ingestion_reservation', 'index_ack', 'reconciliation_job', 'chat_turn', 'chat_plan', 'chat_retrieval', 'chat_candidate', 'chat_item', 'chat_citation', 'chat_verdict', 'chat_continuation', 'chat_rate_event', 'chat_input_audit', 'chat_generation_call', 'chat_generation_attempt', 'app_user', 'auth_access_token', 'auth_attempt'] != ['alembic_version', 'document_version', 'chunk', 'c...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+packages/lineage/tests/test_worker_migrations_t028.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006
+1 failed, 7 passed in 2.33s
+
+Exit code: 1
+Status: Falhou

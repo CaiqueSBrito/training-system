@@ -269,7 +269,7 @@ def test_C02_database_catalog_and_specific_checks(engine):
     from alembic.migration import MigrationContext
     from training_lineage import tables
     with engine.connect() as c:
-        assert compare_metadata(MigrationContext.configure(c),tables.metadata)==[]
+        assert compare_metadata(MigrationContext.configure(c, opts={"include_object": lambda obj, name, type_, reflected, compare_to: not (type_ == "table" and name.startswith("procrastinate_"))}),tables.metadata)==[]
         for table in HISTORY:
             assert c.execute(text('SELECT count(*) FROM pg_trigger WHERE tgrelid=CAST(:t AS regclass) AND NOT tgisinternal'),{'t':table}).scalar_one()>=2
     with engine.begin() as c:

@@ -1,0 +1,4 @@
+Status: Passou
+Bancos próprios remanescentes: []
+Containers próprios remanescentes: []
+Real-r2: limpeza confirmada no manifesto; baseline: worktree removido em limpeza-baseline-C13.json.

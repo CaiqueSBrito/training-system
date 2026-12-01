@@ -12,10 +12,10 @@ from training_lineage import create_lineage_engine, migrate
 import training_lineage.migration as migration_module
 
 
-def test_auth_head_is_0006_and_occupied_downgrade_preserves_data():
+def test_auth_head_is_0008_and_occupied_downgrade_preserves_data():
     config = Config()
     config.set_main_option('script_location', str(Path(migration_module.__file__).with_name('migrations')))
-    assert ScriptDirectory.from_config(config).get_current_head() == '0006'
+    assert ScriptDirectory.from_config(config).get_current_head() == '0008'
     admin = create_lineage_engine()
     name = 'test_auth_migration_' + uuid4().hex
     with admin.connect().execution_options(isolation_level='AUTOCOMMIT') as connection:
@@ -38,7 +38,7 @@ def test_auth_head_is_0006_and_occupied_downgrade_preserves_data():
                         [connection.execute(text(f'SELECT * FROM {table} ORDER BY 1')).all()
                          for table in ('app_user', 'auth_access_token', 'auth_attempt')])
         before = snapshot()
-        assert before[0] == '0006'
+        assert before[0] == '0008'
         with pytest.raises(DBAPIError, match='contas existentes'):
             migrate(engine, '0005')
         assert snapshot() == before

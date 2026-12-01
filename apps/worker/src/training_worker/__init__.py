@@ -1,1 +1,1 @@
-"""Worker de ingestão; implementação aguarda aprovação humana dos casos (G3)."""
+"""Adaptador fino de ingestão durável; execute training-worker após migrar a linhagem."""

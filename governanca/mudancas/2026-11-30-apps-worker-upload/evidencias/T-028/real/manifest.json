@@ -1,0 +1,35 @@
+{
+  "inicio": "2026-12-01T20:54:27.324260+00:00",
+  "run_id": "f69e3f5ac2934dea83d403bd824b7fe7",
+  "status": "Falhou",
+  "owner": "t028-owner-f69e3f5ac2934dea83d403bd824b7fe7",
+  "database": "test_t028_real_f69e3f5ac2934dea83d403bd824b7fe7",
+  "container": "test-t028-real-qdrant-f69e3f5ac2934dea83d403bd824b7fe7",
+  "sha256": "0f6976b9d3ab25f81c63c4a6c55f118db8be0d362b267014d5d727208b9f3d06",
+  "worker_execucoes": 1,
+  "chat_execucoes": 0,
+  "langfuse": false,
+  "repeticao_para_obter_sucesso": false,
+  "roundtrip_esquema_vazio": "Passou",
+  "prompt_source": "offline (ADR-0016; explícito só no subprocesso)",
+  "request_id": "c2b8db4d-4d89-49ea-ab28-51364e52136d",
+  "job_id": 1,
+  "worker_exit": 0,
+  "pedido": {
+    "state": "pronto",
+    "reason": null,
+    "document_version_id": "223438af-db12-4f04-8479-250f5b510808",
+    "requeues": 0
+  },
+  "job": {
+    "status": "succeeded",
+    "attempts": 1
+  },
+  "bytes_presentes": false,
+  "motivo": "worker_nao_concluiu_primeira_execucao",
+  "limpeza": {
+    "database_removido": true,
+    "container_removido": true
+  },
+  "fim": "2026-12-01T20:54:33.226666+00:00"
+}

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context _____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_worker_8aa92ea4b3de4e6e8e33811c4aa82b38)
+isolated_index = (<qdrant_client.qdrant_client.QdrantClient object at 0x7995ec024590>, 'gemini-embedding-2@3072@fmt-v1')
+product = <procrastinate.app.App object at 0x7995ec00d1d0>
+
+    def test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context(database, isolated_index, product):
+        request_id, job_id = create_request(database, data=CONTENT, filename='membrana.md')
+        execute(product, request_id, job_id)
+        row = assert_terminal(database, request_id, 'pronto', data=CONTENT)
+        version = row['document_version_id']
+        client, collection = isolated_index
+>       settings = ModelSettings(qdrant_url=client._client._rest_uri)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'QdrantRemote' object has no attribute '_rest_uri'. Did you mean: 'rest_uri'?
+
+apps/worker/tests/test_worker_chat_diagnostico.py:43: AttributeError
+=========================== short test summary info ============================
+FAILED apps/worker/tests/test_worker_chat_diagnostico.py::test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context
+1 failed in 3.18s

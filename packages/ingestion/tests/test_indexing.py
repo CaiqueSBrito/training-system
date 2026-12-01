@@ -192,7 +192,7 @@ def test_ING_INJ_001_ING_IDX_001_lineage_finalize_and_compensate(index, tmp_path
             source.write_text('Material diferente sobre células.')
             with pytest.raises(IngestionStageError) as failure:
                 ingestor.ingest(source, 'owner')
-            assert failure.value.category == 'storage'
+            assert failure.value.category == 'internal'
         finally:
             LineageRepository.record_index_ack = original_ack
         with engine.connect() as conn:

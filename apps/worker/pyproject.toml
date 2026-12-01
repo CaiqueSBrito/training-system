@@ -10,6 +10,9 @@ dependencies = [
     "training-ingestion",
 ]
 
+[project.scripts]
+training-worker = "training_worker.cli:main"
+
 [tool.uv.sources]
 training-contracts = { workspace = true }
 training-lineage = { workspace = true }

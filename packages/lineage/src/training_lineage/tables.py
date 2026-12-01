@@ -121,7 +121,7 @@ embedding_input = Table('embedding_input', metadata,
     CheckConstraint("input_id ~ '[^[:space:]]' AND format_version ~ '[^[:space:]]' AND embedding_key ~ '[^[:space:]]' AND array_position(section_context,NULL) IS NULL", name='embedding_input_ids'),
     CheckConstraint("text_sha256 ~ '^[0-9a-f]{64}$' AND input_sha256 ~ '^[0-9a-f]{64}$'", name='embedding_input_hashes'),
 )
-_errors = "('provider','invalid_output','timeout','configuration','storage','conflict','stale_generation','legacy_insufficient','index_divergent')"
+_errors = "('provider','invalid_output','timeout','configuration','storage','conflict','stale_generation','legacy_insufficient','index_divergent','internal')"
 ingestion_reservation = Table('ingestion_reservation', metadata,
     Column('reservation_id', Text, primary_key=True), Column('owner_id', Text, nullable=False),
     Column('source_sha256', Text, nullable=False), Column('document_version_id', Text, nullable=False, unique=True),
@@ -310,3 +310,47 @@ chat_item.append_constraint(CheckConstraint(
     "record->>'status' IN ('entregue','omitido') AND ((record->>'status'='entregue')=(record->>'motivo' IS NULL)) AND (record->>'status'<>'entregue' OR record->>'content' IS NOT NULL)",name='chat_item_status'))
 chat_verdict.append_constraint(CheckConstraint(
     "record->>'origem' IN ('E9','E10') AND record->>'tentativa' IN ('1','2') AND record->>'aprovado' IN ('true','false') AND ((record->>'aprovado'='true')=(record->>'motivo' IS NULL))",name='chat_verdict_status'))
+
+# T-028: dados de negócio; tabelas procrastinate_* pertencem ao esquema fixado 0007.
+from sqlalchemy import Integer, LargeBinary
+
+document_request = Table(
+    'document_request', metadata,
+    Column('request_id', Uuid, primary_key=True),
+    Column('owner_id', Text, nullable=False),
+    Column('filename', Text, nullable=False),
+    Column('format', Text, nullable=False),
+    Column('size_bytes', BigInteger, nullable=False),
+    Column('sha256', Text, nullable=False),
+    Column('state', Text, nullable=False),
+    Column('reason', Text),
+    Column('document_version_id', Text, ForeignKey('document_version.document_version_id')),
+    Column('job_id', BigInteger, nullable=False),
+    Column('requeues', Integer, nullable=False, server_default=text('0')),
+    Column('created_at', DateTime(timezone=True), nullable=False, server_default=func.clock_timestamp()),
+    Column('updated_at', DateTime(timezone=True), nullable=False, server_default=func.clock_timestamp()),
+    Column('finished_at', DateTime(timezone=True)),
+    CheckConstraint("owner_id ~ '[^[:space:]]'", name='document_request_owner'),
+    CheckConstraint(r"char_length(filename) BETWEEN 1 AND 255 AND filename !~ '[[:cntrl:]/\\]'", name='document_request_filename'),
+    CheckConstraint("format IN ('pdf','docx','markdown')", name='document_request_format'),
+    CheckConstraint('size_bytes > 0', name='document_request_size'),
+    CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name='document_request_sha256'),
+    CheckConstraint("state IN ('pendente','processando','pronto','recusado','falhou')", name='document_request_state'),
+    CheckConstraint("""(state IN ('recusado','falhou')) = (reason IS NOT NULL) AND
+        (state <> 'recusado' OR reason IN ('formato_nao_suportado','arquivo_vazio','pacote_excede_limites','arquivo_invalido','documento_sem_texto','conteudo_nao_suportado','injecao_detectada')) AND
+        (state <> 'falhou' OR reason IN ('indisponibilidade_temporaria','erro_interno'))""", name='document_request_reason'),
+    CheckConstraint("(state <> 'pronto' OR document_version_id IS NOT NULL) AND (state <> 'pendente' OR document_version_id IS NULL)", name='document_request_version'),
+    CheckConstraint('requeues BETWEEN 0 AND 3', name='document_request_requeues'),
+    CheckConstraint('updated_at >= created_at AND (finished_at IS NULL OR finished_at >= created_at)', name='document_request_times'),
+    CheckConstraint("(state IN ('pronto','recusado','falhou')) = (finished_at IS NOT NULL)", name='document_request_finished'),
+)
+Index('document_request_owner_created', document_request.c.owner_id,
+      document_request.c.created_at.desc(), document_request.c.request_id)
+Index('document_request_active_owner', document_request.c.owner_id,
+      postgresql_where=text("state IN ('pendente','processando')"))
+document_request_content = Table(
+    'document_request_content', metadata,
+    Column('request_id', Uuid, ForeignKey('document_request.request_id', ondelete='CASCADE'), primary_key=True),
+    Column('content', LargeBinary, nullable=False),
+    CheckConstraint('octet_length(content) > 0', name='document_request_content_nonempty'),
+)

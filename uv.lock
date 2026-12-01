@@ -3631,6 +3631,7 @@ version = "0.1.0"
 source = { editable = "packages/lineage" }
 dependencies = [
     { name = "alembic" },
+    { name = "procrastinate" },
     { name = "psycopg" },
     { name = "sqlalchemy" },
     { name = "training-contracts" },
@@ -3639,6 +3640,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.16,<2" },
+    { name = "procrastinate", specifier = "==3.12.0" },
     { name = "psycopg", specifier = ">=3.2,<4" },
     { name = "sqlalchemy", specifier = ">=2.0,<2.1" },
     { name = "training-contracts", editable = "packages/contracts" },

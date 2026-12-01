@@ -210,7 +210,9 @@ def test_ING_LIN_001_migration_upgrade_downgrade_empty_database(empty_database, 
             "index_ack", "chat_turn", "chat_plan", "chat_retrieval", "chat_candidate",
             "chat_item", "chat_citation", "chat_verdict", "chat_continuation", "chat_rate_event",
             "chat_input_audit", "chat_generation_call", "chat_generation_attempt",
-            "app_user", "auth_access_token", "auth_attempt"} == set(inspect(empty_database).get_table_names())
+            "app_user", "auth_access_token", "auth_attempt", "procrastinate_jobs",
+            "procrastinate_workers", "procrastinate_events", "procrastinate_periodic_defers",
+            "document_request", "document_request_content"} == set(inspect(empty_database).get_table_names())
     with empty_database.connect() as connection:
         assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == migration_head
     migrate(empty_database, "base")
@@ -265,7 +267,7 @@ def test_migrated_schema_matches_metadata(engine):
     from alembic.migration import MigrationContext
     from training_lineage.tables import metadata
     with engine.connect() as c:
-        assert compare_metadata(MigrationContext.configure(c), metadata) == []
+        assert compare_metadata(MigrationContext.configure(c, opts={"include_object": lambda obj, name, type_, reflected, compare_to: not (type_ == "table" and name.startswith("procrastinate_"))}), metadata) == []
 
 
 def test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle(empty_database):

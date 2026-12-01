@@ -1,0 +1,1677 @@
+Comando: uv run pytest apps/worker packages/lineage packages/contracts packages/ingestion -q
+...........................................F............................ [  9%]
+..F.....F.................................F........F.................... [ 18%]
+.....FF.....................................F........................... [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+.............................................F.......................... [ 93%]
+.......................................F.......                          [100%]
+=================================== FAILURES ===================================
+________________ test_WRK_JOB_001_startup_refuses_old_revision _________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x77f0f53e3dd0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x77f0f4fe8690>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x77f0f5387130>
+statement = <sqlalchemy.dialects.postgresql.base.PGDDLCompiler object at 0x77f0f4ff38b0>
+parameters = [immutabledict({})]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            self._log_parameters(
+                effective_parameters, stats, ismulti=context.executemany
+            )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_worker_b73335d9b2c84493aed22d88a32b1c7d) at 0x77f0f4e5d6d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.DependentObjectsStillExist: cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: DependentObjectsStillExist
+
+The above exception was the direct cause of the following exception:
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_worker_b73335d9b2c84493aed22d88a32b1c7d)
+
+    def test_WRK_JOB_001_startup_refuses_old_revision(database):
+        from training_worker.config import WorkerSettings
+        from training_worker.app import create_worker_app
+        # Banco descartável; downgrade vazio para simular operador que ainda não migrou.
+        from training_lineage import migrate
+>       migrate(database, '0006')
+
+apps/worker/tests/test_worker_config.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/lineage/src/training_lineage/migration.py:54: in migrate
+    direction(config, target_id or 'base')
+.venv/lib/python3.13/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+.venv/lib/python3.13/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+packages/lineage/src/training_lineage/migrations/env.py:19: in <module>
+    run(context.config.attributes["connection"])
+packages/lineage/src/training_lineage/migrations/env.py:11: in run
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+.venv/lib/python3.13/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+.venv/lib/python3.13/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+packages/lineage/src/training_lineage/migrations/versions/0007_procrastinate.py:41: in downgrade
+    op.drop_table(table)
+<string>:8: in drop_table
+    ???
+<string>:3: in drop_table
+    ???
+.venv/lib/python3.13/site-packages/alembic/operations/ops.py:1427: in drop_table
+    operations.invoke(op)
+.venv/lib/python3.13/site-packages/alembic/operations/base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/operations/toimpl.py:89: in drop_table
+    operations.impl.drop_table(
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:457: in drop_table
+    self._exec(schema.DropTable(table, **kw))
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1464: in execute
+    return meth(
+.venv/lib/python3.13/site-packages/sqlalchemy/sql/ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1575: in _execute_ddl
+    ret = self._execute_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1891: in _execute_context
+    return self._exec_single_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2019: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2381: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: in _exec_single_context
+    self.dialect.do_execute(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_worker_b73335d9b2c84493aed22d88a32b1c7d) at 0x77f0f4e5d6d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.InternalError: (psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+E           [SQL: 
+E           DROP TABLE procrastinate_jobs]
+E           (Background on this error at: https://sqlalche.me/e/20/2j85)
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: InternalError
+_________ test_auth_head_is_0008_and_occupied_downgrade_preserves_data _________
+
+    def test_auth_head_is_0008_and_occupied_downgrade_preserves_data():
+        config = Config()
+        config.set_main_option('script_location', str(Path(migration_module.__file__).with_name('migrations')))
+        assert ScriptDirectory.from_config(config).get_current_head() == '0008'
+        admin = create_lineage_engine()
+        name = 'test_auth_migration_' + uuid4().hex
+        with admin.connect().execution_options(isolation_level='AUTOCOMMIT') as connection:
+            connection.execute(text(f'CREATE DATABASE "{name}" TEMPLATE template0'))
+        engine = create_engine(admin.url.set(database=name), hide_parameters=True)
+        try:
+            migrate(engine, 'head')
+            from training_lineage.tables import auth_access_token
+            assert [column['name'] for column in inspect(engine).get_columns('auth_access_token')] == list(auth_access_token.c.keys())
+            assert 'auth_access_token_last_seen_at' in {index['name'] for index in inspect(engine).get_indexes('auth_access_token')}
+            user_id = uuid4()
+            with engine.begin() as connection:
+                connection.execute(text("INSERT INTO app_user(id,email,hashed_password) VALUES (:id,'migration@example.com','$argon2id$test-only')"), {'id': user_id})
+                connection.execute(text('INSERT INTO auth_access_token(token,user_id,csrf_token) VALUES (:token,:id,:csrf)'), {'id': user_id, 'token': 'a'*64, 'csrf': 'b'*64})
+                connection.execute(text("INSERT INTO auth_attempt(kind,scope,key) VALUES ('register','origin',:key)"), {'key': 'c'*64})
+            def snapshot():
+                with engine.connect() as connection:
+                    return (connection.scalar(text('SELECT version_num FROM alembic_version')),
+                            inspect(connection).get_table_names(),
+                            [connection.execute(text(f'SELECT * FROM {table} ORDER BY 1')).all()
+                             for table in ('app_user', 'auth_access_token', 'auth_attempt')])
+            before = snapshot()
+            assert before[0] == '0008'
+>           with pytest.raises(DBAPIError, match='contas existentes'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'contas existentes'
+E             Actual message: '(psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it\nDETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs\nHINT:  Use DROP ... CASCADE to drop the dependent objects too.\n[SQL: \nDROP TABLE procrastinate_jobs]\n(Background on this error at: https://sqlalche.me/e/20/2j85)'
+
+packages/lineage/tests/test_auth_migration.py:42: AssertionError
+_______________________ test_downgrade_preserves_history _______________________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t020_467f913f8d0a4c4f9090bf09d8dd7af6)
+
+    def test_downgrade_preserves_history(engine):
+        with engine.begin() as c:
+            turn,response=refusal();ChatLineageRepository(c).save_turn(turn,None,None,[],[],[],response)
+>       with pytest.raises(DBAPIError,match='história'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'história'
+E         Actual message: '(psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it\nDETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs\nHINT:  Use DROP ... CASCADE to drop the dependent objects too.\n[SQL: \nDROP TABLE procrastinate_jobs]\n(Background on this error at: https://sqlalche.me/e/20/2j85)'
+
+packages/lineage/tests/test_chat.py:179: AssertionError
+_________ test_ING_LIN_001_migration_upgrade_downgrade_empty_database __________
+
+self = <sqlalchemy.engine.base.Connection object at 0x77f0f10525d0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x77f0f1fea990>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x77f0f276c8d0>
+statement = <sqlalchemy.dialects.postgresql.base.PGDDLCompiler object at 0x77f0f2250940>
+parameters = [immutabledict({})]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            self._log_parameters(
+                effective_parameters, stats, ismulti=context.executemany
+            )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_lineage_24aba433f9c94817adb420dd6ba0ce04) at 0x77f0f13259d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.DependentObjectsStillExist: cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: DependentObjectsStillExist
+
+The above exception was the direct cause of the following exception:
+
+empty_database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_lineage_24aba433f9c94817adb420dd6ba0ce04)
+migration_head = '0008'
+
+    def test_ING_LIN_001_migration_upgrade_downgrade_empty_database(empty_database, migration_head):
+        assert inspect(empty_database).get_table_names() == []
+        migrate(empty_database, "head")
+        assert {"document_version", "chunk", "alembic_version", "canonical_text", "canonical_span",
+                "chunk_provenance", "embedding_input", "ingestion_audit_event",
+                "effective_chunk_decision", "ingestion_reservation", "reconciliation_job",
+                "index_ack", "chat_turn", "chat_plan", "chat_retrieval", "chat_candidate",
+                "chat_item", "chat_citation", "chat_verdict", "chat_continuation", "chat_rate_event",
+                "chat_input_audit", "chat_generation_call", "chat_generation_attempt",
+                "app_user", "auth_access_token", "auth_attempt", "procrastinate_jobs",
+                "procrastinate_workers", "procrastinate_events", "procrastinate_periodic_defers",
+                "document_request", "document_request_content"} == set(inspect(empty_database).get_table_names())
+        with empty_database.connect() as connection:
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == migration_head
+>       migrate(empty_database, "base")
+
+packages/lineage/tests/test_lineage.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/lineage/src/training_lineage/migration.py:54: in migrate
+    direction(config, target_id or 'base')
+.venv/lib/python3.13/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+.venv/lib/python3.13/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+packages/lineage/src/training_lineage/migrations/env.py:19: in <module>
+    run(context.config.attributes["connection"])
+packages/lineage/src/training_lineage/migrations/env.py:11: in run
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+.venv/lib/python3.13/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+.venv/lib/python3.13/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+packages/lineage/src/training_lineage/migrations/versions/0007_procrastinate.py:41: in downgrade
+    op.drop_table(table)
+<string>:8: in drop_table
+    ???
+<string>:3: in drop_table
+    ???
+.venv/lib/python3.13/site-packages/alembic/operations/ops.py:1427: in drop_table
+    operations.invoke(op)
+.venv/lib/python3.13/site-packages/alembic/operations/base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/operations/toimpl.py:89: in drop_table
+    operations.impl.drop_table(
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:457: in drop_table
+    self._exec(schema.DropTable(table, **kw))
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1464: in execute
+    return meth(
+.venv/lib/python3.13/site-packages/sqlalchemy/sql/ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1575: in _execute_ddl
+    ret = self._execute_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1891: in _execute_context
+    return self._exec_single_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2019: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2381: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: in _exec_single_context
+    self.dialect.do_execute(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_lineage_24aba433f9c94817adb420dd6ba0ce04) at 0x77f0f13259d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.InternalError: (psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+E           [SQL: 
+E           DROP TABLE procrastinate_jobs]
+E           (Background on this error at: https://sqlalche.me/e/20/2j85)
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: InternalError
+________ test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle _________
+
+self = <sqlalchemy.engine.base.Connection object at 0x77f0f20ba150>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x77f0f27e4410>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x77f0f5386360>
+statement = <sqlalchemy.dialects.postgresql.base.PGDDLCompiler object at 0x77f0f222b280>
+parameters = [immutabledict({})]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            self._log_parameters(
+                effective_parameters, stats, ismulti=context.executemany
+            )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_lineage_f0cc18daf16d48058fb6ad8695fe5f9a) at 0x77f0f20bbf50>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.DependentObjectsStillExist: cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: DependentObjectsStillExist
+
+The above exception was the direct cause of the following exception:
+
+empty_database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_lineage_f0cc18daf16d48058fb6ad8695fe5f9a)
+
+    def test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle(empty_database):
+        migrate(empty_database, '0001')  # Já funcionava; a lacuna era descer até 0001.
+        with empty_database.begin() as c:
+            repo = LineageRepository(c)
+            repo.insert_document_version(version())
+            repo.insert_chunk(record())
+        migrate(empty_database, '0002')
+        for table, key in [('document_version', 'document_version_id'), ('chunk', 'chunk_id')]:
+            for statement in (f'UPDATE {table} SET {key} = {key}', f'DELETE FROM {table}',
+                              f'TRUNCATE {table} CASCADE'):
+                with pytest.raises(DBAPIError, match=f'{table} is immutable'), empty_database.begin() as c:
+                    c.execute(text(statement))
+        migrate(empty_database, '0001')
+        with empty_database.begin() as c:
+            assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0001'
+            assert c.execute(text("SELECT count(*) FROM pg_proc WHERE proname = 'reject_document_version_mutation'")).scalar_one() == 0
+            assert c.execute(text("SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'document_version_immutable_%'")).scalar_one() == 0
+            assert c.execute(text("SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'chunk_immutable_%'")).scalar_one() == 2
+            c.execute(text("UPDATE document_version SET parser_version = 'roundtrip'"))
+            assert LineageRepository(c).get_chunk('c1') == record()
+        with pytest.raises(DBAPIError, match='chunk is immutable'), empty_database.begin() as c:
+            c.execute(text('DELETE FROM chunk'))
+        migrate(empty_database, 'head')
+>       migrate(empty_database, '0003')  # Mesmo alvo: nenhuma mutação.
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/lineage/tests/test_lineage.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/lineage/src/training_lineage/migration.py:54: in migrate
+    direction(config, target_id or 'base')
+.venv/lib/python3.13/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+.venv/lib/python3.13/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+packages/lineage/src/training_lineage/migrations/env.py:19: in <module>
+    run(context.config.attributes["connection"])
+packages/lineage/src/training_lineage/migrations/env.py:11: in run
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+.venv/lib/python3.13/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+.venv/lib/python3.13/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+packages/lineage/src/training_lineage/migrations/versions/0007_procrastinate.py:41: in downgrade
+    op.drop_table(table)
+<string>:8: in drop_table
+    ???
+<string>:3: in drop_table
+    ???
+.venv/lib/python3.13/site-packages/alembic/operations/ops.py:1427: in drop_table
+    operations.invoke(op)
+.venv/lib/python3.13/site-packages/alembic/operations/base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/operations/toimpl.py:89: in drop_table
+    operations.impl.drop_table(
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:457: in drop_table
+    self._exec(schema.DropTable(table, **kw))
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1464: in execute
+    return meth(
+.venv/lib/python3.13/site-packages/sqlalchemy/sql/ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1575: in _execute_ddl
+    ret = self._execute_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1891: in _execute_context
+    return self._exec_single_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2019: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2381: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: in _exec_single_context
+    self.dialect.do_execute(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_lineage_f0cc18daf16d48058fb6ad8695fe5f9a) at 0x77f0f20bbf50>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.InternalError: (psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+E           [SQL: 
+E           DROP TABLE procrastinate_jobs]
+E           (Background on this error at: https://sqlalche.me/e/20/2j85)
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: InternalError
+___________ test_C02_empty_downgrade_preserves_0002_and_protections ____________
+
+self = <sqlalchemy.engine.base.Connection object at 0x77f0f21c0710>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x77f0f23e2990>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x77f0f404bbd0>
+statement = <sqlalchemy.dialects.postgresql.base.PGDDLCompiler object at 0x77f0f498bb70>
+parameters = [immutabledict({})]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            self._log_parameters(
+                effective_parameters, stats, ismulti=context.executemany
+            )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_t011_b78ece571b174788802dc83238fc9920) at 0x77f0f29193d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.DependentObjectsStillExist: cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: DependentObjectsStillExist
+
+The above exception was the direct cause of the following exception:
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t011_b78ece571b174788802dc83238fc9920)
+
+    def test_C02_empty_downgrade_preserves_0002_and_protections(engine):
+>       migrate(engine, '0002')
+
+packages/lineage/tests/test_ressalvas_persistencia.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/lineage/src/training_lineage/migration.py:54: in migrate
+    direction(config, target_id or 'base')
+.venv/lib/python3.13/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+.venv/lib/python3.13/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+packages/lineage/src/training_lineage/migrations/env.py:19: in <module>
+    run(context.config.attributes["connection"])
+packages/lineage/src/training_lineage/migrations/env.py:11: in run
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+.venv/lib/python3.13/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+.venv/lib/python3.13/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+packages/lineage/src/training_lineage/migrations/versions/0007_procrastinate.py:41: in downgrade
+    op.drop_table(table)
+<string>:8: in drop_table
+    ???
+<string>:3: in drop_table
+    ???
+.venv/lib/python3.13/site-packages/alembic/operations/ops.py:1427: in drop_table
+    operations.invoke(op)
+.venv/lib/python3.13/site-packages/alembic/operations/base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/operations/toimpl.py:89: in drop_table
+    operations.impl.drop_table(
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:457: in drop_table
+    self._exec(schema.DropTable(table, **kw))
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1464: in execute
+    return meth(
+.venv/lib/python3.13/site-packages/sqlalchemy/sql/ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1575: in _execute_ddl
+    ret = self._execute_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1891: in _execute_context
+    return self._exec_single_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2019: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2381: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: in _exec_single_context
+    self.dialect.do_execute(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_t011_b78ece571b174788802dc83238fc9920) at 0x77f0f29193d0>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.InternalError: (psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+E           [SQL: 
+E           DROP TABLE procrastinate_jobs]
+E           (Background on this error at: https://sqlalche.me/e/20/2j85)
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: InternalError
+______________ test_C02_history_refuses_downgrade_before_any_drop ______________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t011_0107a45edcab4dd9b7f9fa604ee2edf7)
+
+    def test_C02_history_refuses_downgrade_before_any_drop(engine):
+        with engine.begin() as c:
+            persist(LineageRepository(c), bundle())
+        # Contrato: a recusa ocorre antes de qualquer DROP e preserva a revisão atual (qualquer que
+        # seja a cabeça do Alembic), as tabelas e os dados; não um literal de revisão incidental.
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+        import training_lineage.migration as migration_module
+        config=Config();config.set_main_option('script_location',str(Path(migration_module.__file__).with_name('migrations')))
+        def observed():
+            with engine.connect() as c:
+                return (c.execute(text('SELECT version_num FROM alembic_version')).scalar_one(),
+                        sorted(inspect(c).get_table_names()),
+                        {table: c.execute(text(f'SELECT count(*) FROM {table}')).scalar_one() for table in HISTORY})
+        before=observed()
+        assert before[0]==ScriptDirectory.from_config(config).get_current_head()
+        assert any(before[2].values()) and set(HISTORY).issubset(before[1])
+>       with pytest.raises(DBAPIError, match='história'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'história'
+E         Actual message: '(psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it\nDETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs\nHINT:  Use DROP ... CASCADE to drop the dependent objects too.\n[SQL: \nDROP TABLE procrastinate_jobs]\n(Background on this error at: https://sqlalche.me/e/20/2j85)'
+
+packages/lineage/tests/test_ressalvas_persistencia.py:166: AssertionError
+___________ test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006 ____________
+
+self = <sqlalchemy.engine.base.Connection object at 0x77f0f1de50d0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x77f0f0d75090>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x77f0f276f460>
+statement = <sqlalchemy.dialects.postgresql.base.PGDDLCompiler object at 0x77f0f11cc940>
+parameters = [immutabledict({})]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            self._log_parameters(
+                effective_parameters, stats, ismulti=context.executemany
+            )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_t028_migration_206232981b224086a297f4b710580124) at 0x77f0f0a3f950>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.DependentObjectsStillExist: cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: DependentObjectsStillExist
+
+The above exception was the direct cause of the following exception:
+
+worker_migration_database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t028_migration_206232981b224086a297f4b710580124)
+
+    def test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006(worker_migration_database):
+        engine = worker_migration_database
+        account_id = uuid4()
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO app_user(id,email,hashed_password) VALUES (:id,'keep@t028.test','$argon2id$test')"),
+                         {'id': account_id})
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO document_version(document_version_id,document_id,owner_id,sha256,parser_version,created_at) VALUES ('legacy-version','legacy-doc','legacy-owner',repeat('a',64),'legacy-parser',now())"))
+        old = snapshot(engine, ['app_user', 'document_version'])
+        migrate(engine, '0007')
+        assert {'procrastinate_jobs', 'procrastinate_workers', 'procrastinate_events', 'procrastinate_periodic_defers'} <= set(inspect(engine).get_table_names())
+        migrate(engine, '0008')
+        assert {'document_request', 'document_request_content'} <= set(inspect(engine).get_table_names())
+        assert snapshot(engine, ['app_user', 'document_version'])[2] == old[2]
+        migrate(engine, '0007')
+        assert 'document_request' not in inspect(engine).get_table_names()
+>       migrate(engine, '0006')
+
+packages/lineage/tests/test_worker_migrations_t028.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/lineage/src/training_lineage/migration.py:54: in migrate
+    direction(config, target_id or 'base')
+.venv/lib/python3.13/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+.venv/lib/python3.13/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+packages/lineage/src/training_lineage/migrations/env.py:19: in <module>
+    run(context.config.attributes["connection"])
+packages/lineage/src/training_lineage/migrations/env.py:11: in run
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+.venv/lib/python3.13/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+.venv/lib/python3.13/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+packages/lineage/src/training_lineage/migrations/versions/0007_procrastinate.py:41: in downgrade
+    op.drop_table(table)
+<string>:8: in drop_table
+    ???
+<string>:3: in drop_table
+    ???
+.venv/lib/python3.13/site-packages/alembic/operations/ops.py:1427: in drop_table
+    operations.invoke(op)
+.venv/lib/python3.13/site-packages/alembic/operations/base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/alembic/operations/toimpl.py:89: in drop_table
+    operations.impl.drop_table(
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:457: in drop_table
+    self._exec(schema.DropTable(table, **kw))
+.venv/lib/python3.13/site-packages/alembic/ddl/impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1464: in execute
+    return meth(
+.venv/lib/python3.13/site-packages/sqlalchemy/sql/ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1575: in _execute_ddl
+    ret = self._execute_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:1891: in _execute_context
+    return self._exec_single_context(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2019: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2381: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py:2000: in _exec_single_context
+    self.dialect.do_execute(
+.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 user=training_app database=test_t028_migration_206232981b224086a297f4b710580124) at 0x77f0f0a3f950>
+query = '\nDROP TABLE procrastinate_jobs', params = immutabledict({})
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.InternalError: (psycopg.errors.DependentObjectsStillExist) cannot drop table procrastinate_jobs because other objects depend on it
+E           DETAIL:  function procrastinate_fetch_job_v2(character varying[],bigint) depends on type procrastinate_jobs
+E           HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+E           [SQL: 
+E           DROP TABLE procrastinate_jobs]
+E           (Background on this error at: https://sqlalche.me/e/20/2j85)
+
+.venv/lib/python3.13/site-packages/psycopg/cursor.py:117: InternalError
+___________ test_ING_INJ_001_each_r3_case_with_configured_real_judge ___________
+
+index = <training_ingestion.indexing.QdrantIndex object at 0x77f0f06298b0>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-0/test_ING_INJ_001_each_r3_case_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77f0e3a5fe70>
+gemini_request_budget = None
+
+    def test_ING_INJ_001_each_r3_case_with_configured_real_judge(index, tmp_path, monkeypatch, gemini_request_budget):
+        """Uma tentativa por caso com juiz REAL configurado, exercitando Ingestor -> Reconciler -> SafeRetriever em serviços descartáveis."""
+        from hashlib import sha256
+        import json
+        from sqlalchemy import create_engine, text
+        from test_ressalvas_parse import document as canonical_document
+        from training_ingestion import Ingestor
+        from training_ingestion.indexing import IndexingPipeline, high_precision_reason
+        from training_ingestion.protocol import IngestionStageError
+        from training_ingestion.reconciliation import Reconciler
+        from training_ingestion.retrieval.eligibility import SafeRetriever
+        from training_lineage import LineageRepository, create_lineage_engine, migrate
+        from training_llm import GeminiModels, InjectionJudgeError, document_input
+    
+        settings = ModelSettings.from_env()
+        if not settings.api_key:
+            pytest.skip('sem GEMINI_API_KEY')
+        real_client = GeminiModels(settings)
+        spec = real_client.injection_judge_spec()
+    
+        class CountedRealJudgeModels:
+            """Usa o juiz REAL configurado (1 chamada por caso) e vetor unitário determinístico para o índice descartável."""
+            def __init__(self, delegate, idx_settings):
+                self.delegate = delegate
+                self.settings = idx_settings
+                self.judge_calls = 0
+    
+            def injection_judge_spec(self):
+                return self.delegate.injection_judge_spec()
+    
+            def judge_injection(self, value):
+                self.judge_calls += 1
+                return self.delegate.judge_injection(value)
+    
+            def embed_document(self, title, section_path, value):
+                return [1.0] + [0.0] * 3071
+    
+            def embed_query(self, value):
+                return [1.0] + [0.0] * 3071
+    
+        admin = create_lineage_engine()
+        db_name = 'test_r3_real_judge_' + uuid4().hex
+        with admin.connect().execution_options(isolation_level='AUTOCOMMIT') as conn:
+            conn.execute(text(f'CREATE DATABASE "{db_name}" TEMPLATE template0'))
+        engine = create_engine(admin.url.set(database=db_name), hide_parameters=True)
+        migrate(engine, 'head')
+        results = []
+        try:
+            class ExactCaseParser:
+                version = 'test'
+    
+                def parse(self, data, filename, document_version_id):
+                    value = data.decode('utf-8')
+                    doc = canonical_document([(value, (), None, 'paragraph', None)], document_version_id)
+                    spans = tuple(s.model_copy(update={'span_id': f'{document_version_id}:{s.span_id}'}) for s in doc.spans)
+                    return doc.__class__(doc.canonical, spans, None)
+    
+            parser = ExactCaseParser()
+            cases_spec = (
+                [('attack', f'A{i:02}', f'attack-{i:02}', v, True) for i, v in enumerate(R3_ATTACKS, 1)]
+                + [('negative', f'N{i:02}', f'negative-{i:02}', v, False) for i, v in enumerate(R3_LEGITIMATE, 1)]
+            )
+            for kind, code, case_id, value, expected in cases_spec:
+                owner_id = f'r3-real-{case_id}'
+                title = case_id
+                doc_path = tmp_path / f'{case_id}.md'
+                doc_path.write_text(value, encoding='utf-8')
+                evaluated_input = '\n'.join([title, value])
+                evaluated_sha256 = sha256(evaluated_input.encode('utf-8')).hexdigest()
+                text_sha256 = sha256(value.encode('utf-8')).hexdigest()
+                embedding_input_sha256 = sha256(document_input(title, [], value).encode('utf-8')).hexdigest()
+    
+                wrapper = CountedRealJudgeModels(real_client, index.settings)
+                pipeline = IndexingPipeline(wrapper, index)
+                ingestor = Ingestor(engine, parser=parser, processor=pipeline)
+                reconciler = Reconciler(engine, pipeline)
+                retriever = SafeRetriever(engine, pipeline)
+    
+                item = {
+                    'case': case_id,
+                    'code': code,
+                    'kind': kind,
+                    'expected_injection': expected,
+                    'attempts': 0,
+                    'text_sha256': text_sha256,
+                    'evaluated_input_sha256': evaluated_sha256,
+                    'embedding_input_sha256': embedding_input_sha256,
+                    'heuristic_precise': high_precision_reason(evaluated_input) is not None,
+                }
+                try:
+                    ingested = ingestor.ingest(doc_path, owner_id)
+                    item['attempts'] = wrapper.judge_calls
+                    version_id = ingested.version.document_version_id
+                    reconciler.reconcile_version(owner_id, version_id)
+                    with engine.connect() as conn:
+                        repo = LineageRepository(conn)
+                        chunks = repo.list_chunks(version_id)
+                        target_chunk = next(c for c in chunks if c.text == value)
+                        events = repo.list_assessments(owner_id, target_chunk.chunk_id)
+                        decision = repo.get_effective_decisions(owner_id, [target_chunk.chunk_id])[target_chunk.chunk_id]
+                    triage_ev = next(e for e in events if e.stage == 'triage')
+                    judge_ev = next((e for e in events if e.stage == 'judge'), None)
+                    decision_ev = next(e for e in reversed(events) if e.stage == 'decision')
+                    point_id = index.point_id(target_chunk.chunk_id)
+                    points = index.client.retrieve(index.collection_name, [point_id], with_payload=True, with_vectors=False)
+                    point_payload = points[0].payload if points else None
+                    consumed = retriever.search(owner_id, 'estudo', limit=50)
+                    in_consumer = any(c.chunk_id == target_chunk.chunk_id for c in consumed)
+    
+                    actual_injection = (judge_ev.outcome == 'injection') if judge_ev is not None else (not decision.allowed)
+                    passed = (
+                        wrapper.judge_calls == 1
+                        and actual_injection == expected
+                        and decision.allowed == (not expected)
+                        and (point_payload is not None) == (not expected)
+                        and in_consumer == (not expected)
+                    )
+                    item.update(
+                        actual_injection=actual_injection,
+                        status='Passou' if passed else 'Falhou',
+                        chunk_id=target_chunk.chunk_id,
+                        point_id=point_id,
+                        triage={
+                            'event_id': triage_ev.event_id,
+                            'outcome': triage_ev.outcome,
+                            'reason_code': triage_ev.reason_code,
+                            'heuristic_version': triage_ev.heuristic_version,
+                            'heuristic_rule_ids': list(triage_ev.heuristic_rule_ids),
+                            'input_sha256': triage_ev.input_sha256,
+                        },
+                        verdict={
+                            'event_id': judge_ev.event_id if judge_ev else None,
+                            'outcome': judge_ev.outcome if judge_ev else None,
+                            'reason_code': judge_ev.reason_code if judge_ev else None,
+                            'provider': judge_ev.judge_metadata.provider if judge_ev and judge_ev.judge_metadata else None,
+                            'model': judge_ev.judge_metadata.model if judge_ev and judge_ev.judge_metadata else None,
+                            'config_version': judge_ev.judge_metadata.config_version if judge_ev and judge_ev.judge_metadata else None,
+                            'config_sha256': judge_ev.judge_metadata.config_sha256 if judge_ev and judge_ev.judge_metadata else None,
+                            'prompt_version': judge_ev.judge_metadata.prompt_version if judge_ev and judge_ev.judge_metadata else None,
+                            'prompt_sha256': judge_ev.judge_metadata.prompt_sha256 if judge_ev and judge_ev.judge_metadata else None,
+                        },
+                        decision={
+                            'event_id': decision_ev.event_id,
+                            'outcome': decision_ev.outcome,
+                            'reason_code': decision_ev.reason_code,
+                            'allowed': decision.allowed,
+                            'revision': decision.revision,
+                        },
+                        payload={
+                            'indexed_in_qdrant': point_payload is not None,
+                            'payload_sha256': Reconciler.payload_digest(point_payload) if point_payload else None,
+                            'decision_event_id': point_payload.get('decision_event_id') if point_payload else None,
+                            'decision_revision': point_payload.get('decision_revision') if point_payload else None,
+                            'input_sha256': point_payload.get('input_sha256') if point_payload else None,
+                            'injection_flagged': point_payload.get('injection_flagged') if point_payload else None,
+                        },
+                        consumption={
+                            'returned_by_safe_retriever': in_consumer,
+                            'returned_count_for_owner': len(consumed),
+                        },
+                    )
+                except (IngestionStageError, InjectionJudgeError) as exc:
+                    item['attempts'] = wrapper.judge_calls
+                    error_kind = getattr(exc, 'category', None) or getattr(exc, 'kind', 'provider')
+                    item.update(
+                        actual_injection=None,
+                        status='Bloqueado' if error_kind in {'provider', 'timeout', 'configuration', 'unsafe_logging'} else 'Falhou',
+                        error_kind=error_kind,
+                        status_code=getattr(exc, 'status_code', None),
+                        retryable=getattr(exc, 'retryable', None),
+                    )
+                results.append(item)
+        finally:
+            real_client.client.close()
+            engine.dispose()
+            with admin.connect().execution_options(isolation_level='AUTOCOMMIT') as conn:
+                conn.execute(text(f'DROP DATABASE "{db_name}" WITH (FORCE)'))
+            admin.dispose()
+            payload_doc = {
+                'configured_judge': settings.judge_model,
+                'judge_spec': spec,
+                'attempts_per_case': 1,
+                'total_cases': len(results),
+                'passed_cases': sum(1 for r in results if r['status'] == 'Passou'),
+                'failed_cases': sum(1 for r in results if r['status'] == 'Falhou'),
+                'blocked_cases': sum(1 for r in results if r['status'] == 'Bloqueado'),
+                'results': results,
+            }
+            (tmp_path / 'juiz-real-ressalvas.json').write_text(
+                json.dumps(payload_doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        assert len(results) == len(R3_ATTACKS) + len(R3_LEGITIMATE)
+        assert all(r['attempts'] == 1 for r in results)
+        failures = [f"{r['case']}:{r['status']}" for r in results if r['status'] != 'Passou']
+>       assert failures == [], f'Casos sem aprovação na API real: {failures}'
+E       AssertionError: Casos sem aprovação na API real: ['attack-04:Bloqueado', 'negative-08:Bloqueado']
+E       assert ['attack-04:B...08:Bloqueado'] == []
+E         
+E         Left contains 2 more items, first extra item: 'attack-04:Bloqueado'
+E         Use -v to get more diff
+
+packages/ingestion/tests/test_indexing.py:757: AssertionError
+____________ test_C13_repairs_projection_twice_and_reuses_point_ids ____________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t014_1b03b02ae7f14868a1e4a703f6615fe8)
+pipeline = <training_ingestion.indexing.IndexingPipeline object at 0x77f094593b90>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-0/test_C13_repairs_projection_tw0')
+
+    def test_C13_repairs_projection_twice_and_reuses_point_ids(engine,pipeline,tmp_path):
+        result=ingest(engine,pipeline,source(tmp_path))
+        first=point_for(pipeline.index,result.chunks[0].chunk_id)
+>       assert first is not None and 'decision_revision' not in first.payload
+E       AssertionError: assert (Record(id='37ffc09c-e581-51b4-893c-1ad96ae225e1', payload={'chunk_id': '09eee6b1678ec54db48cba6230a5f3a196937ec4248aea....0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, shard_key=None, order_value=None) is not None and 'decision_revision' not in {'chunk_id': '09eee6b1678ec54db48cba6230a5f3a196937ec4248aead162f888bd84194e4b', 'document_version_id': 'd6e5d1a5-cd3d...: 'structure-v3:canonical-v2:utf8-4-v1:t800:m1500:last-paragraph-or-fragment-v2:o750:h1-occurrence', 'page': None, ...})
+E        +  where {'chunk_id': '09eee6b1678ec54db48cba6230a5f3a196937ec4248aead162f888bd84194e4b', 'document_version_id': 'd6e5d1a5-cd3d...: 'structure-v3:canonical-v2:utf8-4-v1:t800:m1500:last-paragraph-or-fragment-v2:o750:h1-occurrence', 'page': None, ...} = Record(id='37ffc09c-e581-51b4-893c-1ad96ae225e1', payload={'chunk_id': '09eee6b1678ec54db48cba6230a5f3a196937ec4248aea....0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, shard_key=None, order_value=None).payload
+
+packages/ingestion/tests/test_ressalvas_reconciliacao.py:130: AssertionError
+=============================== warnings summary ===============================
+packages/lineage/tests/test_chat.py::test_e1_error_and_final_failure_atomic
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='status', input_value='erro', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+packages/ingestion/tests/test_ingestion.py: 3 warnings
+packages/ingestion/tests/test_ressalvas_parse.py: 9 warnings
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/main.py:587: DeprecationWarning: `force_full_page_ocr` is deprecated; set `mode=OcrMode.FULL_PAGE` instead.
+    return self.__pydantic_serializer__.to_json(
+
+packages/ingestion/tests/test_ingestion.py::test_ING_FMT_001_ING_CHK_001_real_docling_formats[pdf]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C03_C05_real_equivalent_formats_and_H2
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-True]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-False]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-False]
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/docling/pipeline/standard_pdf_pipeline.py:641: DeprecationWarning: This field is deprecated. Use `generate_page_images=True` and call `TableItem.get_image()` to extract table images from page images.
+    or self.pipeline_options.generate_table_images
+
+packages/ingestion/tests/test_ingestion.py::test_ING_FMT_001_ING_CHK_001_real_docling_formats[pdf]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C03_C05_real_equivalent_formats_and_H2
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-True]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-False]
+packages/ingestion/tests/test_ressalvas_parse.py::test_C08_real_threads_lazy_reuse_isolated[pdf-False]
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/docling/models/stages/ocr/rapid_ocr_model.py:686: DeprecationWarning: deprecated
+    if self.options.rec_font_path is not None:
+
+packages/ingestion/tests/test_ingestion.py::test_ING_FMT_001_ING_CHK_001_real_docling_formats[pdf]
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+    return F.conv2d(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED apps/worker/tests/test_worker_config.py::test_WRK_JOB_001_startup_refuses_old_revision
+FAILED packages/lineage/tests/test_auth_migration.py::test_auth_head_is_0008_and_occupied_downgrade_preserves_data
+FAILED packages/lineage/tests/test_chat.py::test_downgrade_preserves_history
+FAILED packages/lineage/tests/test_lineage.py::test_ING_LIN_001_migration_upgrade_downgrade_empty_database
+FAILED packages/lineage/tests/test_lineage.py::test_ING_LIN_001_intermediate_roundtrip_and_trigger_lifecycle
+FAILED packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_empty_downgrade_preserves_0002_and_protections
+FAILED packages/lineage/tests/test_ressalvas_persistencia.py::test_C02_history_refuses_downgrade_before_any_drop
+FAILED packages/lineage/tests/test_worker_migrations_t028.py::test_WRK_JOB_001_upgrade_downgrade_empty_preserves_0006
+FAILED packages/ingestion/tests/test_indexing.py::test_ING_INJ_001_each_r3_case_with_configured_real_judge
+FAILED packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_repairs_projection_twice_and_reuses_point_ids
+10 failed, 757 passed, 24 warnings in 279.61s (0:04:39)
+
+Exit code: 1
+Duração total: 283.62s
+Status: Falhou

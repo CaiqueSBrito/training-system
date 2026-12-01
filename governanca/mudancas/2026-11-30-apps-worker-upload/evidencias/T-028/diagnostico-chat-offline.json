@@ -1,0 +1,55 @@
+{
+  "status": "Passou",
+  "rede_modelos": false,
+  "documento_bytes": 252,
+  "mensagem": "Crie um flashcard sobre a função da membrana celular.",
+  "versao": "ebd94e1c-721e-46db-b142-ea81c0c210b1",
+  "chunk": "f2b524eebdf05c99ba8f98bb0a8522f267a7eac7c7e58aec3afefde9ecf21acd",
+  "texto_canonico": "Membrana celular\n\nA membrana celular delimita a célula e regula a entrada e a saída de substâncias. A bicamada de fosfolipídios forma uma barreira seletiva. Proteínas de membrana transportam moléculas específicas e recebem sinais do ambiente.",
+  "reserva": {
+    "phase": "ready",
+    "error_code": null
+  },
+  "decisao": {
+    "decision_event_id": "12d419c2-95d0-4108-a531-5338edab4b3c",
+    "revision": 2,
+    "allowed": true
+  },
+  "recibo": {
+    "decision_event_id": "12d419c2-95d0-4108-a531-5338edab4b3c",
+    "decision_revision": 2,
+    "input_id": "c66b74fb-39ae-49c6-acc3-13e71714881b"
+  },
+  "safe_retriever_mesmo_dono": 1,
+  "safe_retriever_outro_dono": 0,
+  "resultados": {
+    "acima": {
+      "contexto": true,
+      "candidatos": 1,
+      "selecionados": 1,
+      "score": 0.9,
+      "cutoff": 0.48544316837251245
+    },
+    "igual": {
+      "contexto": false,
+      "candidatos": 1,
+      "selecionados": 0,
+      "score": 0.48544316837251245,
+      "cutoff": 0.48544316837251245
+    },
+    "abaixo": {
+      "contexto": false,
+      "candidatos": 1,
+      "selecionados": 0,
+      "score": 0.1,
+      "cutoff": 0.48544316837251245
+    },
+    "cobertura": {
+      "contexto": true,
+      "candidatos": 1,
+      "selecionados": 1,
+      "cutoff": null
+    }
+  },
+  "limite": "Queries/flags montadas offline; não se afirma recuperar o plano histórico descartado"
+}

@@ -1,0 +1,43 @@
+{
+  "inicio": "2026-12-01T20:59:11.459525+00:00",
+  "run_id": "20e9a39ec06b4538b575298a56c621b0",
+  "status": "Falhou",
+  "owner": "t028-owner-20e9a39ec06b4538b575298a56c621b0",
+  "database": "test_t028_real_20e9a39ec06b4538b575298a56c621b0",
+  "container": "test-t028-real-qdrant-20e9a39ec06b4538b575298a56c621b0",
+  "sha256": "0f6976b9d3ab25f81c63c4a6c55f118db8be0d362b267014d5d727208b9f3d06",
+  "worker_execucoes": 1,
+  "chat_execucoes": 1,
+  "langfuse": false,
+  "repeticao_para_obter_sucesso": false,
+  "roundtrip_esquema_vazio": "Passou",
+  "prompt_source": "offline (ADR-0016; explícito só no subprocesso)",
+  "request_id": "177e315f-2f07-4847-850d-a438a479b9bc",
+  "job_id": 1,
+  "worker_exit": 0,
+  "pedido": {
+    "state": "pronto",
+    "reason": null,
+    "document_version_id": "2aad2ed0-e39e-4770-bb4f-0c7fbc743e4a",
+    "requeues": 0
+  },
+  "job": {
+    "status": "succeeded",
+    "attempts": 1
+  },
+  "bytes_presentes": false,
+  "escopo_mesmo_dono": [
+    "2aad2ed0-e39e-4770-bb4f-0c7fbc743e4a"
+  ],
+  "chunks": 1,
+  "pontos": 1,
+  "chat_exit": 0,
+  "chat_status": "conteudo_insuficiente",
+  "citacoes": 0,
+  "turnos": 1,
+  "limpeza": {
+    "database_removido": true,
+    "container_removido": true
+  },
+  "fim": "2026-12-01T21:00:05.464079+00:00"
+}

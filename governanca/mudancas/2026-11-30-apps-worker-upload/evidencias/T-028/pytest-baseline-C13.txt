@@ -1,0 +1,25 @@
+Baseline: f17a7b7
+Imports verificados: {"ingestion": "/tmp/t028-baseline-yycf0uzx/checkout/packages/ingestion/src/training_ingestion/__init__.py", "lineage": "/tmp/t028-baseline-yycf0uzx/checkout/packages/lineage/src/training_lineage/__init__.py"}
+Comando: /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python -m pytest packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_repairs_projection_twice_and_reuses_point_ids -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_C13_repairs_projection_twice_and_reuses_point_ids ____________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t014_ed26f0d818b3444e93935b6a3e3550b0)
+pipeline = <training_ingestion.indexing.IndexingPipeline object at 0x7893be122120>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-1/test_C13_repairs_projection_tw0')
+
+    def test_C13_repairs_projection_twice_and_reuses_point_ids(engine,pipeline,tmp_path):
+        result=ingest(engine,pipeline,source(tmp_path))
+        first=point_for(pipeline.index,result.chunks[0].chunk_id)
+>       assert first is not None and 'decision_revision' not in first.payload
+E       AssertionError: assert (Record(id='76c9b3a0-bb0c-52be-a2b5-f3136cb16863', payload={'chunk_id': '9f1c160e820988aeab2c785ffdd860a70ca3da7a56639d....0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, shard_key=None, order_value=None) is not None and 'decision_revision' not in {'chunk_id': '9f1c160e820988aeab2c785ffdd860a70ca3da7a56639d643340bb35d2eb2b06', 'document_version_id': '604b9472-5616...: 'structure-v3:canonical-v2:utf8-4-v1:t800:m1500:last-paragraph-or-fragment-v2:o750:h1-occurrence', 'page': None, ...})
+E        +  where {'chunk_id': '9f1c160e820988aeab2c785ffdd860a70ca3da7a56639d643340bb35d2eb2b06', 'document_version_id': '604b9472-5616...: 'structure-v3:canonical-v2:utf8-4-v1:t800:m1500:last-paragraph-or-fragment-v2:o750:h1-occurrence', 'page': None, ...} = Record(id='76c9b3a0-bb0c-52be-a2b5-f3136cb16863', payload={'chunk_id': '9f1c160e820988aeab2c785ffdd860a70ca3da7a56639d....0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, shard_key=None, order_value=None).payload
+
+packages/ingestion/tests/test_ressalvas_reconciliacao.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_repairs_projection_twice_and_reuses_point_ids
+1 failed in 3.28s
+
+Exit code: 1
+Status: Falhou

@@ -487,9 +487,13 @@ class DurableIngestionProtocol:
             return 'timeout', None, True
         if isinstance(exc, PermissionError):
             return 'conflict', None, False
-        if isinstance(exc, (OSError,)):
-            return 'storage', None, None
-        return 'storage', None, None
+        # T-028: somente classes conhecidas de banco/E/S são transitórias.
+        # PermissionError precisa vir antes de OSError; bugs nunca viram storage.
+        from sqlalchemy.exc import OperationalError as SqlOperationalError
+        from psycopg import OperationalError as PgOperationalError
+        if isinstance(exc, (OSError, SqlOperationalError, PgOperationalError)):
+            return 'storage', None, True
+        return 'internal', None, False
 
     def _record_failure(self, owner_id, reservation, category):
         def operation(repo):

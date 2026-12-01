@@ -1,0 +1,19 @@
+Status: Falhou — falha pré-existente confirmada, não aceita nem ocultada.
+
+Execução única autorizada do teste
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_repairs_projection_twice_and_reuses_point_ids
+no commit f17a7b7, sem as alterações de produto da T-028, em worktree temporário.
+Imports training_ingestion/training_lineage verificados no checkout temporário,
+com PYTHONPATH dos membros daquele checkout e o interpretador já instalado.
+Sem sincronizar dependências novas nem usar imports do produto modificado.
+
+Saída: pytest-baseline-C13.txt, exit 1, 1 failed em 3,28 s.
+A mesma asserção falha: 'decision_revision' not in first.payload, linha 130.
+Causa comprovada no fonte de f17a7b7: protocol.py:221-223 já chama index.upsert
+com decision_event_id, decision_revision=decision.revision e input_sha256 antes
+de publicar a versão. O ponto inicial já contém a revisão de decisão. O teste
+esperava uma projeção anterior a esse comportamento. Nenhum teste nem produto
+foi alterado para acomodar essa expectativa durante a comparação.
+
+Worktree e diretório temporário removidos; limpeza-baseline-C13.json.
+A prova não aceita regressão ou substitui aprovação humana de casos.

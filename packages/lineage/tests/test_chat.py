@@ -206,7 +206,7 @@ def test_database_owner_check_and_catalog(engine):
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
     with engine.connect() as c:
-        assert compare_metadata(MigrationContext.configure(c),t.metadata)==[]
+        assert compare_metadata(MigrationContext.configure(c, opts={"include_object": lambda obj, name, type_, reflected, compare_to: not (type_ == "table" and name.startswith("procrastinate_"))}),t.metadata)==[]
     with engine.begin() as c:
         repo=ChatLineageRepository(c)
         turn,response=refusal('foreign','other');repo.save_turn(turn,None,None,[],[],[],response)
