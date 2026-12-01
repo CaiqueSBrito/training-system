@@ -1,0 +1,2488 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEFEEE [ 39%]
+EEFEEE.................................................................. [ 78%]
+..................................F....                                  [100%]
+==================================== ERRORS ====================================
+___ ERROR at setup of test_AUT_CAD_001_cadastro_cria_conta_com_hash_argon2id ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_0c143f72e3954dd78a72fccb9ec50114)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CAD_001_email_repetido_recusado_sem_dados_da_conta[alice@example.com] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d38c434d51a241b49143359b77546448)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CAD_001_email_repetido_recusado_sem_dados_da_conta[Alice@Example.COM] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_75a985f3c2764faf8d65b86dac9617e2)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CAD_001_senha_abaixo_do_minimo_recusada_sem_criar_conta _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2455d34ce8884e35af55a452f7fac322)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__ ERROR at setup of test_AUT_CAD_001_cadastro_nao_aceita_privilegio_do_corpo __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_e67e912a763949e7a18ba83bcf8c75e6)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_SES_001_login_cria_sessao_no_banco_e_cookie_seguro _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_3ba795bea8574f8eaba237ee86a35d18)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_SES_001_falha_identica_para_email_inexistente_e_senha_errada _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_49688df554c2450bac42d8232649557d)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_SES_001_login_sempre_emite_token_novo_sem_fixacao _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d96cb1e19b234211b4c8365fa815a811)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_______ ERROR at setup of test_AUT_SES_002_logout_revoga_o_mesmo_cookie ________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_274ed7b21c0f4b9a8c40187a55886e7c)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_____ ERROR at setup of test_AUT_SES_002_logout_revoga_so_a_propria_sessao _____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_a043d4106ca84703b4c44ff273a1f674)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__ ERROR at setup of test_AUT_SES_002_troca_de_senha_revoga_todas_as_sessoes ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_f054ec9e04b642adb505fb7416fb3b8e)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_SES_002_troca_de_senha_exige_senha_atual_e_politica _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_b7dc3f318c3c4ef08bc1309805460c6e)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_________ ERROR at setup of test_AUT_SES_002_sessao_vencida_recebe_401 _________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_0bc1ab36c74c407e814375a94bf27f29)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_____ ERROR at setup of test_AUT_SES_002_cookie_desconhecido_recebe_401[] ______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_543c6f7e5f7d449dafa31439e838a1bb)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_SES_002_cookie_desconhecido_recebe_401[inexistente] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_3c1133c4285c4acaa13352e5cd573cd1)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__ ERROR at setup of test_AUT_SES_002_cookie_desconhecido_recebe_401[cookie2] __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_8bd88d1bbfd84d148166b8b767e0f934)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_AUT_SES_002_cookie_desconhecido_recebe_401[x.y.z] ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d51bec7d552a40cdb7e83ab916c18b19)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_sem_cabecalho_csrf_recebe_403_sem_efeito[logout] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_9fc6e7ee4bae400daf47cec4ebba6654)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_sem_cabecalho_csrf_recebe_403_sem_efeito[troca-de-senha] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_5e465ec0790b457586fb3c44e0b945f1)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-outro-usuario] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_c67187aee98842b89377ed65a52dc0f4)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-outra-sessao-do-mesmo-usuario] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2c5aa153204a4a14875ee252da016679)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-aleatorio] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2c0cc91506374a86bee14e288f159db9)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-vazio] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_34807082455641ecbedaa585f327881a)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-outro-usuario] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2237e3fc4f1b4c03bd1ebb02fbc7a454)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-outra-sessao-do-mesmo-usuario] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_9797b2124f36490090aac93e1367e574)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-aleatorio] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_ba7dd4db23e143c8904a7405e05fa525)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-vazio] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_8d2c36d321614b2abbeb7c550d59fe54)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_________ ERROR at setup of test_AUT_CSR_001_csrf_nao_vale_sem_cookie __________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_38a0aa1f7e224d5498fece2225e94e22)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__________ ERROR at setup of test_AUT_CSR_001_leitura_nao_exige_csrf ___________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d9ccb2a922c54b378fc0926787db4c3a)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_LIM_001_login_por_conta_429_mesmo_com_senha_correta _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d8c823ae850b49d0b43977b42c0db35b)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_LIM_001_limite_por_conta_nao_revela_se_a_conta_existe _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_b4bdfbcdfeb04b59a43cd0dfe263fcef)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_LIM_001_login_por_origem_429_para_qualquer_conta __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_df353c6b64c541bebd2607ef548dc6d8)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_AUT_LIM_001_abaixo_do_limite_login_correto_passa ____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_0b829eceeea84f87b2929b109cfb88fd)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__________ ERROR at setup of test_AUT_LIM_001_cadastro_por_origem_429 __________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_4403ad9e263347ed943ee194a66d6678)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[GET-/users/me] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_61d0f68311fd4d7a9233fb240b2e3244)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[POST-/auth/logout] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_34a7da5da3ab4e179de23833de61f37a)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[POST-/auth/change-password] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_746968923be44ec09e4371811517a6b0)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_____ ERROR at setup of test_AUT_OWN_001_dono_vem_da_sessao_e_nao_da_query _____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_98dfa696ee504cd48f262ad879c519c4)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+______ ERROR at setup of test_AUT_OWN_001_owner_id_do_corpo_nunca_e_usado ______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_a79d2569c6f445f6a41fb4a621289b19)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_AUT_OWN_001_owner_id_e_o_uuid_textual_do_usuario ____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_df85b3516dbf4bf19ddcb10b30f72945)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_AUT_OWN_001_rotas_de_email_e_edicao_de_usuario_nao_montadas _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_7f87eec4461e4639b0dba187f8f84704)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_A1_concurrent_login_does_not_starve_authenticated_read _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_a8b438b1c99f465db92eb96b42b553ca)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_______ ERROR at setup of test_A2_ipv6_prefix_shares_registration_limit ________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_02eb992797f643d3b980195aac70602d)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+____________ ERROR at setup of test_A3_missing_client_fails_closed _____________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_5d59555e426747d09c3143d683b6323e)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+____ ERROR at setup of test_A4_password_change_failures_share_login_budget _____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d3a10997dc3c43b280d8afbc89ec2a92)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+______ ERROR at setup of test_A5_account_hmac_uses_postgres_normalization ______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_f1c191d3ed6e46c39fa68bfde6a50ec3)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_A6_cross_site_auth_rejected[headers0-/auth/login] ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_bd6a109b9abe4a06a65d9a5964d72c7b)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_A6_cross_site_auth_rejected[headers0-/auth/register] __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_bb63622eb4364dd9beafb0f6a21cc0cb)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_A6_cross_site_auth_rejected[headers1-/auth/login] ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_5d1e328f96424752af4be13c269777d1)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_A6_cross_site_auth_rejected[headers1-/auth/register] __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_146e84eea426479585b2f84246d5eb63)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___ ERROR at setup of test_A6_cross_site_auth_rejected[headers2-/auth/login] ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_efe757567b8c48c19bab3fddba15e247)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_A6_cross_site_auth_rejected[headers2-/auth/register] __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_b80f42dc6711490c9b96b7db2773ec5b)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+______________ ERROR at setup of test_A6_same_origin_auth_allowed ______________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_fcb8ab964cb84dfeb404ed4ef408b621)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+____________ ERROR at setup of test_A8_hashing_yields_to_event_loop ____________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2ec9d16f8dfb4fe9a7fbedfd5ef8338d)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+________________ ERROR at setup of test_maximum_password_length ________________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_792b4dbc04ce415fb61495274cdfbc46)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__________ ERROR at setup of test_A9_idle_expiry_and_throttled_touch ___________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_208f074d8d394c4284c40541efe68467)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_______ ERROR at setup of test_A10_only_session_and_csrf_digests_stored ________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_bb173fa023ca42f0b5c75f54c5b69c78)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+________________ ERROR at setup of test_A10_opportunistic_purge ________________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_0ace0f69352848bb8fd374299c9bec51)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+___________ ERROR at setup of test_I1_no_store_and_I2_docs_optional ____________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_2eef160873044628a9a5b748122d71d0)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__ ERROR at setup of test_A8_all_credential_flows_hash_and_verify_in_threads ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_120790347c1246228deae3375fef21d6)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_______ ERROR at setup of test_N1_forty_simultaneous_logins_bound_argon2 _______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d5a959ef208847879fa4f0714525892b)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+______ ERROR at setup of test_N2_purge_skips_locked_rows_and_is_periodic _______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_19613461860c405e9ce63e091693c3f6)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_N2_authentication_dependencies_commit_before_return[False] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_bbd36376f34e4b58b63a7b3b41db8806)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_N2_authentication_dependencies_commit_before_return[True] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_d9f3312991de410b9c5092a6158df4bc)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_____ ERROR at setup of test_N3_login_nowait_releases_verified_reservation _____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_c3ffbdd641b14208992ac86e72584d13)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_N3_password_change_nowait_releases_verified_reservation _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_995edb03d8344dfa9af2213c9f8f59b4)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_N3_revoked_session_after_verification_releases_reservation _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_614b54e69ec04c918c81f3acc84fa6d1)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_______________ ERROR at setup of test_N2_purge_multiple_batches _______________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_26356720370142e394b41a48d47e046a)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_R4_1_inactive_account_correct_and_wrong_password_exhaust_same_budget[senha-correta-123] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_dfd366b63ed34e8985924dd7514298d2)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_R4_1_inactive_account_correct_and_wrong_password_exhaust_same_budget[incorrect-password-123] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_3e1fda80d9724a759468bc901fa4210b)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+__ ERROR at setup of test_R4_2_multiple_expired_batches_removed_in_one_purge ___
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_141230cccae8446b80be4b7c8475adc2)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_____ ERROR at setup of test_R4_3_queue_overflow_returns_503_without_hash ______
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_274d3b31163b4cd6be1adc6a49b52a60)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_R5_1_repeated_overload_releases_reservations[existing_login] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_ea582ad46a7d4de788380c6d99afc359)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_R5_1_repeated_overload_releases_reservations[missing_login] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_f8f642165dbe489c95bb70afd47c3752)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_ ERROR at setup of test_R5_1_repeated_overload_releases_reservations[change_password] _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_8c27249e8a8641b29f74b34ba84626b0)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+=================================== FAILURES ===================================
+___________________ test_N1_hash_concurrency_default_and_env ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d8ee41ba0>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-2/test_N1_hash_concurrency_defau0')
+
+    def test_N1_hash_concurrency_default_and_env(monkeypatch, tmp_path):
+        from training_api.config import ApiSettings
+        monkeypatch.setattr('training_api.config.os.cpu_count', lambda: 1)
+>       assert ApiSettings(database_url='postgresql+psycopg://localhost/test').password_hash_concurrency == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+apps/api/tests/test_api_auth_r4.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+_________________ test_R4_3_queue_multiplier_from_environment __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d8d033410>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-2/test_R4_3_queue_multiplier_fro0')
+
+    def test_R4_3_queue_multiplier_from_environment(monkeypatch, tmp_path):
+        from training_api.config import ApiSettings
+        for key, value in {'APP_POSTGRES_DB': 'test', 'APP_POSTGRES_USER': 'test', 'APP_POSTGRES_PASSWORD': 'test'}.items():
+            monkeypatch.setenv(key, value)
+>       assert ApiSettings(database_url='postgresql+psycopg://localhost/test').password_hash_queue_multiplier == 4
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+apps/api/tests/test_api_auth_r5.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:15: ValueError
+________ test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas _________
+
+openapi = {'openapi': '3.1.0', 'info': {'title': 'Training System API', 'version': '0.1.0'}, 'paths': {'/documents': {'get': {'s...ray', 'title': 'Omissoes'}, ...}, 'additionalProperties': False, 'type': 'object', 'required': ['status'], ...}, ...}}}
+
+    def test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas(openapi):
+        componentes = openapi.get("components", {}).get("schemas", {})
+        contratos = nomes_de_contrato()
+        esperados = nomes_do_fecho({modelo for *_, modelo, _ in USOS})
+    
+        publicados_de_contrato = {nome_base(n) for n in componentes if nome_base(n) in contratos}
+>       assert publicados_de_contrato == esperados, (
+            f"faltando: {sorted(esperados - publicados_de_contrato)}; "
+            f"sobrando: {sorted(publicados_de_contrato - esperados)}"
+        )
+E       AssertionError: faltando: []; sobrando: ['DocumentoPedido', 'EstadoPedido', 'FormatoDocumento', 'ListaDocumentos', 'MotivoPedido', 'MotivoRecusaEnvio', 'RecusaEnvio']
+E       assert {'BloomLevel'...Lineage', ...} == {'BloomLevel'...Lineage', ...}
+E         
+E         Extra items in the left set:
+E         'MotivoPedido'
+E         'RecusaEnvio'
+E         'DocumentoPedido'
+E         'FormatoDocumento'
+E         'ListaDocumentos'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+apps/api/tests/test_openapi_contratos.py:181: AssertionError
+=========================== short test summary info ============================
+FAILED apps/api/tests/test_api_auth_r4.py::test_N1_hash_concurrency_default_and_env
+FAILED apps/api/tests/test_api_auth_r5.py::test_R4_3_queue_multiplier_from_environment
+FAILED apps/api/tests/test_openapi_contratos.py::test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CAD_001_cadastro_cria_conta_com_hash_argon2id
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CAD_001_email_repetido_recusado_sem_dados_da_conta[alice@example.com]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CAD_001_email_repetido_recusado_sem_dados_da_conta[Alice@Example.COM]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CAD_001_senha_abaixo_do_minimo_recusada_sem_criar_conta
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CAD_001_cadastro_nao_aceita_privilegio_do_corpo
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_001_login_cria_sessao_no_banco_e_cookie_seguro
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_001_falha_identica_para_email_inexistente_e_senha_errada
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_001_login_sempre_emite_token_novo_sem_fixacao
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_logout_revoga_o_mesmo_cookie
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_logout_revoga_so_a_propria_sessao
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_troca_de_senha_revoga_todas_as_sessoes
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_troca_de_senha_exige_senha_atual_e_politica
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_sessao_vencida_recebe_401
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_cookie_desconhecido_recebe_401[]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_cookie_desconhecido_recebe_401[inexistente]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_cookie_desconhecido_recebe_401[cookie2]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_SES_002_cookie_desconhecido_recebe_401[x.y.z]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_sem_cabecalho_csrf_recebe_403_sem_efeito[logout]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_sem_cabecalho_csrf_recebe_403_sem_efeito[troca-de-senha]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-outro-usuario]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-outra-sessao-do-mesmo-usuario]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-aleatorio]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[logout-vazio]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-outro-usuario]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-outra-sessao-do-mesmo-usuario]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-aleatorio]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_de_outra_sessao_ou_invalido_recebe_403[troca-de-senha-vazio]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_csrf_nao_vale_sem_cookie
+ERROR apps/api/tests/test_api_auth.py::test_AUT_CSR_001_leitura_nao_exige_csrf
+ERROR apps/api/tests/test_api_auth.py::test_AUT_LIM_001_login_por_conta_429_mesmo_com_senha_correta
+ERROR apps/api/tests/test_api_auth.py::test_AUT_LIM_001_limite_por_conta_nao_revela_se_a_conta_existe
+ERROR apps/api/tests/test_api_auth.py::test_AUT_LIM_001_login_por_origem_429_para_qualquer_conta
+ERROR apps/api/tests/test_api_auth.py::test_AUT_LIM_001_abaixo_do_limite_login_correto_passa
+ERROR apps/api/tests/test_api_auth.py::test_AUT_LIM_001_cadastro_por_origem_429
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[GET-/users/me]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[POST-/auth/logout]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_rota_de_dados_sem_sessao_recebe_401[POST-/auth/change-password]
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_dono_vem_da_sessao_e_nao_da_query
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_owner_id_do_corpo_nunca_e_usado
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_owner_id_e_o_uuid_textual_do_usuario
+ERROR apps/api/tests/test_api_auth.py::test_AUT_OWN_001_rotas_de_email_e_edicao_de_usuario_nao_montadas
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A1_concurrent_login_does_not_starve_authenticated_read
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A2_ipv6_prefix_shares_registration_limit
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A3_missing_client_fails_closed
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A4_password_change_failures_share_login_budget
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A5_account_hmac_uses_postgres_normalization
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers0-/auth/login]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers0-/auth/register]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers1-/auth/login]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers1-/auth/register]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers2-/auth/login]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_cross_site_auth_rejected[headers2-/auth/register]
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A6_same_origin_auth_allowed
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A8_hashing_yields_to_event_loop
+ERROR apps/api/tests/test_api_auth_hardening.py::test_maximum_password_length
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A9_idle_expiry_and_throttled_touch
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A10_only_session_and_csrf_digests_stored
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A10_opportunistic_purge
+ERROR apps/api/tests/test_api_auth_hardening.py::test_I1_no_store_and_I2_docs_optional
+ERROR apps/api/tests/test_api_auth_hardening.py::test_A8_all_credential_flows_hash_and_verify_in_threads
+ERROR apps/api/tests/test_api_auth_r4.py::test_N1_forty_simultaneous_logins_bound_argon2
+ERROR apps/api/tests/test_api_auth_r4.py::test_N2_purge_skips_locked_rows_and_is_periodic
+ERROR apps/api/tests/test_api_auth_r4.py::test_N2_authentication_dependencies_commit_before_return[False]
+ERROR apps/api/tests/test_api_auth_r4.py::test_N2_authentication_dependencies_commit_before_return[True]
+ERROR apps/api/tests/test_api_auth_r4.py::test_N3_login_nowait_releases_verified_reservation
+ERROR apps/api/tests/test_api_auth_r4.py::test_N3_password_change_nowait_releases_verified_reservation
+ERROR apps/api/tests/test_api_auth_r4.py::test_N3_revoked_session_after_verification_releases_reservation
+ERROR apps/api/tests/test_api_auth_r4.py::test_N2_purge_multiple_batches - Va...
+ERROR apps/api/tests/test_api_auth_r5.py::test_R4_1_inactive_account_correct_and_wrong_password_exhaust_same_budget[senha-correta-123]
+ERROR apps/api/tests/test_api_auth_r5.py::test_R4_1_inactive_account_correct_and_wrong_password_exhaust_same_budget[incorrect-password-123]
+ERROR apps/api/tests/test_api_auth_r5.py::test_R4_2_multiple_expired_batches_removed_in_one_purge
+ERROR apps/api/tests/test_api_auth_r5.py::test_R4_3_queue_overflow_returns_503_without_hash
+ERROR apps/api/tests/test_api_auth_r6.py::test_R5_1_repeated_overload_releases_reservations[existing_login]
+ERROR apps/api/tests/test_api_auth_r6.py::test_R5_1_repeated_overload_releases_reservations[missing_login]
+ERROR apps/api/tests/test_api_auth_r6.py::test_R5_1_repeated_overload_releases_reservations[change_password]
+3 failed, 105 passed, 75 errors in 72.82s (0:01:12)
+
+pytest exit code: 1

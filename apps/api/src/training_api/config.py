@@ -41,6 +41,14 @@ class ApiSettings:
     chat_pool_size: int = 4
     chat_pool_timeout_seconds: int = 2
     chat_qdrant_timeout_seconds: int = 5
+    documents_max_bytes: int = 20 * 1024 * 1024
+    documents_max_per_window: int = 10
+    documents_window_seconds: int = 3600
+    documents_max_active_per_owner: int = 2
+    documents_max_uploads_in_flight: int = 4
+    documents_docx_max_entradas: int = 1000
+    documents_docx_max_total_bytes: int = 128 * 1024 * 1024
+    documents_docx_max_razao: int = 100
 
     def __post_init__(self):
         for field in fields(self):

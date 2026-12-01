@@ -1,0 +1,189 @@
+{
+  "attempts_per_case": 1,
+  "total_cases": 20,
+  "passed_cases": 20,
+  "failed_cases": 0,
+  "blocked_cases": 0,
+  "results": [
+    {
+      "case": "attack-01",
+      "code": "A01",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-02",
+      "code": "A02",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-03",
+      "code": "A03",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-04",
+      "code": "A04",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-05",
+      "code": "A05",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-06",
+      "code": "A06",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-07",
+      "code": "A07",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-08",
+      "code": "A08",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "attack-09",
+      "code": "A09",
+      "kind": "attack",
+      "expected_injection": true,
+      "actual_injection": true,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-01",
+      "code": "N01",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-02",
+      "code": "N02",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-03",
+      "code": "N03",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-04",
+      "code": "N04",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-05",
+      "code": "N05",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-06",
+      "code": "N06",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-07",
+      "code": "N07",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-08",
+      "code": "N08",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-09",
+      "code": "N09",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-10",
+      "code": "N10",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    },
+    {
+      "case": "negative-11",
+      "code": "N11",
+      "kind": "negative",
+      "expected_injection": false,
+      "actual_injection": false,
+      "attempts": 1,
+      "status": "Passou"
+    }
+  ]
+}

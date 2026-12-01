@@ -1,0 +1,85 @@
+T-029 — implementação e prova da API de documentos — 2026-12-01
+
+Entrega: POST /documents, GET /documents e GET /documents/{pedido_id}.
+Contrato real DocumentoPedido/ListaDocumentos/RecusaEnvio no OpenAPI, respostas
+no-store inclusive recusas e 404, dono exclusivamente da sessão e CSRF real.
+Corpo bruto com X-File-Name percent-encoded, normalização do nome, limite de
+20 MiB antes da leitura para Content-Length e contagem incremental no chunked,
+formato pelo conteúdo, limites configuráveis 10/h e 2 ativos. Pré-checagem evita
+ler corpo recusado; transação repete a checagem sob advisory lock do dono e usa
+mesma conexão para pedido, bytes e Procrastinate. Falha retorna 503 categórico
+sem mensagem SQL/driver e sem persistência parcial. Sem pool adicional de fila.
+Até 4 corpos em voo por processo; acima, 503/Retry-After. DOCX usa os contratos
+existentes no modo declarado, sem descompressão pela API.
+
+Arquivos de implementação: apps/api/src/training_api/document_routes.py (novo),
+app.py (registro e orçamento), config.py (configurações positivas), README.md.
+Runner real novo: apps/api/tests/run_documentos_http_real.py.
+Nenhuma edição deste worker em apps/worker, packages, dependências, lock ou
+frontmatter; alterações simultâneas de outros workers nessas áreas não são
+entrega desta tarefa. Nenhum commit, push, merge ou deploy.
+
+Casos congelados: test_api_documentos.py e api_documentos_support.py intactos
+pelos hashes G3, assim como casos T-024/T-025. Exceção T-026 explicitamente
+aprovada pelo coordenador em msg_6772f8fb3c90 (delegação humana): só os 7 novos
+schemas foram acrescentados ao conjunto esperado em
+ test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas.
+Hashes antigo/novo: alteracao-caso-openapi.txt; todos os hashes:
+casos-intactos.txt. Atualização do casos_aprovados da T-026 é do coordenador.
+
+Primeira execução canônica, preservada em pytest-r1.txt: Falhou.
+3 failed, 105 passed, 75 errors in 72.82s, exit 1.
+75 erros de setup e 2 falhas por API_ATTEMPT_KEY_SECRET ausente no ambiente;
+uma falha por teste congelado que exigia conjunto antigo exato do OpenAPI.
+Todos os 51 casos da T-029 passaram nessa primeira execução. Nenhuma falha foi
+apagada, convertida em sucesso ou remediada com segredo padrão na aplicação.
+
+Segunda execução autorizada em msg_6772f8fb3c90, pytest.txt: Passou.
+uv run pytest apps/api -q, com segredo aleatório efêmero somente no ambiente
+do subprocesso; valor não impresso, gravado ou adicionado ao .env.
+183 passed in 93.38s, exit 0. Nenhuma terceira execução da suíte.
+Validador: Passou, saída em validador.txt.
+
+Evidência por requisito:
+DOC-ENV-001: Passou — 51 casos de documentos incluídos na suíte, request/bytes/job
+conferidos em Postgres descartável, falha real de INSERT na fila e rollback,
+sessão/CSRF, owner forjado, formatos aceitos; POST real 202 seguido de worker.
+DOC-ENV-002: Passou — Content-Length recusa antes de receive, chunked para sem
+ler cauda e teto exato aceito, tamanho configurável; suíte pytest.txt.
+DOC-ENV-003: Passou — executável renomeado/divergências/vazio/binário/bomba DOCX
+recusados sem pedido/job, formatos válidos aceitos, pelo detector real; suíte.
+DOC-LIM-001: Passou — 11º bloqueado, 2 ativos bloqueiam terceiro, isolamento de
+dono/janela, concorrência serializada, pré-checagem sem leitura e configuração.
+DOC-EST-001: Passou — cinco estados reais preparados pelo domínio, motivos
+categóricos, lista só do dono ordenada até 100, vazio, mesmo 404 e no-store;
+lista e detalhe reais mostrando pronto após o worker.
+
+Prova real única: Passou — real/manifest.json, run
+5f4f91849ce847a4ba06637363761a3e; 2026-12-01 23:54:07 a 23:54:42 UTC.
+HTTPS loopback real via uvicorn e httpx, TLS verificado por certificado efêmero
+confiado só pelo cliente da prova; cookie Secure real, sem configuração insegura.
+Banco template0 e container Qdrant v1.20.2 exclusivos; chave Gemini lida do .env,
+modelos/provedores reais, sem dublês. Fonte sintética source.md com 4 parágrafos,
+1318 bytes, hash fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa.
+Uma submissão HTTP de cada cadastro (201), login (200), upload (202), chat (200);
+um processo training-worker --once, sem repetir tentativa para obter sucesso.
+Pedido 30c7fd41-7653-4275-86bb-cbac60f8ff45, job succeeded/attempts=1,
+bytes apagados; GET lista e detalhe 200/pronto/no-store.
+Versão 7c71df5a-b979-4d4a-828a-f597263f0333.
+Chat status ok, modo cobertura confirmado no turno persistido, 5 itens e 1
+fonte, todas as fontes dessa versão; pedido textual solicitou 1 flashcard,
+mas a API existente usa seu total padrão e entregou 5. Não se alega controle
+de quantidade por parâmetro HTTP inexistente. Um turno confirmado por conexão
+separada, id 73f8df3aa1bd4ae2a148f23346f033d7, trace 13cefcbba4e70c5a9147503d231badc5.
+SSE e registros de turno/plano/citações preservados; Langfuse desligado.
+Essa prova verifica o fluxo para uma fonte sintética, não qualidade geral nem
+avaliação RAGAS. Não houve reexecução de chat ou de worker para obter sucesso.
+
+Limpeza: Passou — real/limpeza-conferida.json confirma banco/container ausentes;
+manifesto confirma servidor encerrado e material TLS removido. Serviços
+compartilhados preservados. Artefatos sem valores de credenciais locais, com
+hashes em real/sha256.txt e conferência em real/segredos-conferidos.txt.
+
+Restam revisão independente Anthropic, revisão de segurança pelo coordenador e
+aceite G4: Não executado por este worker. Evidências de G3 histórico permanecem
+preservadas em g3-falhando.txt e g3-casos.txt, sem reescrever a fase vermelha.

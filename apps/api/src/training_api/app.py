@@ -1,7 +1,7 @@
 """Adaptador HTTP da autenticação própria (ADR-0017)."""
 
 from contextlib import asynccontextmanager
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
 from anyio import CancelScope
 
@@ -75,7 +75,11 @@ def create_app(settings: ApiSettings) -> FastAPI:
                   redoc_url='/redoc' if settings.docs_enabled else None)
     from .chat_body import ChatBodyLimit
     from .chat_execution import ChatWorkers
+    from .document_routes import DocumentsNoStore, router as documents_router
     app.add_middleware(ChatBodyLimit)
+    app.add_middleware(DocumentsNoStore)
+    app.include_router(documents_router)
+    app.state.document_uploads = BoundedSemaphore(settings.documents_max_uploads_in_flight)
     app.state.chat_workers = ChatWorkers(settings.chat_max_active_global)
     app.state.lineage_engine = create_engine(url, pool_pre_ping=True, hide_parameters=True,
         connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'})

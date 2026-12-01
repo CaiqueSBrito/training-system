@@ -1,0 +1,1 @@
+Passou: nenhum valor de credencial da configuração local nos artefatos.

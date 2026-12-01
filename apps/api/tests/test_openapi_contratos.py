@@ -175,7 +175,10 @@ def test_openapi_publica_contrato_igual_ao_model_json_schema(openapi, metodo, ro
 def test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas(openapi):
     componentes = openapi.get("components", {}).get("schemas", {})
     contratos = nomes_de_contrato()
-    esperados = nomes_do_fecho({modelo for *_, modelo, _ in USOS})
+    esperados = nomes_do_fecho({modelo for *_, modelo, _ in USOS}) | {
+        "DocumentoPedido", "ListaDocumentos", "RecusaEnvio", "EstadoPedido",
+        "FormatoDocumento", "MotivoPedido", "MotivoRecusaEnvio",
+    }
 
     publicados_de_contrato = {nome_base(n) for n in componentes if nome_base(n) in contratos}
     assert publicados_de_contrato == esperados, (

@@ -1,0 +1,19 @@
+Casos congelados — SHA-256 observado e comparação com G3
+Exceção autorizada: msg_6772f8fb3c90; só conjunto esperado OpenAPI T-026.
+
+c770ed17b86b91d3c32a872a14b1c859420b01b33883c228a67429cd78e8c4d5  apps/api/tests/conftest.py
+Passou: intacto
+9e5c12975e4cb0def2029cdf5c3f263820bdf345bbae3d714634cf885ea27717  apps/api/tests/api_auth_support.py
+Passou: intacto
+cb7be2439cfa093f4f7dea48863fc99eee192e43efd23675964c3531b7d0faf5  apps/api/tests/test_api_auth.py
+Passou: intacto
+3df89ae3178446301fb0a07b4545acf03ab7793253762fb06e1e36d5e0c7d133  apps/api/tests/test_api_chat.py
+Passou: intacto
+3a716b897b4a24b5d30138f61b0ea056aa16cf0fe549abafde5d1a877e8a30e1  apps/api/tests/api_chat_support.py
+Passou: intacto
+a44ebf4bcc9be9a2575b6c2227b2a9ed116f2cfbc53a0519c72cb55321207c3b  apps/api/tests/test_openapi_contratos.py
+Alteração autorizada; antigo 9a37b5c370c5bdd868cb4293e0b316a1481ec169713591b45fc72da908451c48; novo a44ebf4bcc9be9a2575b6c2227b2a9ed116f2cfbc53a0519c72cb55321207c3b
+f9959792aa43a36ca22a273775c9fd8a3453ae1d53be151e362ebf0fccdfa13a  apps/api/tests/test_api_documentos.py
+Passou: intacto
+fc800e47e2bfba3dbceb04020643b104885a85271fe931f9d9c3ff0acc345386  apps/api/tests/api_documentos_support.py
+Passou: intacto

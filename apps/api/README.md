@@ -218,3 +218,30 @@ newline/tab; Cf e Cs) ao conteúdo, evidências, prompt, detalhes de omissões e
 seções, incluindo os campos aninhados em `response` e spans. HTML continua
 literal, para `textContent`. IDs/offsets e o registro persistido permanecem
 intactos: offsets referem-se à fonte original, não ao texto limpo de apresentação.
+
+### Envio e estado de documentos (T-029)
+
+`POST /documents` exige sessão e `X-CSRF-Token`. Envie os bytes como corpo bruto
+(sem multipart), com `X-File-Name` em percent-encoding UTF-8. O formato é validado
+pelo conteúdo e pela extensão normalizada: PDF, DOCX e Markdown. A resposta 202
+é um `DocumentoPedido` pendente; bytes e job Procrastinate são confirmados na
+mesma transação. A API não executa ingestão: rode `training-worker` separadamente,
+com o mesmo Postgres e Qdrant, após aplicar as migrações até head.
+
+`GET /documents` retorna `ListaDocumentos` com até 100 pedidos recentes da sessão;
+`GET /documents/{pedido_id}` mostra o estado, nome, datas e motivo categórico do
+pedido. Outro dono e UUID inexistente recebem o mesmo 404. Respostas de documentos
+usam `Cache-Control: no-store`; não expõem bytes, hash ou dados internos da fila.
+
+Configurações positivas (prefixo `API_`, valores padrão):
+
+- `DOCUMENTS_MAX_BYTES=20971520`: 20 MiB, inclusive corpos chunked; 413 ao exceder.
+- `DOCUMENTS_MAX_PER_WINDOW=10`, `DOCUMENTS_WINDOW_SECONDS=3600`: envios aceitos por janela.
+- `DOCUMENTS_MAX_ACTIVE_PER_OWNER=2`: pendentes/processando; limites retornam 429.
+- `DOCUMENTS_MAX_UPLOADS_IN_FLIGHT=4`: corpos simultâneos por processo; acima, 503 com Retry-After.
+- `DOCUMENTS_DOCX_MAX_ENTRADAS=1000`, `DOCUMENTS_DOCX_MAX_TOTAL_BYTES=134217728`,
+  `DOCUMENTS_DOCX_MAX_RAZAO=100`: limites declarados do pacote na API; mantenha os
+  limites correspondentes do worker coerentes.
+
+400/413/415/429 retornam `RecusaEnvio` diretamente, com `motivo` categórico. Falha
+no enfileiramento aborta a transação e retorna 503 sem mensagem do driver.

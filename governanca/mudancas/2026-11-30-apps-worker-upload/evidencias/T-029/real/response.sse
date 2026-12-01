@@ -1,0 +1,36 @@
+event: progress
+data: {"stage": "E1", "label": "entendendo", "sequence": 1, "seconds": 0.0050534099973447155}
+
+event: progress
+data: {"stage": "E2", "label": "entendendo", "sequence": 2, "seconds": 2.4933921350020682}
+
+event: progress
+data: {"stage": "E3", "label": "entendendo", "sequence": 3, "seconds": 1.0594641850002517}
+
+event: progress
+data: {"stage": "E4", "label": "entendendo", "sequence": 4, "seconds": 0.9039619659997697}
+
+event: progress
+data: {"stage": "E5", "label": "buscando", "sequence": 5, "seconds": 0.041290793}
+
+event: progress
+data: {"stage": "E7", "label": "buscando", "sequence": 6, "seconds": 0.022921056}
+
+event: progress
+data: {"stage": "E8", "label": "gerando", "sequence": 7, "seconds": 2.000320035000186}
+
+event: progress
+data: {"stage": "E9", "label": "verificando", "sequence": 8, "seconds": 0.798518357998546}
+
+event: progress
+data: {"stage": "E10", "label": "verificando", "sequence": 9, "seconds": 2.7093858730004285}
+
+event: progress
+data: {"stage": "E11", "label": "verificando", "sequence": 10, "seconds": 0.0005108660006953869}
+
+event: progress
+data: {"stage": "E12", "label": "verificando", "sequence": 11, "seconds": 0.057871059001627145}
+
+event: final
+data: {"status": "ok", "mensagem": "5 item(ns) gerado(s).", "itens": [{"item_id": "3031b27510d447809423a7105f012259", "conteudo": {"tipo": "flashcard", "front": "Qual \u00e9 a estrutura b\u00e1sica da membrana celular?", "back": "A estrutura b\u00e1sica da membrana celular \u00e9 uma bicamada de fosfolip\u00eddios.", "bloom_level": "compreender", "citations": [{"chunk_ref": "C1", "evidence": "A estrutura b\u00e1sica da membrana \u00e9 uma bicamada de fosfolip\u00eddios"}]}}, {"item_id": "6b561f1cafa44bc79064ba76a5408773", "conteudo": {"tipo": "flashcard", "front": "Como as mol\u00e9culas de fosfolip\u00eddios se organizam na membrana celular?", "back": "As regi\u00f5es hidrof\u00edlicas ficam voltadas para os meios aquosos, enquanto as regi\u00f5es hidrof\u00f3bicas ficam no interior da bicamada.", "bloom_level": "compreender", "citations": [{"chunk_ref": "C1", "evidence": "As regi\u00f5es hidrof\u00edlicas dessas mol\u00e9culas ficam voltadas para os meios aquosos, enquanto as regi\u00f5es hidrof\u00f3bicas ficam no interior da bicamada"}]}}, {"item_id": "1081a05e36a1437b92bff9cb32ed7785", "conteudo": {"tipo": "flashcard", "front": "Qual \u00e9 a fun\u00e7\u00e3o da permeabilidade seletiva da membrana celular?", "back": "Permite controlar a composi\u00e7\u00e3o interna da c\u00e9lula sem isol\u00e1-la completamente do meio externo.", "bloom_level": "compreender", "citations": [{"chunk_ref": "C1", "evidence": "Essa permeabilidade seletiva permite controlar a composi\u00e7\u00e3o interna sem isolar completamente a c\u00e9lula"}]}}, {"item_id": "5379a7e8917c4cda8f97b30a64c51676", "conteudo": {"tipo": "flashcard", "front": "Qual a diferen\u00e7a entre transporte passivo e transporte ativo na membrana celular?", "back": "No transporte passivo, o deslocamento acompanha o gradiente de concentra\u00e7\u00e3o; no transporte ativo, pode ocorrer contra esse gradiente com gasto de energia.", "bloom_level": "compreender", "citations": [{"chunk_ref": "C1", "evidence": "No transporte passivo, o deslocamento acompanha o gradiente de concentra\u00e7\u00e3o; no transporte ativo, pode ocorrer contra esse gradiente com gasto de energia"}]}}, {"item_id": "fabbdb29835e4509aa73847430854cd9", "conteudo": {"tipo": "flashcard", "front": "Al\u00e9m do transporte de subst\u00e2ncias, qual outra fun\u00e7\u00e3o importante a membrana celular desempenha na comunica\u00e7\u00e3o?", "back": "A membrana participa da comunica\u00e7\u00e3o celular atrav\u00e9s de receptores que reconhecem sinais do ambiente e iniciam respostas dentro da c\u00e9lula.", "bloom_level": "compreender", "citations": [{"chunk_ref": "C1", "evidence": "A membrana tamb\u00e9m participa da comunica\u00e7\u00e3o celular. Receptores reconhecem sinais do ambiente e iniciam respostas dentro da c\u00e9lula"}]}}], "omissoes": [], "fontes": [{"chunk_ref": "C1", "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088", "document_id": "30c7fd41-7653-4275-86bb-cbac60f8ff45", "document_version_id": "7c71df5a-b979-4d4a-828a-f597263f0333", "page": null, "section_path": ["Membrana celular"]}], "motivo_recusa": null, "chat_turn_id": "73f8df3aa1bd4ae2a148f23346f033d7", "trace_id": "13cefcbba4e70c5a9147503d231badc5"}
+

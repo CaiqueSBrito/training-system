@@ -1,0 +1,11 @@
+{
+  "status": "Passou",
+  "database_ausente": true,
+  "container_ausente": true,
+  "http_e_tls": {
+    "http_parado": true,
+    "tls_removido": true,
+    "database_removido": true,
+    "container_removido": true
+  }
+}

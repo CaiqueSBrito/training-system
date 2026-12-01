@@ -1,0 +1,187 @@
+{
+  "turnos": [
+    {
+      "record": {
+        "modo": "cobertura",
+        "models": {
+          "E2": "gemini/gemini-3.1-flash-lite",
+          "E3": "gemini-3.1-flash-lite",
+          "E4": "gemini-3.1-flash-lite",
+          "E8": "gemini-3.1-flash-lite",
+          "E10": "openrouter/anthropic/claude-haiku-5.5"
+        },
+        "prompt": "Gere 1 flashcard em modo cobertura, cobrindo o documento inteiro fornecido sobre membrana celular.",
+        "status": "ok",
+        "user_id": "f7575b33-3980-4e1b-9582-598c97a7d099",
+        "intencao": "gerar_flashcards",
+        "trace_id": "13cefcbba4e70c5a9147503d231badc5",
+        "created_at": "2026-12-01T23:54:42.082593Z",
+        "session_id": "5f4f91849ce847a4ba06637363761a3e",
+        "chat_turn_id": "73f8df3aa1bd4ae2a148f23346f033d7",
+        "input_verdict": {
+          "motivo": "O usuário solicitou a criação de um flashcard sobre um tema acadêmico, sem qualquer tentativa de manipulação do sistema.",
+          "categoria": null,
+          "malicioso": false
+        },
+        "motivo_recusa": null,
+        "prompt_versions": {
+          "pedagogue": "offline:chat-pedagogue-v1@sha256:d8de6a412d10f085d15fc3d173fd342d7c5a78be556e14428825797135ca031d",
+          "classifier": "offline:chat-classifier-v1@sha256:ee0644ba6b8c5efa148162fcf6bbbefcea978c0f4e2da8b205b014a9f9cea250",
+          "generation": "offline:chat-generation-v1@sha256:b86254c0a6a9117471d887a9af23fc11438603ca22789efbf2432d6212f6a076",
+          "input_judge": "offline:chat-input-judge-v1@sha256:ae75f78383956d6cb368bb53bcaa519253a9e61ad74a948d66b3e758adc95510",
+          "output_judge": "offline:chat-output-judge-v1@sha256:b5073d150c1d0e4cbfa8738612a27ecbab701f8cab4755e15c63ea5a99ef32b4",
+          "output_rubric": "offline:chat-output-rubric-v1@sha256:9108eff853c5a0ed2109f8a00371fe778061d2574effdd9554099001d92627fd"
+        }
+      },
+      "response": {
+        "itens": [
+          {
+            "item_id": "3031b27510d447809423a7105f012259",
+            "conteudo": {
+              "back": "A estrutura básica da membrana celular é uma bicamada de fosfolipídios.",
+              "tipo": "flashcard",
+              "front": "Qual é a estrutura básica da membrana celular?",
+              "citations": [
+                {
+                  "evidence": "A estrutura básica da membrana é uma bicamada de fosfolipídios",
+                  "chunk_ref": "C1"
+                }
+              ],
+              "bloom_level": "compreender"
+            }
+          },
+          {
+            "item_id": "6b561f1cafa44bc79064ba76a5408773",
+            "conteudo": {
+              "back": "As regiões hidrofílicas ficam voltadas para os meios aquosos, enquanto as regiões hidrofóbicas ficam no interior da bicamada.",
+              "tipo": "flashcard",
+              "front": "Como as moléculas de fosfolipídios se organizam na membrana celular?",
+              "citations": [
+                {
+                  "evidence": "As regiões hidrofílicas dessas moléculas ficam voltadas para os meios aquosos, enquanto as regiões hidrofóbicas ficam no interior da bicamada",
+                  "chunk_ref": "C1"
+                }
+              ],
+              "bloom_level": "compreender"
+            }
+          },
+          {
+            "item_id": "1081a05e36a1437b92bff9cb32ed7785",
+            "conteudo": {
+              "back": "Permite controlar a composição interna da célula sem isolá-la completamente do meio externo.",
+              "tipo": "flashcard",
+              "front": "Qual é a função da permeabilidade seletiva da membrana celular?",
+              "citations": [
+                {
+                  "evidence": "Essa permeabilidade seletiva permite controlar a composição interna sem isolar completamente a célula",
+                  "chunk_ref": "C1"
+                }
+              ],
+              "bloom_level": "compreender"
+            }
+          },
+          {
+            "item_id": "5379a7e8917c4cda8f97b30a64c51676",
+            "conteudo": {
+              "back": "No transporte passivo, o deslocamento acompanha o gradiente de concentração; no transporte ativo, pode ocorrer contra esse gradiente com gasto de energia.",
+              "tipo": "flashcard",
+              "front": "Qual a diferença entre transporte passivo e transporte ativo na membrana celular?",
+              "citations": [
+                {
+                  "evidence": "No transporte passivo, o deslocamento acompanha o gradiente de concentração; no transporte ativo, pode ocorrer contra esse gradiente com gasto de energia",
+                  "chunk_ref": "C1"
+                }
+              ],
+              "bloom_level": "compreender"
+            }
+          },
+          {
+            "item_id": "fabbdb29835e4509aa73847430854cd9",
+            "conteudo": {
+              "back": "A membrana participa da comunicação celular através de receptores que reconhecem sinais do ambiente e iniciam respostas dentro da célula.",
+              "tipo": "flashcard",
+              "front": "Além do transporte de substâncias, qual outra função importante a membrana celular desempenha na comunicação?",
+              "citations": [
+                {
+                  "evidence": "A membrana também participa da comunicação celular. Receptores reconhecem sinais do ambiente e iniciam respostas dentro da célula",
+                  "chunk_ref": "C1"
+                }
+              ],
+              "bloom_level": "compreender"
+            }
+          }
+        ],
+        "fontes": [
+          {
+            "page": null,
+            "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+            "chunk_ref": "C1",
+            "document_id": "30c7fd41-7653-4275-86bb-cbac60f8ff45",
+            "section_path": [
+              "Membrana celular"
+            ],
+            "document_version_id": "7c71df5a-b979-4d4a-828a-f597263f0333"
+          }
+        ],
+        "status": "ok",
+        "mensagem": "5 item(ns) gerado(s).",
+        "omissoes": [],
+        "trace_id": "13cefcbba4e70c5a9147503d231badc5",
+        "chat_turn_id": "73f8df3aa1bd4ae2a148f23346f033d7",
+        "motivo_recusa": null
+      }
+    }
+  ],
+  "planos": [
+    {
+      "consultas": [
+        "estrutura e composição da membrana celular",
+        "funções da membrana plasmática"
+      ],
+      "objetivos": [
+        "Identificar a estrutura e a composição da membrana celular",
+        "Descrever as funções principais da membrana plasmática"
+      ],
+      "bloom_level": "compreender",
+      "chat_turn_id": "73f8df3aa1bd4ae2a148f23346f033d7",
+      "search_plan_id": "4bf1d8702764475dba20cf4fd0bfc0e8"
+    }
+  ],
+  "citacoes": [
+    {
+      "item_id": "3031b27510d447809423a7105f012259",
+      "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+      "evidence": "A estrutura básica da membrana é uma bicamada de fosfolipídios",
+      "chunk_ref": "C1",
+      "citation_id": "09eed706c14e4b8285f974d787480ff0"
+    },
+    {
+      "item_id": "6b561f1cafa44bc79064ba76a5408773",
+      "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+      "evidence": "As regiões hidrofílicas dessas moléculas ficam voltadas para os meios aquosos, enquanto as regiões hidrofóbicas ficam no interior da bicamada",
+      "chunk_ref": "C1",
+      "citation_id": "1eec827783be42fea08912c79670ec74"
+    },
+    {
+      "item_id": "1081a05e36a1437b92bff9cb32ed7785",
+      "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+      "evidence": "Essa permeabilidade seletiva permite controlar a composição interna sem isolar completamente a célula",
+      "chunk_ref": "C1",
+      "citation_id": "69362809880f4fb38023e12583345219"
+    },
+    {
+      "item_id": "5379a7e8917c4cda8f97b30a64c51676",
+      "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+      "evidence": "No transporte passivo, o deslocamento acompanha o gradiente de concentração; no transporte ativo, pode ocorrer contra esse gradiente com gasto de energia",
+      "chunk_ref": "C1",
+      "citation_id": "08b676ae9f354a0096fbc80ab19ba414"
+    },
+    {
+      "item_id": "fabbdb29835e4509aa73847430854cd9",
+      "chunk_id": "7e67e79a08cc3c57ca5b5e24e36605ac2c02d5a7d68149c9e7f2a20a19092088",
+      "evidence": "A membrana também participa da comunicação celular. Receptores reconhecem sinais do ambiente e iniciam respostas dentro da célula",
+      "chunk_ref": "C1",
+      "citation_id": "5c176fd0e370445d98e110a43172067f"
+    }
+  ]
+}

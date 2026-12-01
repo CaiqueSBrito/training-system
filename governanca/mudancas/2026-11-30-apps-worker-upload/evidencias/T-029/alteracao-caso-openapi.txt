@@ -1,0 +1,6 @@
+Autorização: msg_6772f8fb3c90, coordenador por delegação humana, 2026-12-01.
+Arquivo: apps/api/tests/test_openapi_contratos.py
+SHA-256 antigo: 9a37b5c370c5bdd868cb4293e0b316a1481ec169713591b45fc72da908451c48
+SHA-256 novo: a44ebf4bcc9be9a2575b6c2227b2a9ed116f2cfbc53a0519c72cb55321207c3b
+Alterado exclusivamente o conjunto esperado no caso test_openapi_lista_exatamente_os_contratos_usados_pelas_rotas, acrescentando os sete schemas novos de documentos.
+Nenhuma asserção removida ou outro caso modificado; ajuste do casos_aprovados da T-026 fica com o coordenador.
