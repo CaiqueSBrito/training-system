@@ -74,6 +74,7 @@ Estados e transições:
 | `pendente` → `processando` | job | início de uma tentativa (`claim`) |
 | `processando` → `processando` | job | nova tentativa depois de falha transitória (atualiza `updated_at`) |
 | `processando` → `pronto` / `recusado` / `falhou` | job | fim (§5), apagando os bytes na mesma transação |
+| `pendente` → `falhou` (`erro_interno`) | job | passo 1 do §5: tentativas esgotadas antes do `claim` (worker morreu antes de marcar `processando`), apagando os bytes |
 | `pendente` / `processando` → `pendente` | reconciliação | reenfileiramento: novo `job_id`, `requeues + 1` |
 | `pendente` / `processando` → `falhou` (`erro_interno`) | reconciliação | `requeues` já em 3 e o pedido de novo sem job ativo |
 
@@ -116,11 +117,11 @@ A contagem vem da própria `document_request` (nada é apagado nesta mudança), 
 - **Argumentos**: só `{"request_id": "<uuid em texto>"}`. Nada de `owner_id`, nome ou bytes no `args` do job: o job lê tudo do pedido, e o `owner_id` usado na ingestão é sempre o do pedido.
 - `lock` e `queueing_lock` = `document_request:<request_id>`: nunca dois jobs do mesmo pedido rodando nem dois esperando.
 - **Função** (`apps/worker`, `pass_context=True`, síncrona, executada em thread pela Procrastinate):
-  1. Se `context.job.attempts >= TENTATIVAS_INGESTAO` (job retomado de worker que morreu repetidamente): encerra `falhou`/`erro_interno` (passo 5) sem processar.
+  1. Se `context.job.attempts >= TENTATIVAS_INGESTAO` (job retomado de worker que morreu repetidamente): encerra `falhou`/`erro_interno` sem processar, por `repo.finish(..., allow_pending=True)`, que aceita `state IN ('pendente','processando')`. O pedido pode ainda estar `pendente` se o worker morreu antes do `claim` (passo 2); sem isso o `finish` não acharia a linha, o job terminaria e o pedido ficaria preso até a reconciliação. O fencing por `job_id = :job` continua.
   2. Transação curta — `repo.claim(request_id, job_id=context.job.id)`: `SELECT … FOR UPDATE`; se o pedido for terminal ou `job_id` diferente do job corrente (fencing contra job substituído pela reconciliação), retorna `None` e o job termina sem efeito. Senão, passa a `processando` e devolve `PedidoEmProcesso(request_id, owner_id, filename, format, sha256, content)`.
   3. Fora de transação: `detectar_formato(content, filename, limites=…, verificar_descompressao=True)`; `FormatoRecusado(motivo)` → `recusado`/`motivo`. Confere também que o formato detectado é o gravado.
   4. Grava os bytes num diretório temporário privado (`tempfile.TemporaryDirectory`, modo 0700; arquivo 0600) com nome `<stem do nome normalizado><FormatoDocumento.extensao>` (o stem vira título de fallback na ingestão; nunca o caminho enviado). Chama `ingest_document(path, pedido.owner_id, engine=engine, document_id=str(request_id), env_file=…)`. O diretório é removido no `finally`. Nenhum byte do arquivo vai para log.
-  5. Classifica (tabela abaixo) e, se terminal, `repo.finish(request_id, job_id, state, reason, document_version_id)`: numa transação, atualiza o estado **e** apaga `document_request_content`, condicionado a `job_id = :job AND state = 'processando'` (0 linhas → job obsoleto, só registra).
+  5. Classifica (tabela abaixo) e, se terminal, `repo.finish(request_id, job_id, state, reason, document_version_id)`: numa transação, atualiza o estado **e** apaga `document_request_content`, condicionado a `job_id = :job AND state = 'processando'` (0 linhas → job obsoleto, só registra). Só o encerramento do passo 1 usa `allow_pending=True` (`state IN ('pendente','processando')`).
   6. Se transitória com tentativas restantes: `repo.touch(request_id, job_id)` e levanta `IngestaoTransitoria(categoria)`; os bytes continuam (cenário 2 de DOC-ARM-001).
 - **Instância da ingestão**: o job chama a função pública `ingest_document` a cada pedido (ela abre e fecha os clientes do Qdrant e do modelo). Reaproveitar uma `Ingestor` entre jobs fica como otimização futura, medida antes.
 
@@ -287,7 +288,7 @@ class DocumentRequestRepository:
     def claim(self, request_id: UUID, *, job_id: int) -> PedidoEmProcesso | None
     def touch(self, request_id: UUID, *, job_id: int) -> bool
     def finish(self, request_id: UUID, *, job_id: int, state: EstadoPedido, reason: MotivoPedido | None,
-               document_version_id: str | None) -> bool                            # apaga os bytes
+               document_version_id: str | None, allow_pending: bool = False) -> bool  # apaga os bytes
     def motivo_sem_trechos(self, owner_id: str, document_version_id: str) -> MotivoPedido
 def reconciliar_pedidos(connection, *, max_requeues: int = 3, limit: int = 100) -> ResultadoReconciliacao
 ```

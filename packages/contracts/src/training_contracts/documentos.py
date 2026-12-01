@@ -97,19 +97,24 @@ def normalizar_nome_arquivo(nome: str) -> str:
     if not isinstance(nome, str):
         raise ValueError("nome de arquivo inválido")
     valor = re.split(r"[/\\]", nome)[-1]
-    valor = unicodedata.normalize("NFC", valor)
-    valor = "".join(c for c in valor if unicodedata.category(c) not in _CATEGORIAS_REMOVIDAS)
-    valor = valor.strip().lstrip(". ").strip()
-    valor = unicodedata.normalize("NFC", valor)
-    if not valor:
-        raise ValueError("nome de arquivo vazio")
-    if len(valor) > _NOME_MAXIMO:
-        haste, ponto, extensao = valor.rpartition(".")
-        extensao = ponto + extensao
-        if not haste or len(extensao) > _EXTENSAO_MAXIMA:
-            haste, extensao = valor, ""
-        valor = haste[:_NOME_MAXIMO - len(extensao)] + extensao
-    return valor
+    # Cada passo só encurta ou mantém; repete até estabilizar para ser idempotente
+    # (ex.: o corte em 255 pode terminar em espaço ou mudar a forma NFC).
+    while True:
+        anterior = valor
+        valor = unicodedata.normalize("NFC", valor)
+        valor = "".join(c for c in valor if unicodedata.category(c) not in _CATEGORIAS_REMOVIDAS)
+        valor = valor.strip().lstrip(". ").strip()
+        valor = unicodedata.normalize("NFC", valor)
+        if not valor:
+            raise ValueError("nome de arquivo vazio")
+        if len(valor) > _NOME_MAXIMO:
+            haste, ponto, extensao = valor.rpartition(".")
+            extensao = ponto + extensao
+            if not haste or len(extensao) > _EXTENSAO_MAXIMA:
+                haste, extensao = valor, ""
+            valor = haste[:_NOME_MAXIMO - len(extensao)] + extensao
+        if valor == anterior:
+            return valor
 
 
 def _nome_normalizado(nome: str) -> str:
