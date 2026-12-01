@@ -229,12 +229,31 @@ Nunca saem trecho do documento, mensagem de exceção, traceback, categoria inte
 
 1. vazio → `arquivo_vazio`;
 2. começa com `%PDF-` **e** tem `%%EOF` nos últimos 1024 bytes → PDF;
-3. começa com `PK\x03\x04` → candidato a DOCX: o `zipfile` lê só o diretório central; exige `[Content_Types].xml` e `word/document.xml`; recusa entrada cifrada (bit 0 do flag) e compressão diferente de *stored*/*deflate* (`formato_nao_suportado`); pelos tamanhos **declarados**: mais de `max_entradas` (1000), soma acima de `max_total_descomprimido` (128 MiB) ou membro acima de 1 MiB com razão descomprimido/comprimido acima de `max_razao` (100) → `pacote_excede_limites`;
+3. começa com `PK\x03\x04` → candidato a DOCX. **Antes** do `zipfile` (achado S3 da revisão de segurança da T-028), lê o fim do diretório central nos últimos 22 + 65 535 bytes:
+   - EOCD = a última assinatura `PK\x05\x06` cujo comprimento de comentário termina exatamente no fim do arquivo; nenhuma assinatura → `formato_nao_suportado` (não é ZIP);
+   - assinatura extra depois do EOCD válido (dentro do comentário), nenhum candidato coerente, sentinelas ZIP64 (`0xFFFF`/`0xFFFFFFFF`) sem localizador `PK\x06\x07` imediatamente antes, localizador com disco ≠ 0 ou mais de um disco, registro `PK\x06\x06` fora do lugar ou com tamanho que não termina no localizador → EOCD forjado;
+   - com os valores do EOCD (ou do registro ZIP64): total de entradas acima de `max_entradas`, ou tamanho do diretório central acima de `max_entradas × (46 + 1024)` (46 bytes fixos por entrada + teto de 1024 para nome, extra e comentário) → `pacote_excede_limites`. Os limites vêm antes da coerência, para que um valor enorme nunca seja usado;
+   - multivolume, entradas no disco ≠ total, `offset + tamanho` do diretório ≠ início do EOCD (ou do registro ZIP64), ou tamanho menor que `46 × entradas` → EOCD forjado;
+   - EOCD forjado → `arquivo_invalido` com `verificar_descompressao=True` (worker) e `formato_nao_suportado` no modo declarado (API), porque `MotivoRecusaEnvio`, congelado no G3, não tem `arquivo_invalido`. Pelo mesmo motivo o EOCD ausente continua `formato_nao_suportado` (caso congelado `test_zip_corrompido`), embora o despacho do S3 pedisse `arquivo_invalido`.
+
+   Depois disso o `zipfile` lê o diretório central; exige `[Content_Types].xml` e `word/document.xml`; recusa entrada cifrada (bit 0 do flag) e compressão diferente de *stored*/*deflate* (`formato_nao_suportado`); pelos tamanhos **declarados**: mais de `max_entradas` (1000), soma acima de `max_total_descomprimido` (128 MiB) ou membro acima de 1 MiB com razão descomprimido/comprimido acima de `max_razao` (100), ou parte XML (`.xml`/`.rels`, sem diferenciar maiúsculas) acima de `max_parte_xml` (32 MiB), ou soma das partes XML acima de `max_total_xml` (48 MiB) → `pacote_excede_limites`;
 4. com `verificar_descompressao=True` (só no worker): lê cada membro em blocos de 64 KiB contando os bytes reais e para ao passar o declarado ou o total (`pacote_excede_limites`); CRC, *deflate* inválido ou tamanho declarado forjado (o `zipfile` corta no declarado e o CRC falha) → `arquivo_invalido`. Nada é extraído para disco;
 5. qualquer outro conteúdo → candidato a Markdown: UTF-8 estrito (BOM aceito), sem caracteres de controle C0 além de `\t \n \r \f`, nem `DEL`;
 6. a extensão do nome (sem diferenciar maiúsculas) precisa bater com o formato detectado: `.pdf`, `.docx`, `.md`/`.markdown`; senão `formato_nao_suportado`.
 
 A API chama no modo declarado (barato: não descomprime); o worker chama com `verificar_descompressao=True` antes do Docling, que descomprime por conta própria. A descompressão real tem custo limitado por `max_total_descomprimido` e roda só no worker. Os limites são configuráveis na API e no worker (`LimitesDocx`).
+
+**Padrões pelo custo da árvore XML** (revisão do S3). O Docling abre o DOCX com python-docx/lxml, que monta a árvore inteira de `word/document.xml` e das partes relacionadas (estilos, numeração, cabeçalhos, rodapés, notas). Em texto corrido, a árvore lxml e os objetos que o Docling cria por parágrafo e *run* ocupam de 5 a 10 vezes os bytes do XML. A conta é de ordem de grandeza, não medida. Por isso o limite que importa para memória é o das partes XML, não o total:
+
+| Limite | Padrão | Por quê |
+| --- | --- | --- |
+| `max_parte_xml` | 32 MiB | um `document.xml` de ~1000 páginas de texto fica entre 10 e 30 MiB; 32 MiB × 5–10 ≈ 160–320 MiB de árvore |
+| `max_total_xml` | 48 MiB | documento + estilos/numeração/cabeçalhos; ≈ 240–480 MiB no pior caso, dentro do teto de memória do processo filho do parse (S1) |
+| `max_total_descomprimido` | 128 MiB (mantido) | o excedente sobre o XML é mídia (imagens já comprimidas, razão ~1), que não vira árvore e custa ~os próprios bytes; o valor está congelado no caso `test_limites_docx_padrao` |
+| `max_razao` | 100 (mantido) | XML comum comprime 5–20×; bombas passam de 1000× |
+| `max_entradas` | 1000 (mantido) | DOCX real tem dezenas de partes; também limita o diretório central a ~1 MiB pelo EOCD |
+
+O limite de memória e de tempo do processo filho do parse (correção do S1 na T-028) continua sendo a barreira final: estes limites recusam cedo e com motivo categórico o que certamente não caberia.
 
 `normalizar_nome_arquivo(nome) -> str`: último componente depois de `/` ou `\`, NFC, remove caracteres das categorias Unicode `Cc`, `Cf`, `Cs`, `Co`, `Zl`, `Zp` (inclui controles bidi e de largura zero), apara espaços e pontos à esquerda, corta em 255 caracteres preservando a extensão; vazio → `ValueError`. É idempotente; o contrato só aceita nomes já normalizados.
 
@@ -254,7 +273,8 @@ class DocumentoPedido(Contrato, frozen):
     estado: EstadoPedido; motivo: MotivoPedido | None; document_version_id: str | None
     criado_em: AwareDatetime; atualizado_em: AwareDatetime (>= criado_em)
 class ListaDocumentos(Contrato): documentos: list[DocumentoPedido]  # até 100, mais recentes primeiro
-class LimitesDocx(Contrato, frozen): max_entradas=1000; max_total_descomprimido=128*MiB; max_razao=100
+class LimitesDocx(Contrato, frozen): max_entradas=1000; max_total_descomprimido=128*MiB; max_razao=100;
+                                     max_parte_xml=32*MiB; max_total_xml=48*MiB
 class FormatoRecusado(Exception): motivo: MotivoPedido
 def detectar_formato(dados: bytes, nome_arquivo: str, *, limites: LimitesDocx = LimitesDocx(),
                      verificar_descompressao: bool = False) -> FormatoDocumento

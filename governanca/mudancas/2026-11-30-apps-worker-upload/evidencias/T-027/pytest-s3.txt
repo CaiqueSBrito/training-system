@@ -1,0 +1,15 @@
+# T-027 S3 — EOCD/ZIP64 antes do zipfile e limites de XML
+# comando: uv run pytest packages/contracts -q
+# data: 2026-12-01T23:53:00Z
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 72%]
+........................................................................ [ 90%]
+.......................................                                  [100%]
+399 passed in 0.86s
+# exit: 0
+# sha256 dos casos congelados (inalterados) e do arquivo novo:
+301b53f74dac9948cef2bee056fb0857bb6b12a41bbddb28f61ec3afb0415c5d  packages/contracts/tests/test_documentos.py
+685ea13abff60a9fcb999fcb4c47237da121d062bfb15e257d5d471484d82535  packages/contracts/tests/test_documentos_normalizacao.py
+e9bafaf4999ebb85ee38f50b492bf420efe4375d67c779d81eb5eaa77b6a822c  packages/contracts/tests/test_documentos_zip_eocd.py

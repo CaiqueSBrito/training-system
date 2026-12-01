@@ -1,0 +1,43 @@
+# testes S3 escritos antes do produto; execução focal só do arquivo novo, antes da implementação
+# comando: uv run pytest packages/contracts/tests/test_documentos_zip_eocd.py -q
+# data: 2026-12-01T23:51:44Z
+        dados = docx({"word/Footer1.XML": texto_xml(2 * MIB)})
+>       limites = LimitesDocx(max_parte_xml=MIB, max_total_xml=8 * MIB)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for LimitesDocx
+E       max_parte_xml
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=1048576, input_type=int]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+E       max_total_xml
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=8388608, input_type=int]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+packages/contracts/tests/test_documentos_zip_eocd.py:247: ValidationError
+=========================== short test summary info ============================
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_com_comentario_aceito[False-comentario1]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_com_comentario_aceito[True-comentario1]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_total_de_entradas_declarado_no_eocd_acima_do_limite[False]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_total_de_entradas_declarado_no_eocd_acima_do_limite[True]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_tamanho_do_diretorio_central_acima_do_teto[False]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_tamanho_do_diretorio_central_acima_do_teto[True]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_zip64_com_entradas_acima_do_limite[False]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_zip64_com_entradas_acima_do_limite[True]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_zip64_com_diretorio_central_enorme[False]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_zip64_com_diretorio_central_enorme[True]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca0]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca1]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca2]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca3]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca4]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca5]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_eocd_forjado[mudanca6]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_sentinelas_zip64_sem_localizador
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_localizador_zip64_apontando_para_fora
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_limites_xml_padrao
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_parte_xml_acima_do_limite[False]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_parte_xml_acima_do_limite[True]
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_rels_conta_como_xml
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_midia_nao_conta_no_limite_xml
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_soma_das_partes_xml_acima_do_limite
+FAILED packages/contracts/tests/test_documentos_zip_eocd.py::test_parte_xml_com_maiusculas_no_nome
+26 failed, 14 passed in 0.68s

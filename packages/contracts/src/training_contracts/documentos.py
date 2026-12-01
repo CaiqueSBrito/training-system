@@ -8,6 +8,7 @@ DOC-ENV-003. Só biblioteca padrão: nada é extraído para disco nem executado.
 from enum import StrEnum
 import io
 import re
+import struct
 from typing import Annotated, Self
 import unicodedata
 from uuid import UUID
@@ -26,6 +27,17 @@ _NOME_MAXIMO = 255
 _EXTENSAO_MAXIMA = 16
 _CATEGORIAS_REMOVIDAS = frozenset({"Cc", "Cf", "Cs", "Co", "Zl", "Zp"})
 _CONTROLE_MARKDOWN = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f]")
+_PARTES_XML = (".xml", ".rels")
+# Fim do diretório central (APPNOTE 4.3.14-4.3.16).
+_EOCD = b"PK\x05\x06"
+_EOCD_TAMANHO = 22
+_EOCD_JANELA = _EOCD_TAMANHO + 0xFFFF  # registro + maior comentário possível
+_LOCALIZADOR64 = b"PK\x06\x07"
+_LOCALIZADOR64_TAMANHO = 20
+_EOCD64 = b"PK\x06\x06"
+_EOCD64_MINIMO = 56
+_CD_ENTRADA_FIXA = 46
+_CD_TETO_VARIAVEL = 1024  # nome + extra + comentário por entrada do diretório central
 
 
 class EstadoPedido(StrEnum):
@@ -180,6 +192,8 @@ class LimitesDocx(Contrato):
     max_entradas: PositiveInt = 1000
     max_total_descomprimido: PositiveInt = 128 * MIB
     max_razao: PositiveInt = 100
+    max_parte_xml: PositiveInt = 32 * MIB
+    max_total_xml: PositiveInt = 48 * MIB
 
 
 class FormatoRecusado(Exception):
@@ -196,7 +210,59 @@ def _extensao(nome_arquivo: str) -> str:
     return (ponto + extensao).lower() if ponto else ""
 
 
+class _FimForjado(Exception):
+    """EOCD presente mas ambíguo ou inconsistente com o arquivo."""
+
+
+def _fim_do_diretorio(dados: bytes, limites: LimitesDocx) -> None:
+    """Confere EOCD/ZIP64 antes de o `zipfile` ler o diretório central (S3 da T-028).
+
+    Limites excedidos → `pacote_excede_limites`; EOCD ausente → `formato_nao_suportado`;
+    EOCD ambíguo ou inconsistente → `_FimForjado`.
+    """
+    inicio = max(0, len(dados) - _EOCD_JANELA)
+    posicoes = [inicio + m.start() for m in re.finditer(re.escape(_EOCD), dados[inicio:])]
+    if not posicoes:
+        raise FormatoRecusado(MotivoPedido.FORMATO_NAO_SUPORTADO)
+    validas = [p for p in posicoes if p + _EOCD_TAMANHO <= len(dados)
+               and p + _EOCD_TAMANHO + struct.unpack_from("<H", dados, p + 20)[0] == len(dados)]
+    # Uma assinatura dentro do comentário daria dois EOCD possíveis (leitores divergentes).
+    if len(validas) != 1 or validas[0] != posicoes[-1]:
+        raise _FimForjado
+    posicao = validas[0]
+    disco, disco_cd, entradas_disco, entradas, tamanho_cd, offset_cd, _ = struct.unpack_from(
+        "<4H2LH", dados, posicao + 4)
+    fim_cd = posicao
+    if 0xFFFF in (disco, disco_cd, entradas_disco, entradas) or 0xFFFFFFFF in (tamanho_cd, offset_cd):
+        localizador = posicao - _LOCALIZADOR64_TAMANHO
+        if localizador < 0 or dados[localizador:localizador + 4] != _LOCALIZADOR64:
+            raise _FimForjado
+        disco_registro, registro, discos = struct.unpack_from("<LQL", dados, localizador + 4)
+        if (disco_registro != 0 or discos > 1 or registro + _EOCD64_MINIMO > localizador
+                or dados[registro:registro + 4] != _EOCD64):
+            raise _FimForjado
+        tamanho_registro = struct.unpack_from("<Q", dados, registro + 4)[0]
+        if registro + 12 + tamanho_registro != localizador:
+            raise _FimForjado
+        disco, disco_cd, entradas_disco, entradas, tamanho_cd, offset_cd = struct.unpack_from(
+            "<2L4Q", dados, registro + 16)
+        fim_cd = registro
+    if entradas > limites.max_entradas:
+        raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
+    if tamanho_cd > limites.max_entradas * (_CD_ENTRADA_FIXA + _CD_TETO_VARIAVEL):
+        raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
+    if (disco != 0 or disco_cd != 0 or entradas_disco != entradas
+            or offset_cd + tamanho_cd != fim_cd or tamanho_cd < entradas * _CD_ENTRADA_FIXA):
+        raise _FimForjado
+
+
 def _verificar_docx(dados: bytes, limites: LimitesDocx, verificar_descompressao: bool) -> None:
+    try:
+        _fim_do_diretorio(dados, limites)
+    except _FimForjado:
+        # A API (modo declarado) só fala o vocabulário de MotivoRecusaEnvio.
+        raise FormatoRecusado(MotivoPedido.ARQUIVO_INVALIDO if verificar_descompressao
+                              else MotivoPedido.FORMATO_NAO_SUPORTADO) from None
     try:
         pacote = zipfile.ZipFile(io.BytesIO(dados))
         entradas = pacote.infolist()
@@ -212,6 +278,10 @@ def _verificar_docx(dados: bytes, limites: LimitesDocx, verificar_descompressao:
     if len(entradas) > limites.max_entradas:
         raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
     if sum(entrada.file_size for entrada in entradas) > limites.max_total_descomprimido:
+        raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
+    # A árvore XML custa várias vezes os bytes; mídia não é analisada como XML.
+    partes_xml = [e.file_size for e in entradas if e.filename.lower().endswith(_PARTES_XML)]
+    if any(t > limites.max_parte_xml for t in partes_xml) or sum(partes_xml) > limites.max_total_xml:
         raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
     for entrada in entradas:
         if (entrada.file_size > _RAZAO_A_PARTIR_DE
