@@ -1,0 +1,5 @@
+# Suíte existente de packages/contracts sem o arquivo novo (casos antigos intactos)
+# comando: uv run pytest packages/contracts -q --ignore=packages/contracts/tests/test_documentos.py
+........................................................................ [ 94%]
+............                                                             [100%]
+228 passed in 0.15s
