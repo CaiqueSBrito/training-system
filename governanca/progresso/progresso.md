@@ -2,6 +2,13 @@
 
 Entrada mais recente no topo. Cada entrada: data, o que foi feito, estado do validador, próximo passo e pendências com o humano.
 
+## 2026-12-01 — delegação autônoma até a aplicação pronta para deploy
+
+- Instrução literal do humano: "Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma".
+- Efeito registrado: o orquestrador decide em nome do humano as questões técnicas e de produto necessárias (gates G1–G4, alterações de casos aprovados, escolhas de dependência e de hospedagem), sempre citando esta delegação no registro do gate, com a justificativa e a fonte consultada. Nenhum gate é registrado como se o humano tivesse decidido aquele item específico.
+- Limites mantidos: regras duras do `AGENTS.md` (sem mock em produto, quem constrói não revisa, evidência com status exato, validador antes de commit, trailer `Refs`); nenhum segredo versionado; deploy efetivo em infraestrutura paga ou com credenciais fora do `.env` local fica preparado e documentado, não executado.
+- Estado nesta data: mudança `2026-11-26-apps-api-autenticacao` revisada (T-023 a T-026); `2026-11-30-apps-worker-upload` com T-027 aprovada, T-028 implementada (`ee0cb1b`) com pendências de prova, T-029 a fazer.
+
 ## 2026-11-25 — pipeline de chat implementada e execução final real aprovada tecnicamente
 
 - T-018 a T-020 entregues com revisões entre provedores distintos; T-021 integra E1–E12, CLI, rastreabilidade persistente, contexto canônico filtrado e um único reparo global. Autoria mista e revisão das correções registradas em `evidencias/T-021/reavaliacao-openai-r2.md`.
