@@ -156,7 +156,7 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
             ),
         )
         assert rc == 0, f"Falha ao inspecionar pg_roles: {err}"
-        assert role_flags == "f,f,f,f,f,f", f"Atributos inesperados do papel de execução: {role_flags}"
+        assert role_flags == "false,false,false,false,false,false", f"Atributos inesperados do papel de execução: {role_flags}"
 
         rc, owned_count, err = _exec_psql(
             project,

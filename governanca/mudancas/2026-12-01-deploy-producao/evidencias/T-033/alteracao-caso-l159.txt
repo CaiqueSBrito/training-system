@@ -1,0 +1,22 @@
+# Alteração autorizada de caso L159 (T-033)
+# Data UTC: 2026-12-02T13:09:25Z
+# Autorização: delegação do humano registrada em governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md
+
+## SHA-256 anterior (pós-B2/B3)
+a5c6a7cee3e58069873d1b9a2c2e8e9b29b16f3506c65f4afdcfcbcc1dc8c1a3  infra/tests/test_dep_bd_papeis.py
+
+## SHA-256 novo (pós-ajuste L159)
+05647f941ae1400fc20aabdc5d3872e636729aea8640c2ec16229a4518a393e9  infra/tests/test_dep_bd_papeis.py
+
+## Diff exato da linha 159
+diff --git a/infra/tests/test_dep_bd_papeis.py b/infra/tests/test_dep_bd_papeis.py
+index e3fe390..f2d5c04 100644
+--- a/infra/tests/test_dep_bd_papeis.py
++++ b/infra/tests/test_dep_bd_papeis.py
+@@ -156,7 +156,7 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
+             ),
+--
+         assert rc == 0, f"Falha ao inspecionar pg_roles: {err}"
+-        assert role_flags == "f,f,f,f,f,f", f"Atributos inesperados do papel de execução: {role_flags}"
++        assert role_flags == "false,false,false,false,false,false", f"Atributos inesperados do papel de execução: {role_flags}"
+ 
