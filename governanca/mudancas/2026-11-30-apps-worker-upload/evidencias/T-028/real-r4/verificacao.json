@@ -1,0 +1,85 @@
+{
+  "upload_api": {
+    "status": "Passou",
+    "http": 202,
+    "execucoes": 1
+  },
+  "worker": {
+    "status": "Passou",
+    "estado": "pronto",
+    "attempts": 1,
+    "bytes_presentes": false,
+    "limites_padrao": {
+      "memory_bytes": 4294967296,
+      "address_space_bytes": 17179869184,
+      "cpu_seconds": 300,
+      "file_bytes": 20971520,
+      "wall_seconds": 600,
+      "document_timeout": 300,
+      "max_num_pages": 1000,
+      "max_file_size": 20971520
+    }
+  },
+  "autorizacao": {
+    "status": "Passou",
+    "consistente": true,
+    "chunks": 1,
+    "pontos": 1
+  },
+  "chat_com_fontes": {
+    "status": "Bloqueado",
+    "causa": "Gemini HTTP 503 em E2 (juiz de entrada); resposta funcional recusa sem fontes",
+    "errors": [
+      {
+        "stage": "E2",
+        "kind": "provider",
+        "status_code": 503,
+        "provider_code": "ServiceUnavailableError"
+      }
+    ],
+    "turnos": 1,
+    "citacoes": 0
+  },
+  "resultado_manifesto_original": "Falhou",
+  "consultas_reescritas": {
+    "status": "Não executado",
+    "motivo": "E2 falhou antes de plano E4; consultas.json vazio e plano null"
+  },
+  "openrouter": {
+    "status": "Não executado",
+    "motivo": "E10 não alcançada; nenhum HTTP 402 observado"
+  },
+  "limpeza": {
+    "status": "Passou",
+    "itens": {
+      "api_parada": true,
+      "tls_tmpdir_removidos": true,
+      "database_removido": true,
+      "container_removido": true
+    }
+  },
+  "sigilo": {
+    "status": "Passou",
+    "motivo": "Nenhum valor sensível do .env encontrado nos artefatos, segredos operacionais redigidos na captura"
+  },
+  "casos_congelados": {
+    "status": "Passou",
+    "motivo": "Quatro hashes idênticos à R8"
+  },
+  "artefatos_sha256": {
+    "api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "autorizacao.json": "1994f16ebcf73cf4400ff5c19054f0ac1bf5f501fb988bfbbe2af705ea764e35",
+    "chat-diagnostico.json": "a931383493b08cea707573b27be285b068ce6dde18e3d9ff14529d834b5ec3e7",
+    "chat-registros.json": "5243a5ff6c5831aed69164bb290e9e9a0fde631b124b3ccde95b0cefc3faa737",
+    "chat.stderr.txt": "33b385d3ca4f55efc0f0da6e79e8408282eddcb83b132e9a48c72984f326bdc1",
+    "chat.stdout.txt": "7578245e8ad76d849cc446c4d38feb8b017fe405ea2b07f6f262a4e9e02e1db8",
+    "citacoes.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "consultas.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "detail.json": "dc193d70024bc886ef9478a9b9763d6af813f0e43a83c7fe780bb4b64ef21469",
+    "manifest.json": "338f0091cb4ef26503200d9e032792e151839822f56e143fb9cf387e10b33fe1",
+    "source.md": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+    "upload.json": "cef4e75490f8de2b3fe68241d7712c2af676e91c3d6ddc45df23ad9834bb656f",
+    "worker.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

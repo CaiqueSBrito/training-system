@@ -63,7 +63,9 @@ filho ficam com uma thread para conter a memória virtual, sem trocar modelo.
 | WORKER_MAX_FILE_SIZE | 20971520 | max_file_size da conversão |
 | WORKER_TMPDIR | /tmp/training-worker-UID | Raiz privada 0700 |
 
-Valores numéricos devem ser positivos. Os limites abrangem toda a ingestão no
+Valores numéricos devem ser positivos. A configuração exige
+`WORKER_CPU_SECONDS < WORKER_WALL_SECONDS < LEASE_SECONDS` (lease da ingestão: 900 s);
+os padrões são 300 < 600 < 900 e igualdade ou inversão impede a partida. Os limites abrangem toda a ingestão no
 filho, inclusive espera por modelos e indexação. Prazo integral vencido é timeout
 transitório dentro das oito tentativas; mantém os bytes e, ao esgotar, termina
 `falhou/indisponibilidade_temporaria`. CPU, memória, FSIZE, morte sem diagnóstico

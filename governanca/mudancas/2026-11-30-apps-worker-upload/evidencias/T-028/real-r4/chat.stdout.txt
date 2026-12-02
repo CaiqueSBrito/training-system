@@ -1,0 +1,1 @@
+{"status":"recusa","mensagem":"Não foi possível verificar a entrada.","itens":[],"omissoes":[],"fontes":[],"motivo_recusa":"falha_do_juiz_de_entrada","chat_turn_id":"e41d239aea184d0cbd8df010b56c5070","trace_id":"b3f1124bdc8bdbceceda93b63b8a43d7"}

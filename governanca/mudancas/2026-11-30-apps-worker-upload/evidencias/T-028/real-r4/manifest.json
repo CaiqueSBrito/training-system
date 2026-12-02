@@ -1,0 +1,66 @@
+{
+  "inicio": "2026-12-02T13:14:34.667039+00:00",
+  "run_id": "4d750a9ae378403ebad01c36ea6f4849",
+  "status": "Falhou",
+  "owner": "5792d576-1eef-449f-83da-1d782e35f189",
+  "database": "test_t028_r4_4d750a9ae378403ebad01c36ea6f4849",
+  "container": "test-t028-r4-qdrant-4d750a9ae378403ebad01c36ea6f4849",
+  "sha256": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+  "worker_execucoes": 1,
+  "chat_execucoes": 1,
+  "langfuse": false,
+  "repeticao_para_obter_sucesso": false,
+  "script_sha256": "fdb4b0a2bd5f0dc1928d11324a5bc8e76d2aac74e99dc7f20c3fb5c4480bd528",
+  "git_head": "6cb90ba61b905e671ad164eae116f8e0694cc8b6",
+  "prompt_source": "offline (ADR-0016; explícito só no subprocesso)",
+  "mensagem_chat": "Gere 1 flashcard em modo cobertura, cobrindo o documento inteiro fornecido sobre membrana celular.",
+  "limites_padrao": {
+    "memory_bytes": 4294967296,
+    "address_space_bytes": 17179869184,
+    "cpu_seconds": 300,
+    "file_bytes": 20971520,
+    "wall_seconds": 600,
+    "document_timeout": 300,
+    "max_num_pages": 1000,
+    "max_file_size": 20971520
+  },
+  "worker_spawn": true,
+  "upload_execucoes": 1,
+  "transporte_api": "HTTPS loopback; certificado efêmero verificado; cookie Secure e CSRF reais",
+  "register_http": 201,
+  "login_http": 200,
+  "upload_http": 202,
+  "request_id": "5f051ba1-a977-4d23-8c62-ff7aa5820b58",
+  "job_id": 1,
+  "worker_exit": 0,
+  "pedido": {
+    "state": "pronto",
+    "reason": null,
+    "document_version_id": "bab6410f-2f05-4069-8f4c-6f0142631322",
+    "requeues": 0
+  },
+  "job": {
+    "status": "succeeded",
+    "attempts": 1
+  },
+  "bytes_presentes": false,
+  "escopo_mesmo_dono": [
+    "bab6410f-2f05-4069-8f4c-6f0142631322"
+  ],
+  "chunks": 1,
+  "pontos": 1,
+  "chat_exit": 0,
+  "chat_status": "recusa",
+  "autorizacoes_validas": true,
+  "citacoes": 0,
+  "turnos": 1,
+  "fontes_da_versao": false,
+  "openrouter_402": false,
+  "limpeza": {
+    "api_parada": true,
+    "tls_tmpdir_removidos": true,
+    "database_removido": true,
+    "container_removido": true
+  },
+  "fim": "2026-12-02T13:14:55.839172+00:00"
+}

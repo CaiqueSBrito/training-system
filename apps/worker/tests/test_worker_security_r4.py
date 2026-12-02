@@ -72,13 +72,13 @@ def test_R4_attempt_fencing_and_content_repr(database, product):
 
 @pytest.mark.parametrize('kind', ['wall', 'memory', 'cpu', 'file'])
 def test_R4_resource_limits_remain_enforced(database, isolated_index, product, tmp_path, kind):
-    from training_worker.isolation import run_bounded, ResourceRejected
+    from training_worker.isolation import run_bounded, ResourceRejected, WallTimeExceeded
     settings = WorkerSettings(database_url=database.url, tmpdir=str(tmp_path/'worker'),
-        wall_seconds=5 if kind == 'wall' else 10,
+        wall_seconds=25 if kind == 'wall' else 10,
         memory_bytes=64*1024*1024 if kind == 'memory' else 4*1024**3,
-        cpu_seconds=1 if kind == 'cpu' else (4 if kind == 'wall' else 9),
+        cpu_seconds=1 if kind == 'cpu' else (20 if kind == 'wall' else 9),
         file_bytes=128 if kind == 'file' else 20*1024**2)
-    with pytest.raises(ResourceRejected):
+    with pytest.raises(WallTimeExceeded if kind == 'wall' else ResourceRejected):
         run_bounded('test_worker_security_r4:resource_probe', (kind, str(tmp_path/'large')), settings)
 
 

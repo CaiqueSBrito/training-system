@@ -1,0 +1,32 @@
+{
+  "chat_turn_id": "e41d239aea184d0cbd8df010b56c5070",
+  "trace_id": "b3f1124bdc8bdbceceda93b63b8a43d7",
+  "durations_seconds": {
+    "E1": 0.028618567001103656,
+    "E2": 3.9237507649995678,
+    "E12": 0.006497277001471957
+  },
+  "models": {
+    "E2": "gemini/gemini-3.1-flash-lite"
+  },
+  "prompt_versions": {
+    "input_judge": "offline:chat-input-judge-v1@sha256:ae75f78383956d6cb368bb53bcaa519253a9e61ad74a948d66b3e758adc95510"
+  },
+  "status": "recusa",
+  "errors": [
+    {
+      "stage": "E2",
+      "kind": "provider",
+      "status_code": 503,
+      "provider_code": "ServiceUnavailableError"
+    }
+  ],
+  "model_calls_admitted": 2,
+  "embedding_key": "gemini-embedding-2@3072@fmt-v1",
+  "reranker": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "cutoff": 0.48544316837251245,
+    "manifest_sha256": "65e0ac016c6fe7baecf5e7c043d3c18aae073ecf8da3ab5c173f1012057b2d7b"
+  }
+}
