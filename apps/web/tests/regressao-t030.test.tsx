@@ -94,6 +94,7 @@ describe("F6/S3 — Sanitização de retorno pós-login (sanitizeNextPath)", () 
       "/a/b/../../..//example.org",
       "/externo",
       "/documentos2",
+      "/conta",
     ];
 
     for (const entrada of maliciosos) {

@@ -116,7 +116,7 @@ export function readErrorDetail(error: unknown): { code?: string; reason?: strin
   return {};
 }
 
-const ALLOWED_NEXT_PREFIXES = ["/documentos", "/chat", "/conta"] as const;
+const ALLOWED_NEXT_PREFIXES = ["/documentos", "/chat", "/conta/senha"] as const;
 
 function isAllowedInternalPath(pathname: string): boolean {
   return ALLOWED_NEXT_PREFIXES.some(

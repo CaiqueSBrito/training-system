@@ -14,6 +14,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Testes que executam subprocessos (eslint, tsc, openapi-typescript, uv) levam ~2-3s
+    // em máquina ociosa e podem ultrapassar o padrão de 5s sob carga concorrente.
+    testTimeout: 15_000,
     env: {
       API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi-com-32-bytes-minimo",
     },

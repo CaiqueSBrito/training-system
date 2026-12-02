@@ -1,0 +1,64 @@
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ✓ tests/documentos-componentes.test.tsx (6 tests) 375ms
+ ❯ tests/regressao-t031-sse-abort.test.tsx (5 tests | 1 failed) 766ms
+   ✓ Regressão T-031 (F2) — AbortController no SSE e no polling (3)
+     ✓ aborta fetch e cancela leitor SSE ao desmontar ChatPanel durante stream aberto 480ms
+     ✓ aborta stream ativo ao clicar em Nova conversa e limpa o estado sem alerta de erro 168ms
+     ✓ aborta polling em voo de DocumentsPanel ao desmontar 28ms
+   ❯ Regressão T-031 (F3) — Evento final imediato sem EOF e resistência a erro posterior (2)
+     ✓ substitui progresso pelo resultado final assim que event: final chega, mesmo sem fechar o stream 83ms
+     × preserva o primeiro evento final válido mesmo com segundo final ou erro posterior e suporta chunks fragmentados 5ms
+ ✓ tests/regressao-t031-csrf.test.tsx (5 tests) 807ms
+   ✓ Regressão T-031 — Recuperação de CSRF após F5 e tratamento de 403 vs 401 (5)
+     ✓ DocumentsPanel recupera CSRF via GET /api/auth/csrf antes de POST /api/documents quando memória está vazia 309ms
+ ✓ tests/chat-componentes.test.tsx (10 tests) 1226ms
+   ✓ WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel) (6)
+     ✓ envia POST /api/chat com fetch, X-CSRF-Token e session_id, exibe rótulos de progresso em ordem e substitui pelo resultado final 620ms
+ ✓ tests/conta-componentes.test.tsx (8 tests) 1557ms
+   ✓ WEB-CTA-001 — Formulário de entrada (LoginForm) (3)
+     ✓ envia credenciais, guarda CSRF em memória e redireciona para /documentos 475ms
+     ✓ mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 339ms
+   ✓ WEB-CTA-001 — Cadastro, saída e troca de senha (3)
+     ✓ ChangePasswordForm envia X-CSRF-Token e limpa CSRF após 204 321ms
+ ✓ tests/regressao-t030.test.tsx (11 tests) 2273ms
+   ✓ F2/S4 — Recuperação de CSRF, Sair seguro e sem loop em PublicOnlyShell (4)
+     ✓ ChangePasswordForm em 403 recupera CSRF e exibe erro sem encerrar a sessão 320ms
+   ✓ F5 — Guarda de OpenAPI no build (prebuild) (1)
+     ✓ package.json define prebuild conferindo OpenAPI e script falha quando openapi.json diverge 1687ms
+ ✓ tests/texto-puro.test.tsx (2 tests) 3155ms
+   ✓ WEB-TXT-001 — Conteúdo gerado só como texto (2)
+     ✓ ESLint proíbe dangerouslySetInnerHTML no código JSX 2802ms
+     ✓ renderiza mensagem com HTML/XSS vinda da API literalmente como texto, sem criar elementos 351ms
+ ✓ tests/openapi-tipos.test.ts (4 tests) 5827ms
+   ✓ WEB-TIP-001 — Tipos gerados do OpenAPI (4)
+     ✓ openapi.json versionado coincide com o OpenAPI atual da apps/api 2035ms
+     ✓ src/api/schema.d.ts coincide com o gerado pelo openapi-typescript a partir de openapi.json 972ms
+     ✓ falha a compilação TypeScript quando um campo de ChatResponse é removido do OpenAPI 2814ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/regressao-t031-sse-abort.test.tsx > Regressão T-031 (F3) — Evento final imediato sem EOF e resistência a erro posterior > preserva o primeiro evento final válido mesmo com segundo final ou erro posterior e suporta chunks fragmentados
+Error: Erro de transporte após o final
+ ❯ Object.start tests/regressao-t031-sse-abort.test.tsx:279:26
+    277|           controller.enqueue(bytes.slice(i, i + 17));
+    278|         }
+    279|         controller.error(new Error("Erro de transporte após o final"));
+       |                          ^
+    280|       },
+    281|     });
+ ❯ tests/regressao-t031-sse-abort.test.tsx:273:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 50 passed (51)
+   Start at  02:00:32
+   Duration  7.92s (tests 51%, environment 36%, setup 7%, transform 3%, import 2%)
+
