@@ -1,0 +1,1 @@
+{"status":"erro","mensagem":"Não foi possível concluir o turno.","itens":[],"omissoes":[],"fontes":[],"motivo_recusa":null,"chat_turn_id":"2d23f65daf734e02b65c77994a314484","trace_id":"3e3751dca4b8b10436196fdfc28e6d0d"}

@@ -1,0 +1,38 @@
+{
+  "chat_turn_id": "2d23f65daf734e02b65c77994a314484",
+  "trace_id": "3e3751dca4b8b10436196fdfc28e6d0d",
+  "durations_seconds": {
+    "E1": 0.027946260997850914,
+    "E2": 4.3974707380002656,
+    "E3": 1.0913178340015293,
+    "E4": 1.1686541600029159,
+    "E12": 0.007165154001995688
+  },
+  "models": {
+    "E2": "gemini/gemini-3.1-flash-lite",
+    "E3": "gemini-3.1-flash-lite",
+    "E4": "gemini-3.1-flash-lite"
+  },
+  "prompt_versions": {
+    "input_judge": "offline:chat-input-judge-v1@sha256:ae75f78383956d6cb368bb53bcaa519253a9e61ad74a948d66b3e758adc95510",
+    "classifier": "offline:chat-classifier-v1@sha256:ee0644ba6b8c5efa148162fcf6bbbefcea978c0f4e2da8b205b014a9f9cea250",
+    "pedagogue": "offline:chat-pedagogue-v1@sha256:d8de6a412d10f085d15fc3d173fd342d7c5a78be556e14428825797135ca031d"
+  },
+  "status": "erro",
+  "errors": [
+    {
+      "stage": "E4",
+      "kind": "provider",
+      "status_code": 503,
+      "provider_code": "UNAVAILABLE"
+    }
+  ],
+  "model_calls_admitted": 3,
+  "embedding_key": "gemini-embedding-2@3072@fmt-v1",
+  "reranker": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "cutoff": 0.48544316837251245,
+    "manifest_sha256": "65e0ac016c6fe7baecf5e7c043d3c18aae073ecf8da3ab5c173f1012057b2d7b"
+  }
+}

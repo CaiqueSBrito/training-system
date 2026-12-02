@@ -50,6 +50,13 @@ O projeto DEVE ter um runbook de deploy (provisionamento, segredos, primeira sub
 
 - Cenário: Dada uma máquina com Docker, Quando o runbook é seguido, Então cadastro, envio, ingestão e chat com fontes funcionam pelo proxy.
 
+### DEP-RES-001 — Repetição limitada de erro transitório do provedor de modelo
+QUANDO uma chamada da aplicação a um provedor de modelo (geração, juízes ou embedding) falhar com erro transitório (HTTP 408, 429, 500, 502, 503 ou 504, ou falha de conexão), o sistema DEVE repeti-la com backoff exponencial e jitter, até um número máximo configurável de tentativas e sem ultrapassar o prazo do turno, e DEVE registrar o número de tentativas no trace; erro definitivo (outros 4xx, inclusive 402) NÃO DEVE ser repetido. (Gemini API, guia de troubleshooting: "retry with exponential backoff"; achado das provas reais T-028 real-r4/r5 e T-035)
+
+- Cenário: Dado um 503 na primeira chamada da E4 e sucesso na segunda, Quando o turno é processado, Então ele conclui com status `ok` e o trace registra 2 tentativas.
+- Cenário: Dado 503 em todas as tentativas, Quando o máximo é atingido, Então o turno termina em erro de provedor sem exceder o prazo.
+- Cenário: Dado um 400 ou 402, Quando a chamada falha, Então não há nova tentativa.
+
 ## MODIFICA
 
 ## REMOVE

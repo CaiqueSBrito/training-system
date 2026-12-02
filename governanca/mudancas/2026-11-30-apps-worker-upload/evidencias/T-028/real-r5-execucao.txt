@@ -1,0 +1,1 @@
+{"status": "Falhou", "manifesto": "governanca/mudancas/2026-11-30-apps-worker-upload/evidencias/T-028/real-r5/manifest.json", "limpeza": {"api_parada": true, "tls_tmpdir_removidos": true, "database_removido": true, "container_removido": true}}
