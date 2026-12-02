@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+[WebServer] ⚠ Slow filesystem detected. The benchmark took 353ms. If /home/caique-brito/Documentos/Caique/Training System/apps/web/.next/dev is a network drive, consider moving it to a local folder.
+[WebServer] See more: https://nextjs.org/docs/app/guides/local-development
+  ✓  1 [chromium] › e2e-estudo/acessibilidade-estados-dinamicos.spec.ts:31:3 › WEB-ACS-001 — Acessibilidade nos estados dinâmicos de /documentos e /chat › estados dinâmicos de /documentos (erro + lista preenchida) e /chat (flashcard, questão, fontes abertas e erro) passam axe A/AA e 360 px (14.1s)
+  ✓  2 [chromium] › e2e-estudo/acessibilidade-estudo.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade de /documentos e /chat › /documentos (com envio e lista) e /chat sem violações axe A/AA e sem rolagem horizontal em 360 px (4.8s)
+  ✓  3 [chromium] › e2e-estudo/documentos-chat.spec.ts:50:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › recusa no cliente arquivo acima de 20 MiB e extensão inválida sem chamar a API (6.0s)
+  ✓  4 [chromium] › e2e-estudo/documentos-chat.spec.ts:86:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › envia Markdown válido, acompanha transição pendente -> pronto pelo worker e exibe motivo simples em pedido recusado (42.9s)
+[WebServer] Loading weights:   0%|          | 0/393 [00:00<?, ?it/s][WebServer] Loading weights: 100%|██████████| 393/393 [00:00<00:00, 5841.86it/s]
+  ✓  5 [chromium] › e2e-estudo/documentos-chat.spec.ts:124:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › fluxo completo: envio de documento, chat SSE com progresso, flashcard/questão, fontes via linhagem, recusa e reenvio (1.1m)
+  ✓  6 [chromium] › e2e-estudo/documentos-chat.spec.ts:193:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › renderiza item com <img src=x onerror=...> literalmente no navegador sem executar script (WEB-TXT-001) (1.1s)
+
+  6 passed (2.4m)

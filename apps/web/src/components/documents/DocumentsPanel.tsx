@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { apiClient } from "@/api/client";
-import { clearCsrfToken, getCsrfToken } from "@/api/csrf";
+import { apiClient, ensureCsrfToken, refreshCsrfToken } from "@/api/client";
+import { clearCsrfToken } from "@/api/csrf";
 import {
   formatDocumentReason,
   formatDocumentState,
@@ -58,7 +58,7 @@ export function DocumentsPanel() {
       data: { documentos: DocumentoPedido[] } | undefined,
       response: Response,
     ) => {
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         clearCsrfToken();
         routerRef.current.replace("/entrar?sessao_expirada=1");
         return;
@@ -75,22 +75,24 @@ export function DocumentsPanel() {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
 
     async function fetchInitial() {
       try {
         const { data, response } = await apiClient.GET("/documents", {
           cache: "no-store",
+          signal: controller.signal,
         });
-        if (!active) {
+        if (!active || controller.signal.aborted) {
           return;
         }
         applyDocumentsResponse(data, response);
       } catch {
-        if (active) {
+        if (active && !controller.signal.aborted) {
           setListError("Falha de conexão ao carregar a lista de documentos.");
         }
       } finally {
-        if (active) {
+        if (active && !controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -99,6 +101,7 @@ export function DocumentsPanel() {
     void fetchInitial();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [applyDocumentsResponse]);
 
@@ -109,18 +112,23 @@ export function DocumentsPanel() {
       return;
     }
     let active = true;
+    let pollController: AbortController | null = null;
 
     const timer = window.setInterval(() => {
+      pollController?.abort();
+      const controller = new AbortController();
+      pollController = controller;
       void (async () => {
         try {
           const { data, response } = await apiClient.GET("/documents", {
             cache: "no-store",
+            signal: controller.signal,
           });
-          if (active) {
+          if (active && !controller.signal.aborted) {
             applyDocumentsResponse(data, response);
           }
         } catch {
-          if (active) {
+          if (active && !controller.signal.aborted) {
             setListError("Falha de conexão ao carregar a lista de documentos.");
           }
         }
@@ -130,6 +138,7 @@ export function DocumentsPanel() {
     return () => {
       active = false;
       window.clearInterval(timer);
+      pollController?.abort();
     };
   }, [hasActive, applyDocumentsResponse]);
 
@@ -173,23 +182,41 @@ export function DocumentsPanel() {
     setError(null);
 
     try {
-      const headers = new Headers();
-      headers.set("X-File-Name", encodeURIComponent(selectedFile.name));
-      const csrf = getCsrfToken();
-      if (csrf) {
-        headers.set("X-CSRF-Token", csrf);
+      const csrf = await ensureCsrfToken();
+      if (!csrf) {
+        setError("Não foi possível validar a segurança do envio agora. Tente novamente.");
+        return;
       }
 
-      const response = await fetch("/api/documents", {
-        method: "POST",
-        credentials: "same-origin",
-        headers,
-        body: selectedFile,
-      });
+      const sendUpload = async (csrfToken: string) => {
+        const headers = new Headers();
+        headers.set("X-File-Name", encodeURIComponent(selectedFile.name));
+        headers.set("X-CSRF-Token", csrfToken);
+        return fetch("/api/documents", {
+          method: "POST",
+          credentials: "same-origin",
+          headers,
+          body: selectedFile,
+        });
+      };
 
-      if (response.status === 401 || response.status === 403) {
+      let response = await sendUpload(csrf);
+
+      if (response.status === 403) {
+        const refreshed = await refreshCsrfToken();
+        if (refreshed) {
+          response = await sendUpload(refreshed);
+        }
+      }
+
+      if (response.status === 401) {
         clearCsrfToken();
         router.replace("/entrar?sessao_expirada=1");
+        return;
+      }
+
+      if (response.status === 403) {
+        setError("Não foi possível validar o envio agora. Tente novamente.");
         return;
       }
 

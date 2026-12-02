@@ -218,6 +218,8 @@ describe("WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel)", () => {
   ] as const)(
     "exibe a mensagem da API e nenhum item quando o evento final tem status %s",
     async (status, mensagem) => {
+      const csrf = await import("../src/api/csrf");
+      csrf.setCsrfToken("csrf-chat-teste");
       const resposta: ChatResponse = {
         status,
         mensagem,
@@ -243,10 +245,13 @@ describe("WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel)", () => {
       expect(await screen.findByText(mensagem)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /virar cartão/i })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /ver fontes/i })).not.toBeInTheDocument();
+      csrf.clearCsrfToken();
     },
   );
 
   it("informa falha e permite reenviar quando a conexão é interrompida antes do evento final", async () => {
+    const csrf = await import("../src/api/csrf");
+    csrf.setCsrfToken("csrf-chat-teste");
     const item = flashcardItem();
     const respostaOk: ChatResponse = {
       status: "ok",

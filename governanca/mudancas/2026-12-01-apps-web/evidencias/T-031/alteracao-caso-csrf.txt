@@ -1,0 +1,34 @@
+Autorização: msg_7fcb95ec7cdf (por delegação do humano, 2026-12-02)
+Arquivo: apps/web/tests/chat-componentes.test.tsx
+Motivo: setup de csrf.setCsrfToken("csrf-chat-teste") nos 2 blocos de ChatPanel que representam sessão com token já carregado, sem alterar asserções, compatibilizando com ensureCsrfToken() (F1).
+sha256_antigo: 1d9699efdea4e025e9fdc5409eabd046f3cf44c561b4c48043f0dc051a276f98
+sha256_novo:   334f7b8df7e0d29d166fcf5f6984dfdb4c1772955b58466a9e3e67c5ea996376
+
+=== git diff ===
+diff --git a/apps/web/tests/chat-componentes.test.tsx b/apps/web/tests/chat-componentes.test.tsx
+index 637f8c6..4d3b66d 100644
+--- a/apps/web/tests/chat-componentes.test.tsx
++++ b/apps/web/tests/chat-componentes.test.tsx
+@@ -218,6 +218,8 @@ describe("WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel)", () => {
+   ] as const)(
+     "exibe a mensagem da API e nenhum item quando o evento final tem status %s",
+     async (status, mensagem) => {
++      const csrf = await import("../src/api/csrf");
++      csrf.setCsrfToken("csrf-chat-teste");
+       const resposta: ChatResponse = {
+         status,
+         mensagem,
+@@ -243,10 +245,13 @@ describe("WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel)", () => {
+       expect(await screen.findByText(mensagem)).toBeInTheDocument();
+       expect(screen.queryByRole("button", { name: /virar cartão/i })).not.toBeInTheDocument();
+       expect(screen.queryByRole("button", { name: /ver fontes/i })).not.toBeInTheDocument();
++      csrf.clearCsrfToken();
+     },
+   );
+ 
+   it("informa falha e permite reenviar quando a conexão é interrompida antes do evento final", async () => {
++    const csrf = await import("../src/api/csrf");
++    csrf.setCsrfToken("csrf-chat-teste");
+     const item = flashcardItem();
+     const respostaOk: ChatResponse = {
+       status: "ok",

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { clearCsrfToken, getCsrfToken } from "@/api/csrf";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ensureCsrfToken, refreshCsrfToken } from "@/api/client";
+import { clearCsrfToken } from "@/api/csrf";
 import type { components } from "@/api/schema";
 import { readChatSseStream } from "@/api/sse";
 import { FlashcardCard } from "./FlashcardCard";
@@ -28,6 +29,10 @@ function createId(): string {
   return `sess-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
 }
 
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === "AbortError";
+}
+
 export function ChatPanel() {
   const router = useRouter();
   const [sessionId, setSessionId] = useState<string>(() => createId());
@@ -35,11 +40,27 @@ export function ChatPanel() {
   const [turns, setTurns] = useState<ChatTurnState[]>([]);
   const [busy, setBusy] = useState(false);
 
+  const activeControllerRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeControllerRef.current?.abort();
+      activeControllerRef.current = null;
+    };
+  }, []);
+
   async function sendMessage(text: string, retryTurnId?: string) {
     const trimmed = text.trim();
     if (!trimmed) {
       return;
     }
+
+    activeControllerRef.current?.abort();
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
 
     const turnId = retryTurnId ?? createId();
     setBusy(true);
@@ -70,29 +91,82 @@ export function ChatPanel() {
     });
 
     try {
-      const headers = new Headers();
-      headers.set("Content-Type", "application/json");
-      headers.set("Accept", "text/event-stream");
-      const csrf = getCsrfToken();
-      if (csrf) {
-        headers.set("X-CSRF-Token", csrf);
-      }
-
       const body: ChatRequest = {
         session_id: sessionId,
         mensagem: trimmed,
       };
+      const payload = JSON.stringify(body);
 
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        credentials: "same-origin",
-        headers,
-        body: JSON.stringify(body),
-      });
+      const csrf = await ensureCsrfToken();
+      if (controller.signal.aborted || !mountedRef.current) {
+        return;
+      }
+      if (!csrf) {
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id === turnId
+              ? {
+                  ...t,
+                  status: "error",
+                  errorMessage:
+                    "Não foi possível validar a segurança da requisição agora. Tente reenviar.",
+                }
+              : t,
+          ),
+        );
+        return;
+      }
 
-      if (response.status === 401 || response.status === 403) {
+      const sendChat = async (csrfToken: string) => {
+        const headers = new Headers();
+        headers.set("Content-Type", "application/json");
+        headers.set("Accept", "text/event-stream");
+        headers.set("X-CSRF-Token", csrfToken);
+        return fetch("/api/chat", {
+          method: "POST",
+          credentials: "same-origin",
+          headers,
+          body: payload,
+          signal: controller.signal,
+        });
+      };
+
+      let response = await sendChat(csrf);
+      if (controller.signal.aborted || !mountedRef.current) {
+        return;
+      }
+
+      if (response.status === 403) {
+        const refreshed = await refreshCsrfToken();
+        if (controller.signal.aborted || !mountedRef.current) {
+          return;
+        }
+        if (refreshed) {
+          response = await sendChat(refreshed);
+          if (controller.signal.aborted || !mountedRef.current) {
+            return;
+          }
+        }
+      }
+
+      if (response.status === 401) {
         clearCsrfToken();
         router.replace("/entrar?sessao_expirada=1");
+        return;
+      }
+
+      if (response.status === 403) {
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id === turnId
+              ? {
+                  ...t,
+                  status: "error",
+                  errorMessage: "Não foi possível validar sua solicitação. Tente reenviar.",
+                }
+              : t,
+          ),
+        );
         return;
       }
 
@@ -109,27 +183,41 @@ export function ChatPanel() {
         return;
       }
 
-      const { finalResponse } = await readChatSseStream(response, (event) => {
-        setTurns((prev) =>
-          prev.map((t) => {
-            if (t.id !== turnId) {
-              return t;
-            }
-            const last = t.progressLabels[t.progressLabels.length - 1];
-            if (last === event.label) {
-              return t;
-            }
-            return { ...t, progressLabels: [...t.progressLabels, event.label] };
-          }),
-        );
-      });
+      const { finalResponse } = await readChatSseStream(
+        response,
+        (event) => {
+          if (controller.signal.aborted || !mountedRef.current) {
+            return;
+          }
+          setTurns((prev) =>
+            prev.map((t) => {
+              if (t.id !== turnId) {
+                return t;
+              }
+              const last = t.progressLabels[t.progressLabels.length - 1];
+              if (last === event.label) {
+                return t;
+              }
+              return { ...t, progressLabels: [...t.progressLabels, event.label] };
+            }),
+          );
+        },
+        controller.signal,
+      );
+
+      if (controller.signal.aborted || !mountedRef.current) {
+        return;
+      }
 
       setTurns((prev) =>
         prev.map((t) =>
           t.id === turnId ? { ...t, status: "done", response: finalResponse } : t,
         ),
       );
-    } catch {
+    } catch (err) {
+      if (controller.signal.aborted || !mountedRef.current || isAbortError(err)) {
+        return;
+      }
       setTurns((prev) =>
         prev.map((t) =>
           t.id === turnId
@@ -142,7 +230,12 @@ export function ChatPanel() {
         ),
       );
     } finally {
-      setBusy(false);
+      if (activeControllerRef.current === controller) {
+        activeControllerRef.current = null;
+        if (mountedRef.current) {
+          setBusy(false);
+        }
+      }
     }
   }
 
@@ -157,9 +250,9 @@ export function ChatPanel() {
   }
 
   function handleNewConversation() {
-    if (busy) {
-      return;
-    }
+    activeControllerRef.current?.abort();
+    activeControllerRef.current = null;
+    setBusy(false);
     setSessionId(createId());
     setTurns([]);
     setMessageInput("");
@@ -178,12 +271,7 @@ export function ChatPanel() {
           <Link href="/documentos" className="btn btn-secondary">
             Documentos
           </Link>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleNewConversation}
-            disabled={busy}
-          >
+          <button type="button" className="btn btn-secondary" onClick={handleNewConversation}>
             Nova conversa
           </button>
         </div>

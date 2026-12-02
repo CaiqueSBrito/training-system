@@ -1,0 +1,38 @@
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ✓ tests/documentos-componentes.test.tsx (6 tests) 339ms
+ ✓ tests/regressao-t031-csrf.test.tsx (5 tests) 860ms
+   ✓ Regressão T-031 — Recuperação de CSRF após F5 e tratamento de 403 vs 401 (5)
+     ✓ DocumentsPanel recupera CSRF via GET /api/auth/csrf antes de POST /api/documents quando memória está vazia 307ms
+ ✓ tests/regressao-t031-sse-abort.test.tsx (5 tests) 851ms
+   ✓ Regressão T-031 (F2) — AbortController no SSE e no polling (3)
+     ✓ aborta fetch e cancela leitor SSE ao desmontar ChatPanel durante stream aberto 595ms
+ ✓ tests/chat-componentes.test.tsx (10 tests) 1259ms
+   ✓ WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel) (6)
+     ✓ envia POST /api/chat com fetch, X-CSRF-Token e session_id, exibe rótulos de progresso em ordem e substitui pelo resultado final 745ms
+ ✓ tests/conta-componentes.test.tsx (8 tests) 1242ms
+   ✓ WEB-CTA-001 — Formulário de entrada (LoginForm) (3)
+     ✓ envia credenciais, guarda CSRF em memória e redireciona para /documentos 309ms
+     ✓ mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 340ms
+ ✓ tests/texto-puro.test.tsx (2 tests) 1402ms
+   ✓ WEB-TXT-001 — Conteúdo gerado só como texto (2)
+     ✓ ESLint proíbe dangerouslySetInnerHTML no código JSX 1116ms
+ ✓ tests/regressao-t030.test.tsx (11 tests) 3296ms
+   ✓ F5 — Guarda de OpenAPI no build (prebuild) (1)
+     ✓ package.json define prebuild conferindo OpenAPI e script falha quando openapi.json diverge 2801ms
+ ✓ tests/openapi-tipos.test.ts (4 tests) 8499ms
+   ✓ WEB-TIP-001 — Tipos gerados do OpenAPI (4)
+     ✓ openapi.json versionado coincide com o OpenAPI atual da apps/api 4173ms
+     ✓ src/api/schema.d.ts coincide com o gerado pelo openapi-typescript a partir de openapi.json 1573ms
+     ✓ falha a compilação TypeScript quando um campo de ChatResponse é removido do OpenAPI 2744ms
+
+ Test Files  8 passed (8)
+      Tests  51 passed (51)
+   Start at  02:02:18
+   Duration  10.00s (tests 60%, environment 29%, setup 5%, transform 4%, import 3%)
+
