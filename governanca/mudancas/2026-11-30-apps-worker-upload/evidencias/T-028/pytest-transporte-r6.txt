@@ -1,0 +1,9 @@
+Comando: uv run pytest packages/ingestion/tests/test_classificacao_transporte_r6.py packages/ingestion/tests/test_classificacao_falhas.py packages/ingestion/tests/test_docling_limits_r4.py::test_R4_ingestion_resource_errno packages/ingestion/tests/test_docling_limits_r4.py::test_R4_ingestion_deterministic_errno apps/worker/tests/test_worker_classificacao.py::test_T028_worker_failure_table -q
+Sem I/O remoto: somente construção de exceções reais dos SDKs e dublês no teste.
+........................................................................ [ 61%]
+.............................................                            [100%]
+117 passed in 0.24s
+
+Exit code: 0
+Duração: 7.55s
+Status: Passou

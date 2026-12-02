@@ -483,6 +483,43 @@ class DurableIngestionProtocol:
         if isinstance(exc, InjectionJudgeError):
             category = exc.kind if exc.kind in {'provider','invalid_output','timeout','configuration'} else 'configuration'
             return category, exc.status_code, exc.retryable
+        # O cliente Qdrant usa o MESMO wrapper para transporte e validação da
+        # resposta. Só causas tipadas de rede autorizam nova tentativa; nunca
+        # mensagens, URL, corpo ou um HTTP de resposta são usados como evidência.
+        import errno
+        import httpx
+        from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+        if isinstance(exc, (ResponseHandlingException, httpx.TransportError, httpx.HTTPStatusError)):
+            pending, seen, network = [exc], set(), False
+            network_errnos = {errno.ECONNREFUSED, errno.ECONNRESET, errno.ECONNABORTED,
+                errno.ENETDOWN, errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ETIMEDOUT,
+                errno.EPIPE, errno.ENOTCONN}
+            while pending:
+                current = pending.pop()
+                if not isinstance(current, BaseException) or id(current) in seen:
+                    continue
+                if len(seen) >= 64:
+                    return 'internal', None, False
+                seen.add(id(current))
+                # Resposta HTTP (inclusive 4xx) e erro de programação prevalecem
+                # sobre causas/contextos antigos de rede. Política HTTP inalterada.
+                if isinstance(current, (httpx.HTTPStatusError, UnexpectedResponse,
+                        TypeError, ValueError, AttributeError, AssertionError, LookupError,
+                        httpx.InvalidURL, httpx.LocalProtocolError, httpx.UnsupportedProtocol,
+                        httpx.DecodingError, httpx.TooManyRedirects)):
+                    return 'internal', None, False
+                if isinstance(current, (httpx.NetworkError, httpx.TimeoutException,
+                        httpx.RemoteProtocolError, ConnectionError, TimeoutError)):
+                    network = True
+                elif isinstance(current, OSError) and current.errno in network_errnos:
+                    network = True
+                if isinstance(current, ResponseHandlingException):
+                    pending.append(current.source)
+                if current.__cause__ is not None:
+                    pending.append(current.__cause__)
+                elif not current.__suppress_context__:
+                    pending.append(current.__context__)
+            return ('storage', None, True) if network else ('internal', None, False)
         if isinstance(exc, TimeoutError):
             return 'timeout', None, True
         if isinstance(exc, PermissionError):
@@ -491,7 +528,6 @@ class DurableIngestionProtocol:
         # PermissionError precisa vir antes de OSError; bugs nunca viram storage.
         from sqlalchemy.exc import OperationalError as SqlOperationalError
         from psycopg import OperationalError as PgOperationalError
-        import errno
         if isinstance(exc, (ConnectionError, SqlOperationalError, PgOperationalError)):
             return 'storage', None, True
         if isinstance(exc, OSError) and exc.errno in {errno.EIO, errno.ENOSPC, errno.EAGAIN, errno.EMFILE, errno.ENFILE}:
