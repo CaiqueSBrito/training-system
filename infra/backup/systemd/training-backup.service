@@ -1,0 +1,13 @@
+[Unit]
+Description=Backup diário do Training System (Postgres + Qdrant)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/training-system
+Environment=COMPOSE_FILE=infra/compose.prod.yaml
+Environment=ENV_FILE=/etc/training-system/.env.production
+ExecStart=/opt/training-system/infra/backup/backup-host.sh
+StandardOutput=journal
+StandardError=journal

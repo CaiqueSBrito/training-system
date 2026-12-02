@@ -22,6 +22,7 @@ COPY evals/pyproject.toml ./evals/pyproject.toml
 # Sincroniza training-api e pacotes de domínio do workspace usados por ChatRuntime.
 RUN uv sync --frozen --no-dev --no-editable \
       --package training-api \
+      --package training-observability \
       --package training-generation \
       --package training-retrieval \
       --package training-ingestion \
@@ -33,7 +34,10 @@ RUN mkdir -p /app/.cache/huggingface && \
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS runtime
 
-RUN groupadd --gid 10001 app && \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libpq5 && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 10001 app && \
     useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
 
 WORKDIR /app

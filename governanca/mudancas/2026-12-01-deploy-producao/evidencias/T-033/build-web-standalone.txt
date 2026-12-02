@@ -1,0 +1,186 @@
+# Comando: docker compose -f infra/compose.prod.yaml --env-file <sintetico> build --progress=plain web
+# Data UTC: 2026-12-02T05:25:55Z
+
+--progress is a global compose flag, better use `docker compose --progress xx build ...
+ Image ghcr.io/caiquesbrito/training-system/web:t033-local-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.60kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd
+#3 DONE 1.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 172B done
+#4 DONE 0.0s
+
+#5 [builder 1/6] FROM docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd
+#5 resolve docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd done
+#5 sha256:4509b69886a5dd7b78ca9e459c2cbf79ba1f52d0ff9359cdd1266e9e0d682819 446B / 446B 0.1s done
+#5 sha256:0c2b42acd2772015839375ac98c4c97e066b10209bc85ae4e33d30d8017bc694 1.26MB / 1.26MB 0.3s done
+#5 sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448 0B / 50.42MB 0.2s
+#5 sha256:f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870 0B / 3.64MB 0.2s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 621.91kB 0.5s done
+#6 DONE 0.5s
+
+#5 [builder 1/6] FROM docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd
+#5 sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448 29.36MB / 50.42MB 0.6s
+#5 sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448 47.19MB / 50.42MB 0.8s
+#5 sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448 50.42MB / 50.42MB 0.8s done
+#5 sha256:f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870 3.64MB / 3.64MB 0.8s done
+#5 extracting sha256:f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870 0.0s done
+#5 DONE 0.9s
+
+#5 [builder 1/6] FROM docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd
+#5 extracting sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448
+#5 extracting sha256:63786652eaffa4f7d8eb95ba744d4c4cba7ae70a02f3777309a7a371f416a448 0.6s done
+#5 DONE 1.5s
+
+#5 [builder 1/6] FROM docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd
+#5 extracting sha256:0c2b42acd2772015839375ac98c4c97e066b10209bc85ae4e33d30d8017bc694 0.0s done
+#5 extracting sha256:4509b69886a5dd7b78ca9e459c2cbf79ba1f52d0ff9359cdd1266e9e0d682819 done
+#5 DONE 1.5s
+
+#7 [builder 2/6] WORKDIR /app
+#7 DONE 0.1s
+
+#8 [builder 3/6] COPY package.json package-lock.json ./
+#8 DONE 0.0s
+
+#9 [builder 4/6] RUN npm ci
+#9 ...
+
+#10 [runtime 3/6] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+#10 DONE 0.3s
+
+#9 [builder 4/6] RUN npm ci
+#9 0.574 npm warn EBADENGINE Unsupported engine {
+#9 0.574 npm warn EBADENGINE   package: 'jsdom@31.0.1',
+#9 0.574 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#9 0.574 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#9 0.574 npm warn EBADENGINE }
+#9 0.575 npm warn EBADENGINE Unsupported engine {
+#9 0.575 npm warn EBADENGINE   package: 'undici@8.13.1',
+#9 0.575 npm warn EBADENGINE   required: { node: '>=22.19.0' },
+#9 0.575 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#9 0.575 npm warn EBADENGINE }
+#9 0.576 npm warn EBADENGINE Unsupported engine {
+#9 0.576 npm warn EBADENGINE   package: 'w3c-xmlserializer@6.0.0',
+#9 0.576 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#9 0.576 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#9 0.576 npm warn EBADENGINE }
+#9 2.838 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#9 5.874 
+#9 5.874 added 457 packages, and audited 458 packages in 6s
+#9 5.874 
+#9 5.874 168 packages are looking for funding
+#9 5.874   run `npm fund` for details
+#9 5.875 
+#9 5.875 1 critical severity vulnerability
+#9 5.875 
+#9 5.875 To address all issues, run:
+#9 5.875   npm audit fix
+#9 5.875 
+#9 5.875 Run `npm audit` for details.
+#9 5.876 npm notice
+#9 5.876 npm notice New major version of npm available! 10.9.2 -> 12.2.3
+#9 5.876 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 5.876 npm notice To update run: npm install -g npm@12.2.3
+#9 5.876 npm notice
+#9 DONE 8.3s
+
+#11 [builder 5/6] COPY . .
+#11 DONE 0.1s
+
+#12 [builder 6/6] RUN mkdir -p public && npm run build
+#12 0.167 
+#12 0.167 > training-web@0.1.0 prebuild
+#12 0.167 > node scripts/check-openapi.mjs
+#12 0.167 
+#12 0.191 node:internal/child_process:1120
+#12 0.191     result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+#12 0.191                    ^
+#12 0.191 
+#12 0.191 <ref *1> Error: spawnSync uv ENOENT
+#12 0.191     at Object.spawnSync (node:internal/child_process:1120:20)
+#12 0.191     at spawnSync (node:child_process:868:24)
+#12 0.191     at execFileSync (node:child_process:911:15)
+#12 0.191     at dumpCurrentApiOpenApi (file:///app/scripts/check-openapi.mjs:40:18)
+#12 0.191     at file:///app/scripts/check-openapi.mjs:53:21
+#12 0.191     at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+#12 0.191     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#12 0.191     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5) {
+#12 0.191   errno: -2,
+#12 0.191   code: 'ENOENT',
+#12 0.191   syscall: 'spawnSync uv',
+#12 0.191   path: 'uv',
+#12 0.191   spawnargs: [
+#12 0.191     'run',
+#12 0.191     '--package',
+#12 0.191     'training-api',
+#12 0.191     'python',
+#12 0.191     '-c',
+#12 0.191     'import json\n' +
+#12 0.191       'from training_api.app import create_app\n' +
+#12 0.191       'from training_api.config import ApiSettings\n' +
+#12 0.191       'settings = ApiSettings(\n' +
+#12 0.191       "    database_url='postgresql+psycopg://openapi@127.0.0.1:1/sem_banco',\n" +
+#12 0.191       "    attempt_key_secret='segredo-so-para-gerar-openapi',\n" +
+#12 0.191       ')\n' +
+#12 0.191       'app = create_app(settings)\n' +
+#12 0.191       'try:\n' +
+#12 0.191       '    print(json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False))\n' +
+#12 0.191       'finally:\n' +
+#12 0.191       '    app.state.lineage_engine.dispose()'
+#12 0.191   ],
+#12 0.191   error: [Circular *1],
+#12 0.191   status: null,
+#12 0.191   signal: null,
+#12 0.191   output: null,
+#12 0.191   pid: 0,
+#12 0.191   stdout: undefined,
+#12 0.191   stderr: undefined
+#12 0.191 }
+#12 0.191 
+#12 0.191 Node.js v22.15.0
+#12 ERROR: process "/bin/sh -c mkdir -p public && npm run build" did not complete successfully: exit code: 1
+------
+ > [builder 6/6] RUN mkdir -p public && npm run build:
+0.191   error: [Circular *1],
+0.191   status: null,
+0.191   signal: null,
+0.191   output: null,
+0.191   pid: 0,
+0.191   stdout: undefined,
+0.191   stderr: undefined
+0.191 }
+0.191 
+0.191 Node.js v22.15.0
+------
+Dockerfile:12
+
+--------------------
+
+  10 |     
+
+  11 |     COPY . .
+
+  12 | >>> RUN mkdir -p public && npm run build
+
+  13 |     
+
+  14 |     FROM docker.io/library/node:22.15.0-alpine@sha256:ad1aedbcc1b0575074a91ac146d6956476c1f9985994810e4ee02efd932a68fd AS runtime
+
+--------------------
+
+failed to solve: process "/bin/sh -c mkdir -p public && npm run build" did not complete successfully: exit code: 1
+
+
+# Exit code: 1

@@ -1,0 +1,6 @@
+# Comando: uv run validar-governanca
+# Data UTC: 2026-12-02T13:04:27Z
+
+governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva
+
+# Exit code: 0

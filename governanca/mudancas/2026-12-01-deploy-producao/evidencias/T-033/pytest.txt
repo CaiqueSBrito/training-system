@@ -1,0 +1,243 @@
+# Prova focal final T-033: uv run pytest infra/tests -v
+# Data UTC início: 2026-12-02T12:46:42Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 43 items
+
+infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem PASSED [  2%]
+infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo FAILED [  4%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock PASSED [  6%]
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados FAILED [  9%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido PASSED [ 11%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main PASSED [ 13%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency PASSED [ 16%]
+infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca PASSED [ 18%]
+infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant PASSED [ 20%]
+infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia PASSED [ 23%]
+infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps PASSED [ 25%]
+infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes PASSED [ 27%]
+infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres PASSED [ 30%]
+infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job PASSED [ 32%]
+infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm PASSED [ 34%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] PASSED [ 37%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] PASSED [ 39%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2] PASSED [ 41%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker PASSED [ 44%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] PASSED [ 46%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] PASSED [ 48%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web] PASSED [ 51%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa PASSED [ 53%]
+infra/tests/test_dep_prx_caddy.py::test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts PASSED [ 55%]
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental PASSED [ 58%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 60%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 62%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 65%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 67%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 69%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 72%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 74%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 76%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 79%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false FAILED [ 81%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [ 83%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios PASSED [ 86%]
+infra/tests/test_dep_top_compose.py::test_apenas_caddy_publica_portas_80_e_443 PASSED [ 88%]
+infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_proxy_confiavel PASSED [ 90%]
+infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento PASSED [ 93%]
+infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker PASSED [ 95%]
+infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero FAILED [ 97%]
+infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo _
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-24/test_papel_execucao_bloqueia_d0')
+
+    @pytest.mark.stack
+    def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo(
+        tmp_path: Path,
+    ) -> None:
+        """DEP-BD-001: sonda SQL real contra a pilha após migrate valida negação 42501 e operações legítimas."""
+        ensure_api_image_built(tmp_path)
+        env = sample_prod_env()
+        env_file = write_env_file(tmp_path, env)
+        db = env["APP_POSTGRES_DB"]
+        app_user = env["APP_POSTGRES_APP_USER"]
+        app_pass = env["APP_POSTGRES_APP_PASSWORD"]
+        mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
+        mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
+    
+        with disposable_compose_project("dep-bd-papeis", env_file) as project:
+            pg_up = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+            assert pg_up.returncode == 0, f"app-postgres falhou:\nSTDOUT:\n{pg_up.stdout}\nSTDERR:\n{pg_up.stderr}"
+    
+            mig = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "migrate"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+>           assert mig.returncode == 0, f"migrate falhou:\nSTDOUT:\n{mig.stdout}\nSTDERR:\n{mig.stderr}"
+E           AssertionError: migrate falhou:
+E             STDOUT:
+E             
+E             STDERR:
+E              Container ts-t033-dep-bd-papeis-b19c83e0-migrate-run-14c860e27a61 Creating 
+E              Container ts-t033-dep-bd-papeis-b19c83e0-migrate-run-14c860e27a61 Created 
+E             migrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist
+E             
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-bd-papeis-b19c83e0', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-24/test_papel_execucao_bloqueia_d0/.env.prod.test', 'run', '--rm', '--no-deps', 'migrate'], returncode=1, stdout='', stderr=' Container ts-t033-dep-bd-papeis-b19c83e0-migrate-run-14c860e27a61 Creating \n Container ts-t033-dep-bd-papeis-b19c83e0-migrate-run-14c860e27a61 Created \nmigrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist\n\n').returncode
+
+infra/tests/test_dep_bd_papeis.py:119: AssertionError
+_____ test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados _____
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-24/test_backup_gera_manifesto_e_r0')
+
+    @pytest.mark.stack
+    def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_path: Path) -> None:
+        """DEP-BKP-001: gera artefatos de backup (Postgres + Qdrant + manifest.json) e restaura numa pilha vazia nova."""
+        ensure_api_image_built(tmp_path)
+        backup_root = tmp_path / "backups"
+        backup_root.mkdir(mode=0o777)
+        os.chmod(backup_root, 0o777)
+    
+        env = sample_prod_env(BACKUP_HOST_DIR=str(backup_root))
+        env_file = write_env_file(tmp_path, env)
+    
+        build_bkp = run_compose(env_file, ["build", "backup"], profiles=("ops",), check=False, timeout=600)
+        assert build_bkp.returncode == 0, f"Build de backup falhou:\n{build_bkp.stdout}\n{build_bkp.stderr}"
+    
+        db = env["APP_POSTGRES_DB"]
+        app_user = env["APP_POSTGRES_APP_USER"]
+        app_pass = env["APP_POSTGRES_APP_PASSWORD"]
+    
+        # --- Pilha A: popula conta, documento pronto, turno de chat e ponto no Qdrant, depois faz backup ---
+        with disposable_compose_project("dep-bkp-src", env_file, profiles=("ops",)) as project_a:
+            up_a = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres", "qdrant"],
+                project=project_a,
+                check=False,
+                timeout=180,
+            )
+            assert up_a.returncode == 0, f"Subida da pilha A falhou:\n{up_a.stdout}\n{up_a.stderr}"
+    
+            mig_a = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "migrate"],
+                project=project_a,
+                check=False,
+                timeout=180,
+            )
+>           assert mig_a.returncode == 0, f"migrate da pilha A falhou:\n{mig_a.stdout}\n{mig_a.stderr}"
+E           AssertionError: migrate da pilha A falhou:
+E             
+E              Container ts-t033-dep-bkp-src-faff986e-migrate-run-453ace546bfd Creating 
+E              Container ts-t033-dep-bkp-src-faff986e-migrate-run-453ace546bfd Created 
+E             migrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist
+E             
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-bkp-src-faff986e', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-24/test_backup_gera_manifesto_e_r0/.env.prod.test', 'run', '--rm', '--no-deps', 'migrate'], returncode=1, stdout='', stderr=' Container ts-t033-dep-bkp-src-faff986e-migrate-run-453ace546bfd Creating \n Container ts-t033-dep-bkp-src-faff986e-migrate-run-453ace546bfd Created \nmigrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist\n\n').returncode
+
+infra/tests/test_dep_bkp_backup.py:191: AssertionError
+_______________ test_api_fixa_cookie_secure_true_e_recusa_false ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-24/test_api_fixa_cookie_secure_tr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb1c6a13ce0>
+
+    def test_api_fixa_cookie_secure_true_e_recusa_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """DEP-SEG-001: produção fixa API_COOKIE_SECURE=true e API_DOCS_ENABLED=false; ApiSettings recusa false."""
+        resolved = resolve_compose_config(tmp_path)
+        api_env = resolved["services"]["api"]["environment"]
+        assert str(api_env.get("API_COOKIE_SECURE", "")).lower() == "true"
+        assert str(api_env.get("API_DOCS_ENABLED", "")).lower() == "false"
+    
+        from training_api.config import ApiSettings
+    
+        bad_env = sample_prod_env(API_COOKIE_SECURE="false")
+        env_file = write_env_file(tmp_path, bad_env, name=".env.insecure")
+        monkeypatch.setenv("APP_POSTGRES_DB", bad_env["APP_POSTGRES_DB"])
+        monkeypatch.setenv("APP_POSTGRES_USER", bad_env["APP_POSTGRES_APP_USER"])
+        monkeypatch.setenv("APP_POSTGRES_PASSWORD", bad_env["APP_POSTGRES_APP_PASSWORD"])
+        monkeypatch.setenv("API_ATTEMPT_KEY_SECRET", bad_env["API_ATTEMPT_KEY_SECRET"])
+        monkeypatch.setenv("API_CSRF_SECRET", bad_env["API_CSRF_SECRET"])
+        monkeypatch.setenv("API_COOKIE_SECURE", "false")
+>       with pytest.raises(ValueError, match="cookie_secure|Secure"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'cookie_secure|Secure'
+E         Actual message: 'API_CSRF_SECRET deve ter pelo menos 32 bytes UTF-8'
+
+infra/tests/test_dep_seg_env.py:168: AssertionError
+__________ test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-24/test_migrate_sobe_banco_vazio_0')
+
+    @pytest.mark.stack
+    def test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero(tmp_path: Path) -> None:
+        """DEP-TOP-001 (cenário 1): banco vazio sobe com migrate até a cabeça do Alembic e termina com código 0."""
+        ensure_api_image_built(tmp_path)
+        env = sample_prod_env()
+        env_file = write_env_file(tmp_path, env)
+    
+        with disposable_compose_project("dep-top-mig", env_file) as project:
+            pg_up = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+            assert pg_up.returncode == 0, f"app-postgres falhou:\nSTDOUT:\n{pg_up.stdout}\nSTDERR:\n{pg_up.stderr}"
+    
+            mig = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "migrate"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+>           assert mig.returncode == 0, f"migrate falhou (exit {mig.returncode}):\nSTDOUT:\n{mig.stdout}\nSTDERR:\n{mig.stderr}"
+E           AssertionError: migrate falhou (exit 1):
+E             STDOUT:
+E             
+E             STDERR:
+E              Container ts-t033-dep-top-mig-11c02d08-migrate-run-a6050b0bec7e Creating 
+E              Container ts-t033-dep-top-mig-11c02d08-migrate-run-a6050b0bec7e Created 
+E             migrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist
+E             
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-top-mig-11c02d08', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-24/test_migrate_sobe_banco_vazio_0/.env.prod.test', 'run', '--rm', '--no-deps', 'migrate'], returncode=1, stdout='', stderr=' Container ts-t033-dep-top-mig-11c02d08-migrate-run-a6050b0bec7e Creating \n Container ts-t033-dep-top-mig-11c02d08-migrate-run-a6050b0bec7e Created \nmigrate FALHOU: UndefinedTable: relation "public.pg_statistic" does not exist\n\n').returncode
+
+infra/tests/test_dep_top_compose.py:195: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo
+FAILED infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
+FAILED infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false
+FAILED infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero
+============= 4 failed, 39 passed, 1 warning in 1037.49s (0:17:17) =============
+
+# Data UTC fim: 2026-12-02T13:04:01Z
+# Exit code: 1

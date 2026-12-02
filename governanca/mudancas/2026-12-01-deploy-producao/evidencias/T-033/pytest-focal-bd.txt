@@ -1,0 +1,35 @@
+# Prova focal única DEP-BD-001 (pós-psql -q): uv run pytest infra/tests/test_dep_bd_papeis.py -v
+# Data UTC início: 2026-12-02T13:19:13Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 2 items
+
+infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem PASSED [ 50%]
+infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-6a2bf8fd-e081-4e89-a274-50c5e0cb87bb'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 2 passed, 3 warnings in 9.39s =========================
+
+# Data UTC fim: 2026-12-02T13:19:24Z
+# Exit code: 0

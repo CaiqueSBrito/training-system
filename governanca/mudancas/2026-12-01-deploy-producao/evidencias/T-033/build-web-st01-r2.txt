@@ -1,0 +1,381 @@
+# Prova pós-correção ST-01 R2 (web standalone + prebuild OpenAPI real + libpq5 no builder)
+# Data UTC: 2026-12-02T05:30:11Z
+# Comando build: docker compose --progress plain -f infra/compose.prod.yaml --env-file <sintetico> build web
+
+ Image ghcr.io/caiquesbrito/training-system/web:t033-local-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.66kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#4 DONE 0.0s
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#5 DONE 0.0s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 555B done
+#6 DONE 0.0s
+
+#7 [node_bin 1/1] FROM docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#7 resolve docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce 0.0s done
+#7 DONE 0.0s
+
+#8 [runtime 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#9 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff 0.0s done
+#9 DONE 0.0s
+
+#10 [runtime 3/6] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+#10 CACHED
+
+#11 [builder  1/18] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#11 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
+#11 DONE 0.0s
+
+#12 [builder  2/18] COPY --from=uv_bin /uv /uvx /usr/local/bin/
+#12 CACHED
+
+#13 [builder  3/18] COPY --from=node_bin /usr/local/bin/node /usr/local/bin/node
+#13 CACHED
+
+#14 [builder  4/18] COPY --from=node_bin /usr/local/lib/node_modules /usr/local/lib/node_modules
+#14 CACHED
+
+#15 [internal] load build context
+#15 transferring context: 2.50MB 0.6s done
+#15 DONE 0.6s
+
+#16 [builder  5/18] RUN apt-get update &&     apt-get install -y --no-install-recommends libpq5 &&     rm -rf /var/lib/apt/lists/* &&     ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm &&     ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+#16 0.783 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#16 0.845 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#16 0.868 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#16 0.891 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#16 1.237 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#16 1.238 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+#16 1.791 Fetched 9424 kB in 2s (5665 kB/s)
+#16 1.791 Reading package lists...
+#16 2.106 Reading package lists...
+#16 2.415 Building dependency tree...
+#16 2.493 Reading state information...
+#16 2.570 The following additional packages will be installed:
+#16 2.570   libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+#16 2.571   libldap-2.5-0 libsasl2-2 libsasl2-modules-db
+#16 2.571 Suggested packages:
+#16 2.571   krb5-doc krb5-user
+#16 2.571 Recommended packages:
+#16 2.571   krb5-locales libldap-common libsasl2-modules
+#16 2.605 The following NEW packages will be installed:
+#16 2.605   libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+#16 2.606   libldap-2.5-0 libpq5 libsasl2-2 libsasl2-modules-db
+#16 2.927 0 upgraded, 9 newly installed, 0 to remove and 26 not upgraded.
+#16 2.927 Need to get 1058 kB of archives.
+#16 2.927 After this operation, 3727 kB of additional disk space will be used.
+#16 2.927 Get:1 http://deb.debian.org/debian bookworm/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+#16 2.942 Get:2 http://deb.debian.org/debian bookworm/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+#16 2.957 Get:3 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+#16 2.971 Get:4 http://deb.debian.org/debian bookworm/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+#16 3.005 Get:5 http://deb.debian.org/debian bookworm/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+#16 3.010 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg-10+deb12u1 [20.5 kB]
+#16 3.011 Get:7 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-2 amd64 2.1.28+dfsg-10+deb12u1 [59.9 kB]
+#16 3.011 Get:8 http://deb.debian.org/debian bookworm/main amd64 libldap-2.5-0 amd64 2.5.13+dfsg-5 [183 kB]
+#16 3.026 Get:9 http://deb.debian.org/debian-security bookworm-security/main amd64 libpq5 amd64 15.20-0+deb12u1 [205 kB]
+#16 3.104 debconf: delaying package configuration, since apt-utils is not installed
+#16 3.120 Fetched 1058 kB in 0s (2519 kB/s)
+#16 3.131 Selecting previously unselected package libkrb5support0:amd64.
+#16 3.131 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6639 files and directories currently installed.)
+#16 3.141 Preparing to unpack .../0-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+#16 3.144 Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#16 3.159 Selecting previously unselected package libk5crypto3:amd64.
+#16 3.159 Preparing to unpack .../1-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+#16 3.161 Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#16 3.178 Selecting previously unselected package libkeyutils1:amd64.
+#16 3.178 Preparing to unpack .../2-libkeyutils1_1.6.3-2_amd64.deb ...
+#16 3.180 Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+#16 3.193 Selecting previously unselected package libkrb5-3:amd64.
+#16 3.194 Preparing to unpack .../3-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+#16 3.195 Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#16 3.225 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#16 3.226 Preparing to unpack .../4-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+#16 3.227 Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#16 3.245 Selecting previously unselected package libsasl2-modules-db:amd64.
+#16 3.246 Preparing to unpack .../5-libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+#16 3.247 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#16 3.260 Selecting previously unselected package libsasl2-2:amd64.
+#16 3.261 Preparing to unpack .../6-libsasl2-2_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+#16 3.262 Unpacking libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#16 3.279 Selecting previously unselected package libldap-2.5-0:amd64.
+#16 3.280 Preparing to unpack .../7-libldap-2.5-0_2.5.13+dfsg-5_amd64.deb ...
+#16 3.281 Unpacking libldap-2.5-0:amd64 (2.5.13+dfsg-5) ...
+#16 3.303 Selecting previously unselected package libpq5:amd64.
+#16 3.303 Preparing to unpack .../8-libpq5_15.20-0+deb12u1_amd64.deb ...
+#16 3.304 Unpacking libpq5:amd64 (15.20-0+deb12u1) ...
+#16 3.328 Setting up libkeyutils1:amd64 (1.6.3-2) ...
+#16 3.331 Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#16 3.335 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#16 3.338 Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#16 3.341 Setting up libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#16 3.345 Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#16 3.349 Setting up libldap-2.5-0:amd64 (2.5.13+dfsg-5) ...
+#16 3.353 Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#16 3.357 Setting up libpq5:amd64 (15.20-0+deb12u1) ...
+#16 3.361 Processing triggers for libc-bin (2.36-9+deb12u13) ...
+#16 DONE 3.4s
+
+#17 [builder  6/18] WORKDIR /repo
+#17 DONE 0.0s
+
+#18 [builder  7/18] COPY pyproject.toml uv.lock ./
+#18 DONE 0.0s
+
+#19 [builder  8/18] COPY packages ./packages
+#19 DONE 0.0s
+
+#20 [builder  9/18] COPY apps/api ./apps/api
+#20 DONE 0.0s
+
+#21 [builder 10/18] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
+#21 DONE 0.0s
+
+#22 [builder 11/18] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+#22 DONE 0.0s
+
+#23 [builder 12/18] COPY evals/pyproject.toml ./evals/pyproject.toml
+#23 DONE 0.0s
+
+#24 [builder 13/18] RUN uv sync --frozen --no-dev --no-editable --package training-api
+#24 0.211 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
+#24 0.211 Creating virtual environment at: .venv
+#24 0.221    Building training-contracts @ file:///repo/packages/contracts
+#24 0.221    Building training-lineage @ file:///repo/packages/lineage
+#24 0.221    Building training-api @ file:///repo/apps/api
+#24 0.225       Built training-contracts @ file:///repo/packages/contracts
+#24 0.225       Built training-api @ file:///repo/apps/api
+#24 0.228       Built training-lineage @ file:///repo/packages/lineage
+#24 0.339 Downloading cryptography (4.5MiB)
+#24 0.340 Downloading uvloop (4.3MiB)
+#24 0.341 Downloading pydantic-core (2.2MiB)
+#24 0.341 Downloading sqlalchemy (3.3MiB)
+#24 0.721  Downloaded pydantic-core
+#24 0.804  Downloaded sqlalchemy
+#24 0.882  Downloaded uvloop
+#24 0.891  Downloaded cryptography
+#24 0.891 Prepared 52 packages in 678ms
+#24 0.948 Installed 52 packages in 56ms
+#24 1.389 Bytecode compiled 1592 files in 441ms
+#24 1.389  + alembic==1.20.1
+#24 1.389  + annotated-doc==0.0.6
+#24 1.389  + annotated-types==0.8.0
+#24 1.389  + anyio==4.16.0
+#24 1.389  + argon2-cffi==25.1.0
+#24 1.389  + argon2-cffi-bindings==26.2.0
+#24 1.389  + asgiref==3.13.0
+#24 1.389  + attrs==26.1.0
+#24 1.389  + bcrypt==5.0.0
+#24 1.389  + cffi==2.1.1
+#24 1.389  + click==8.5.1
+#24 1.389  + croniter==7.0.0
+#24 1.389  + cryptography==50.0.2
+#24 1.389  + dnspython==2.9.2
+#24 1.389  + email-validator==2.3.0
+#24 1.389  + fastapi==0.163.2
+#24 1.389  + fastapi-users==15.0.5
+#24 1.389  + fastapi-users-db-sqlalchemy==7.0.0
+#24 1.389  + greenlet==3.5.6
+#24 1.389  + h11==0.16.0
+#24 1.389  + httptools==0.9.0
+#24 1.389  + idna==3.20
+#24 1.389  + makefun==1.16.0
+#24 1.390  + mako==1.4.3
+#24 1.390  + markupsafe==3.0.4
+#24 1.390  + opentelemetry-api==1.45.2
+#24 1.390  + packaging==26.3
+#24 1.390  + procrastinate==3.12.0
+#24 1.390  + psycopg==3.3.9
+#24 1.390  + psycopg-pool==3.3.3
+#24 1.390  + pwdlib==0.3.0
+#24 1.390  + pycparser==3.12
+#24 1.390  + pydantic==2.14.3
+#24 1.390  + pydantic-core==2.50.4
+#24 1.390  + pyjwt==2.15.1
+#24 1.390  + python-dateutil==2.9.0.post0
+#24 1.390  + python-dotenv==1.2.4
+#24 1.390  + python-multipart==0.0.34
+#24 1.390  + pyyaml==6.0.3
+#24 1.390  + six==1.17.0
+#24 1.390  + sqlalchemy==2.0.58
+#24 1.390  + starlette==1.10.0
+#24 1.390  + training-api==0.1.0 (from file:///repo/apps/api)
+#24 1.390  + training-contracts==0.1.0 (from file:///repo/packages/contracts)
+#24 1.390  + training-lineage==0.1.0 (from file:///repo/packages/lineage)
+#24 1.390  + typing-extensions==4.16.0
+#24 1.390  + typing-inspection==0.4.5
+#24 1.390  + tzdata==2026.6
+#24 1.390  + uvicorn==0.54.0
+#24 1.390  + uvloop==0.23.0
+#24 1.390  + watchfiles==1.3.0
+#24 1.390  + websockets==15.0.1
+#24 DONE 1.5s
+
+#25 [builder 14/18] WORKDIR /repo/apps/web
+#25 DONE 0.0s
+
+#26 [builder 15/18] COPY apps/web/package.json apps/web/package-lock.json ./
+#26 DONE 0.0s
+
+#27 [builder 16/18] RUN npm ci
+#27 0.383 npm warn EBADENGINE Unsupported engine {
+#27 0.383 npm warn EBADENGINE   package: 'jsdom@31.0.1',
+#27 0.383 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.383 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.383 npm warn EBADENGINE }
+#27 0.384 npm warn EBADENGINE Unsupported engine {
+#27 0.384 npm warn EBADENGINE   package: 'undici@8.13.1',
+#27 0.384 npm warn EBADENGINE   required: { node: '>=22.19.0' },
+#27 0.384 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.384 npm warn EBADENGINE }
+#27 0.384 npm warn EBADENGINE Unsupported engine {
+#27 0.384 npm warn EBADENGINE   package: 'w3c-xmlserializer@6.0.0',
+#27 0.384 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.384 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.384 npm warn EBADENGINE }
+#27 3.444 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#27 12.56 
+#27 12.56 added 457 packages, and audited 458 packages in 12s
+#27 12.56 
+#27 12.56 168 packages are looking for funding
+#27 12.56   run `npm fund` for details
+#27 12.56 
+#27 12.56 1 critical severity vulnerability
+#27 12.56 
+#27 12.56 To address all issues, run:
+#27 12.56   npm audit fix
+#27 12.56 
+#27 12.56 Run `npm audit` for details.
+#27 12.56 npm notice
+#27 12.56 npm notice New major version of npm available! 10.9.2 -> 12.2.3
+#27 12.56 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#27 12.56 npm notice To update run: npm install -g npm@12.2.3
+#27 12.56 npm notice
+#27 DONE 14.8s
+
+#28 [builder 17/18] COPY apps/web ./
+#28 DONE 2.1s
+
+#29 [builder 18/18] RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build
+#29 0.219 
+#29 0.219 > training-web@0.1.0 prebuild
+#29 0.219 > node scripts/check-openapi.mjs
+#29 0.219 
+#29 1.246 Traceback (most recent call last):
+#29 1.246   File "<string>", line 8, in <module>
+#29 1.246     app = create_app(settings)
+#29 1.246   File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 81, in create_app
+#29 1.246     from .chat_execution import ChatWorkers
+#29 1.246   File "/repo/.venv/lib/python3.13/site-packages/training_api/chat_execution.py", line 15, in <module>
+#29 1.246     from training_observability import chat_turn_span, get_current_trace_id
+#29 1.246 ModuleNotFoundError: No module named 'training_observability'
+#29 1.246 node:internal/errors:983
+#29 1.246   const err = new Error(message);
+#29 1.246               ^
+#29 1.246 
+#29 1.246 Error: Command failed: uv run --package training-api python -c import json
+#29 1.246 from training_api.app import create_app
+#29 1.246 from training_api.config import ApiSettings
+#29 1.246 settings = ApiSettings(
+#29 1.246     database_url='postgresql+psycopg://openapi@127.0.0.1:1/sem_banco',
+#29 1.246     attempt_key_secret='segredo-so-para-gerar-openapi',
+#29 1.246 )
+#29 1.246 app = create_app(settings)
+#29 1.246 try:
+#29 1.246     print(json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False))
+#29 1.246 finally:
+#29 1.246     app.state.lineage_engine.dispose()
+#29 1.246 Traceback (most recent call last):
+#29 1.246   File "<string>", line 8, in <module>
+#29 1.246     app = create_app(settings)
+#29 1.246   File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 81, in create_app
+#29 1.246     from .chat_execution import ChatWorkers
+#29 1.246   File "/repo/.venv/lib/python3.13/site-packages/training_api/chat_execution.py", line 15, in <module>
+#29 1.246     from training_observability import chat_turn_span, get_current_trace_id
+#29 1.246 ModuleNotFoundError: No module named 'training_observability'
+#29 1.246 
+#29 1.246     at genericNodeError (node:internal/errors:983:15)
+#29 1.246     at wrappedFn (node:internal/errors:537:14)
+#29 1.246     at checkExecSyncError (node:child_process:882:11)
+#29 1.246     at execFileSync (node:child_process:918:15)
+#29 1.246     at dumpCurrentApiOpenApi (file:///repo/apps/web/scripts/check-openapi.mjs:40:18)
+#29 1.246     at file:///repo/apps/web/scripts/check-openapi.mjs:53:21
+#29 1.246     at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+#29 1.246     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#29 1.246     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5) {
+#29 1.246   status: 1,
+#29 1.246   signal: null,
+#29 1.246   output: [
+#29 1.246     null,
+#29 1.246     '',
+#29 1.246     'Traceback (most recent call last):\n' +
+#29 1.246       '  File "<string>", line 8, in <module>\n' +
+#29 1.246       '    app = create_app(settings)\n' +
+#29 1.246       '  File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 81, in create_app\n' +
+#29 1.246       '    from .chat_execution import ChatWorkers\n' +
+#29 1.246       '  File "/repo/.venv/lib/python3.13/site-packages/training_api/chat_execution.py", line 15, in <module>\n' +
+#29 1.246       '    from training_observability import chat_turn_span, get_current_trace_id\n' +
+#29 1.246       "ModuleNotFoundError: No module named 'training_observability'\n"
+#29 1.246   ],
+#29 1.246   pid: 31,
+#29 1.246   stdout: '',
+#29 1.246   stderr: 'Traceback (most recent call last):\n' +
+#29 1.246     '  File "<string>", line 8, in <module>\n' +
+#29 1.246     '    app = create_app(settings)\n' +
+#29 1.246     '  File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 81, in create_app\n' +
+#29 1.246     '    from .chat_execution import ChatWorkers\n' +
+#29 1.246     '  File "/repo/.venv/lib/python3.13/site-packages/training_api/chat_execution.py", line 15, in <module>\n' +
+#29 1.246     '    from training_observability import chat_turn_span, get_current_trace_id\n' +
+#29 1.246     "ModuleNotFoundError: No module named 'training_observability'\n"
+#29 1.246 }
+#29 1.246 
+#29 1.246 Node.js v22.15.0
+#29 ERROR: process "/bin/sh -c mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build" did not complete successfully: exit code: 1
+------
+ > [builder 18/18] RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build:
+1.246     '  File "<string>", line 8, in <module>\n' +
+1.246     '    app = create_app(settings)\n' +
+1.246     '  File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 81, in create_app\n' +
+1.246     '    from .chat_execution import ChatWorkers\n' +
+1.246     '  File "/repo/.venv/lib/python3.13/site-packages/training_api/chat_execution.py", line 15, in <module>\n' +
+1.246     '    from training_observability import chat_turn_span, get_current_trace_id\n' +
+1.246     "ModuleNotFoundError: No module named 'training_observability'\n"
+1.246 }
+1.246 
+1.246 Node.js v22.15.0
+------
+Dockerfile:41
+
+--------------------
+
+  39 |     
+
+  40 |     COPY apps/web ./
+
+  41 | >>> RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build
+
+  42 |     
+
+  43 |     FROM docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce AS runtime
+
+--------------------
+
+failed to solve: process "/bin/sh -c mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build" did not complete successfully: exit code: 1
+
+
+# Build exit code: 1

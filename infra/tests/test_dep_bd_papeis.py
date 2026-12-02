@@ -67,6 +67,7 @@ def _exec_psql(
             f"PGPASSWORD={password}",
             "app-postgres",
             "psql",
+            "-q",
             "-v",
             "ON_ERROR_STOP=1",
             "-v",

@@ -1,0 +1,556 @@
+# Pilha de produção do Training System (ADR-0019, ADR-0020, DEP-TOP-001, DEP-PRX-001, DEP-SEG-001, DEP-BKP-001).
+#
+# Subida principal:
+#   docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production up -d --wait
+#
+# Backup (perfil ops):
+#   docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production --profile ops run --rm backup
+#
+# Observabilidade opcional (perfil langfuse; requer VM >= 32 GiB):
+#   docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production --profile langfuse up -d --wait
+
+x-langfuse-depends-on: &langfuse-depends-on
+  langfuse-postgres:
+    condition: service_healthy
+  clickhouse:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  minio:
+    condition: service_healthy
+
+x-langfuse-common-env: &langfuse-common-env
+  NEXTAUTH_URL: ${LANGFUSE_HOST:-http://localhost:3000}
+  DATABASE_URL: postgresql://${LANGFUSE_POSTGRES_USER:-langfuse}:${LANGFUSE_POSTGRES_PASSWORD:-changeme}@langfuse-postgres:5432/${LANGFUSE_POSTGRES_DB:-langfuse}
+  SALT: ${LANGFUSE_SALT:-changeme}
+  ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+  TELEMETRY_ENABLED: "false"
+  LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "false"
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
+  CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:-changeme}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  CLICKHOUSE_CLUSTER_NAME: default
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ROOT_USER:-minio}
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_ROOT_PASSWORD:-changeme}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ROOT_USER:-minio}
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_ROOT_PASSWORD:-changeme}
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+  LANGFUSE_S3_BATCH_EXPORT_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${LANGFUSE_REDIS_AUTH:-changeme}
+
+services:
+  app-postgres:
+    image: docker.io/postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
+    restart: unless-stopped
+    mem_limit: 2g
+    stop_grace_period: 60s
+    networks:
+      - backend
+    environment:
+      POSTGRES_USER: ${APP_POSTGRES_ADMIN_USER:?Defina APP_POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${APP_POSTGRES_ADMIN_PASSWORD:?Defina APP_POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      APP_POSTGRES_DB: ${APP_POSTGRES_DB:?Defina APP_POSTGRES_DB}
+      APP_POSTGRES_MIGRATOR_USER: ${APP_POSTGRES_MIGRATOR_USER:?Defina APP_POSTGRES_MIGRATOR_USER}
+      APP_POSTGRES_MIGRATOR_PASSWORD: ${APP_POSTGRES_MIGRATOR_PASSWORD:?Defina APP_POSTGRES_MIGRATOR_PASSWORD}
+      APP_POSTGRES_APP_USER: ${APP_POSTGRES_APP_USER:?Defina APP_POSTGRES_APP_USER}
+      APP_POSTGRES_APP_PASSWORD: ${APP_POSTGRES_APP_PASSWORD:?Defina APP_POSTGRES_APP_PASSWORD}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - app_postgres_data:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  qdrant:
+    image: docker.io/qdrant/qdrant:v1.20.2@sha256:d277592721d2e3b73f9b797b53cf05e6a5bb2134f6d13fdbda4ca51782afbcac
+    restart: unless-stopped
+    mem_limit: 2g
+    stop_grace_period: 60s
+    networks:
+      - backend
+    volumes:
+      - qdrant_data:/qdrant/storage
+      - qdrant_snapshots:/qdrant/snapshots
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'HTTP/1.1 200' <&3",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  migrate:
+    image: ghcr.io/caiquesbrito/training-system/api:${IMAGE_TAG:?Defina IMAGE_TAG}
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    command: ["python", "/app/infra/migrate/migrar.py"]
+    restart: "no"
+    mem_limit: 512m
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+    environment:
+      APP_POSTGRES_HOST: app-postgres
+      APP_POSTGRES_PORT: "5432"
+      APP_POSTGRES_DB: ${APP_POSTGRES_DB:?Defina APP_POSTGRES_DB}
+      APP_POSTGRES_USER: ${APP_POSTGRES_MIGRATOR_USER:?Defina APP_POSTGRES_MIGRATOR_USER}
+      APP_POSTGRES_PASSWORD: ${APP_POSTGRES_MIGRATOR_PASSWORD:?Defina APP_POSTGRES_MIGRATOR_PASSWORD}
+      APP_POSTGRES_APP_USER: ${APP_POSTGRES_APP_USER:?Defina APP_POSTGRES_APP_USER}
+
+  api:
+    image: ghcr.io/caiquesbrito/training-system/api:${IMAGE_TAG:?Defina IMAGE_TAG}
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    command:
+      - uvicorn
+      - training_api.app:app_from_env
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips
+      - 172.30.10.10
+      - --timeout-graceful-shutdown
+      - "230"
+      - --no-server-header
+    restart: unless-stopped
+    init: true
+    mem_limit: 4g
+    stop_grace_period: 240s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - edge
+      - backend
+      - egress
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    environment:
+      APP_POSTGRES_HOST: app-postgres
+      APP_POSTGRES_PORT: "5432"
+      APP_POSTGRES_DB: ${APP_POSTGRES_DB:?Defina APP_POSTGRES_DB}
+      APP_POSTGRES_USER: ${APP_POSTGRES_APP_USER:?Defina APP_POSTGRES_APP_USER}
+      APP_POSTGRES_PASSWORD: ${APP_POSTGRES_APP_PASSWORD:?Defina APP_POSTGRES_APP_PASSWORD}
+      QDRANT_URL: http://qdrant:6333
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Defina GEMINI_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Defina OPENROUTER_API_KEY}
+      GENERATION_MODEL: ${GENERATION_MODEL:-gemini-3.1-flash-lite}
+      INPUT_JUDGE_MODEL: ${INPUT_JUDGE_MODEL:-gemini/gemini-3.1-flash-lite}
+      OUTPUT_JUDGE_MODEL: ${OUTPUT_JUDGE_MODEL:-openrouter/anthropic/claude-haiku-5.5}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-2}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-3072}
+      EMBEDDING_FORMAT_VERSION: ${EMBEDDING_FORMAT_VERSION:-fmt-v1}
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      PROMPT_SOURCE: offline
+      CHAT_RERANKER_CALIBRATION: /app/packages/retrieval/calibration/bge-v1.json
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      CHAT_MAX_INPUT_CHARS: ${CHAT_MAX_INPUT_CHARS:-4000}
+      CHAT_MAX_ITEMS: ${CHAT_MAX_ITEMS:-10}
+      API_ATTEMPT_KEY_SECRET: ${API_ATTEMPT_KEY_SECRET:?Defina API_ATTEMPT_KEY_SECRET}
+      API_CSRF_SECRET: ${API_CSRF_SECRET:?Defina API_CSRF_SECRET}
+      API_COOKIE_SECURE: "true"
+      API_DOCS_ENABLED: "false"
+      API_PASSWORD_HASH_CONCURRENCY: ${API_PASSWORD_HASH_CONCURRENCY:-2}
+      API_CHAT_TURN_TIMEOUT_SECONDS: ${API_CHAT_TURN_TIMEOUT_SECONDS:-180}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=4).status == 200",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 180s
+
+  worker:
+    image: ghcr.io/caiquesbrito/training-system/worker:${IMAGE_TAG:?Defina IMAGE_TAG}
+    build:
+      context: ..
+      dockerfile: apps/worker/Dockerfile
+    command: ["training-worker"]
+    restart: unless-stopped
+    init: true
+    mem_limit: 5g
+    stop_grace_period: 600s
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+      - egress
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    environment:
+      APP_POSTGRES_HOST: app-postgres
+      APP_POSTGRES_PORT: "5432"
+      APP_POSTGRES_DB: ${APP_POSTGRES_DB:?Defina APP_POSTGRES_DB}
+      APP_POSTGRES_USER: ${APP_POSTGRES_APP_USER:?Defina APP_POSTGRES_APP_USER}
+      APP_POSTGRES_PASSWORD: ${APP_POSTGRES_APP_PASSWORD:?Defina APP_POSTGRES_APP_PASSWORD}
+      QDRANT_URL: http://qdrant:6333
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Defina GEMINI_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Defina OPENROUTER_API_KEY}
+      INGESTION_JUDGE_MODEL: ${INGESTION_JUDGE_MODEL:-gemini/gemini-3.1-flash-lite}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-2}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-3072}
+      EMBEDDING_FORMAT_VERSION: ${EMBEDDING_FORMAT_VERSION:-fmt-v1}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      WORKER_DOCX_MAX_ENTRADAS: ${WORKER_DOCX_MAX_ENTRADAS:-1000}
+      WORKER_DOCX_MAX_TOTAL_BYTES: ${WORKER_DOCX_MAX_TOTAL_BYTES:-134217728}
+      WORKER_DOCX_MAX_RAZAO: ${WORKER_DOCX_MAX_RAZAO:-100}
+      WORKER_MEMORY_BYTES: ${WORKER_MEMORY_BYTES:-4294967296}
+      WORKER_CPU_SECONDS: ${WORKER_CPU_SECONDS:-300}
+      WORKER_FILE_BYTES: ${WORKER_FILE_BYTES:-20971520}
+      WORKER_WALL_SECONDS: ${WORKER_WALL_SECONDS:-600}
+      WORKER_DOCUMENT_TIMEOUT: ${WORKER_DOCUMENT_TIMEOUT:-300}
+      WORKER_MAX_NUM_PAGES: ${WORKER_MAX_NUM_PAGES:-1000}
+      WORKER_MAX_FILE_SIZE: ${WORKER_MAX_FILE_SIZE:-20971520}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, psycopg; conn = psycopg.connect(host=os.environ['APP_POSTGRES_HOST'], port=int(os.environ['APP_POSTGRES_PORT']), dbname=os.environ['APP_POSTGRES_DB'], user=os.environ['APP_POSTGRES_USER'], password=os.environ['APP_POSTGRES_PASSWORD'], connect_timeout=5); cur = conn.execute(\"SELECT 1 FROM procrastinate_workers WHERE last_heartbeat >= now() - interval '60 seconds' LIMIT 1\"); assert cur.fetchone() is not None; conn.close()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  web:
+    image: ghcr.io/caiquesbrito/training-system/web:${IMAGE_TAG:?Defina IMAGE_TAG}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    command: ["node", "server.js"]
+    restart: unless-stopped
+    init: true
+    mem_limit: 512m
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - edge
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXT_TELEMETRY_DISABLED: "1"
+      TRAINING_API_ORIGIN: http://api:8000
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  caddy:
+    image: docker.io/caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    restart: unless-stopped
+    mem_limit: 256m
+    stop_grace_period: 30s
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      edge:
+        ipv4_address: 172.30.10.10
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Defina SITE_ADDRESS}
+      ACME_EMAIL: ${ACME_EMAIL:?Defina ACME_EMAIL}
+      CADDY_TLS: ${CADDY_TLS:-${ACME_EMAIL:?Defina ACME_EMAIL}}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  backup:
+    image: ghcr.io/caiquesbrito/training-system/backup:${IMAGE_TAG:?Defina IMAGE_TAG}
+    build:
+      context: ..
+      dockerfile: infra/backup/Dockerfile
+    profiles: ["ops"]
+    restart: "no"
+    mem_limit: 512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - ${BACKUP_HOST_DIR:-/var/backups/training-system}:/backup
+    environment:
+      PGHOST: app-postgres
+      PGDATABASE: ${APP_POSTGRES_DB:?Defina APP_POSTGRES_DB}
+      PGUSER: ${APP_POSTGRES_MIGRATOR_USER:?Defina APP_POSTGRES_MIGRATOR_USER}
+      PGPASSWORD: ${APP_POSTGRES_MIGRATOR_PASSWORD:?Defina APP_POSTGRES_MIGRATOR_PASSWORD}
+      QDRANT_URL: http://qdrant:6333
+      BACKUP_DIR: /backup
+      IMAGE_TAG: ${IMAGE_TAG:?Defina IMAGE_TAG}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+
+  # --------------------------------------------------------------------------
+  # Perfil opcional langfuse (ADR-0005, ADR-0019 §4 — sem portas públicas)
+  # --------------------------------------------------------------------------
+  langfuse-postgres:
+    image: docker.io/postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 1g
+    networks:
+      - observability
+    environment:
+      POSTGRES_DB: ${LANGFUSE_POSTGRES_DB:-langfuse}
+      POSTGRES_USER: ${LANGFUSE_POSTGRES_USER:-langfuse}
+      POSTGRES_PASSWORD: ${LANGFUSE_POSTGRES_PASSWORD:-changeme}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - langfuse_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  clickhouse:
+    image: docker.io/clickhouse/clickhouse-server:26.3.62.3@sha256:de3e47c64078aa196dae2349e048fc98ba81947f651f5c20e06e46baea8ae40a
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 4g
+    user: "101:101"
+    networks:
+      - observability
+    environment:
+      CLICKHOUSE_DB: ${LANGFUSE_CLICKHOUSE_DB:-default}
+      CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:-changeme}
+    volumes:
+      - langfuse_clickhouse_data:/var/lib/clickhouse
+      - langfuse_clickhouse_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  redis:
+    image: docker.io/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 512m
+    networks:
+      - observability
+    environment:
+      REDISCLI_AUTH: ${LANGFUSE_REDIS_AUTH:-changeme}
+    command:
+      - redis-server
+      - --requirepass
+      - ${LANGFUSE_REDIS_AUTH:-changeme}
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - langfuse_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 3s
+
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:9f0aab4471ebb181be3cfabea21b719303ec583cd9abdb7779f9e53032b844f7
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 512m
+    networks:
+      - observability
+    entrypoint: sh
+    command:
+      - -c
+      - "mkdir -p /data/langfuse && minio server --address ':9000' --console-address ':9001' /data"
+    environment:
+      MINIO_ROOT_USER: ${LANGFUSE_MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_ROOT_PASSWORD:-changeme}
+    volumes:
+      - langfuse_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 3s
+      timeout: 5s
+      retries: 12
+      start_period: 3s
+
+  langfuse-worker:
+    image: docker.langfuse.com/langfuse/langfuse-worker:4.81.0@sha256:2d975cae7cff6f6426bb04eb2361b9230911cc2b88e609c51ce7708bd77584f9
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 1g
+    networks:
+      - observability
+    depends_on: *langfuse-depends-on
+    environment: *langfuse-common-env
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3030/api/health\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  langfuse-web:
+    image: docker.langfuse.com/langfuse/langfuse:4.81.0@sha256:289074f655e86ec8423ab3cc40b6a2428f0f2d5c827230ee48f7e56b23af35f4
+    profiles: ["langfuse"]
+    restart: unless-stopped
+    mem_limit: 1g
+    networks:
+      - observability
+    depends_on: *langfuse-depends-on
+    environment:
+      <<: *langfuse-common-env
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-changeme}
+      LANGFUSE_S3_MEDIA_UPLOAD_INTERNAL_ENDPOINT: http://minio:9000
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3000/api/public/health?failIfDatabaseUnavailable=true\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 25
+      start_period: 25s
+
+networks:
+  edge:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  backend:
+    driver: bridge
+    internal: true
+  egress:
+    driver: bridge
+  observability:
+    driver: bridge
+    internal: true
+
+volumes:
+  app_postgres_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  qdrant_snapshots:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+  langfuse_postgres_data:
+    driver: local
+  langfuse_clickhouse_data:
+    driver: local
+  langfuse_clickhouse_logs:
+    driver: local
+  langfuse_redis_data:
+    driver: local
+  langfuse_minio_data:
+    driver: local

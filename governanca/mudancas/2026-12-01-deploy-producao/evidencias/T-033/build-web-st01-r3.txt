@@ -1,0 +1,307 @@
+# Prova pós-correção ST-01 R3 (web standalone + prebuild OpenAPI real + libpq5 + training-observability)
+# Data UTC: 2026-12-02T05:31:22Z
+# Comando build: docker compose --progress plain -f infra/compose.prod.yaml --env-file <sintetico> build web
+
+ Image ghcr.io/caiquesbrito/training-system/web:t033-local-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.71kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#5 DONE 0.0s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 555B done
+#6 DONE 0.0s
+
+#7 [uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#7 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff 0.0s done
+#7 DONE 0.0s
+
+#8 [node_bin 1/1] FROM docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#8 resolve docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce 0.0s done
+#8 DONE 0.0s
+
+#9 [runtime 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [runtime 3/6] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+#10 CACHED
+
+#11 [builder  1/18] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#11 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
+#11 DONE 0.0s
+
+#12 [internal] load build context
+#12 transferring context: 2.50MB 0.6s done
+#12 DONE 0.6s
+
+#13 [builder  3/18] COPY --from=node_bin /usr/local/bin/node /usr/local/bin/node
+#13 CACHED
+
+#14 [builder  7/18] COPY pyproject.toml uv.lock ./
+#14 CACHED
+
+#15 [builder  4/18] COPY --from=node_bin /usr/local/lib/node_modules /usr/local/lib/node_modules
+#15 CACHED
+
+#16 [builder  5/18] RUN apt-get update &&     apt-get install -y --no-install-recommends libpq5 &&     rm -rf /var/lib/apt/lists/* &&     ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm &&     ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+#16 CACHED
+
+#17 [builder  2/18] COPY --from=uv_bin /uv /uvx /usr/local/bin/
+#17 CACHED
+
+#18 [builder  6/18] WORKDIR /repo
+#18 CACHED
+
+#19 [builder  8/18] COPY packages ./packages
+#19 CACHED
+
+#20 [builder  9/18] COPY apps/api ./apps/api
+#20 DONE 0.0s
+
+#21 [builder 10/18] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
+#21 DONE 0.0s
+
+#22 [builder 11/18] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+#22 DONE 0.0s
+
+#23 [builder 12/18] COPY evals/pyproject.toml ./evals/pyproject.toml
+#23 DONE 0.0s
+
+#24 [builder 13/18] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability
+#24 0.217 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
+#24 0.217 Creating virtual environment at: .venv
+#24 0.230    Building training-contracts @ file:///repo/packages/contracts
+#24 0.230    Building training-api @ file:///repo/apps/api
+#24 0.230    Building training-lineage @ file:///repo/packages/lineage
+#24 0.230    Building training-observability @ file:///repo/packages/observability
+#24 0.245       Built training-observability @ file:///repo/packages/observability
+#24 0.246       Built training-contracts @ file:///repo/packages/contracts
+#24 0.247       Built training-api @ file:///repo/apps/api
+#24 0.249       Built training-lineage @ file:///repo/packages/lineage
+#24 0.376 Downloading pydantic-core (2.2MiB)
+#24 0.377 Downloading uvloop (4.3MiB)
+#24 0.378 Downloading sqlalchemy (3.3MiB)
+#24 0.378 Downloading cryptography (4.5MiB)
+#24 0.965  Downloaded pydantic-core
+#24 1.002  Downloaded sqlalchemy
+#24 1.024  Downloaded uvloop
+#24 1.031  Downloaded cryptography
+#24 1.031 Prepared 75 packages in 813ms
+#24 1.100 Installed 75 packages in 67ms
+#24 1.632 Bytecode compiled 2691 files in 532ms
+#24 1.632  + alembic==1.20.1
+#24 1.632  + annotated-doc==0.0.6
+#24 1.632  + annotated-types==0.8.0
+#24 1.632  + anyio==4.16.0
+#24 1.632  + argon2-cffi==25.1.0
+#24 1.632  + argon2-cffi-bindings==26.2.0
+#24 1.632  + asgiref==3.13.0
+#24 1.632  + attrs==26.1.0
+#24 1.632  + backoff==2.2.1
+#24 1.632  + bcrypt==5.0.0
+#24 1.632  + certifi==2026.10.23
+#24 1.632  + cffi==2.1.1
+#24 1.632  + charset-normalizer==3.5.2
+#24 1.632  + click==8.5.1
+#24 1.632  + croniter==7.0.0
+#24 1.632  + cryptography==50.0.2
+#24 1.632  + dnspython==2.9.2
+#24 1.632  + email-validator==2.3.0
+#24 1.632  + fastapi==0.163.2
+#24 1.632  + fastapi-users==15.0.5
+#24 1.632  + fastapi-users-db-sqlalchemy==7.0.0
+#24 1.632  + googleapis-common-protos==1.76.0
+#24 1.632  + greenlet==3.5.6
+#24 1.632  + h11==0.16.0
+#24 1.632  + httpcore==1.0.9
+#24 1.632  + httptools==0.9.0
+#24 1.632  + httpx==0.28.1
+#24 1.632  + idna==3.20
+#24 1.632  + langfuse==5.2.0
+#24 1.632  + makefun==1.16.0
+#24 1.632  + mako==1.4.3
+#24 1.632  + markupsafe==3.0.4
+#24 1.633  + openinference-instrumentation==0.1.79
+#24 1.633  + openinference-instrumentation-google-adk==1.1.6
+#24 1.633  + openinference-semantic-conventions==0.1.46
+#24 1.633  + opentelemetry-api==1.45.2
+#24 1.633  + opentelemetry-exporter-http-transport==0.66b2
+#24 1.633  + opentelemetry-exporter-otlp-common==0.66b2
+#24 1.633  + opentelemetry-exporter-otlp-proto-common==1.45.2
+#24 1.633  + opentelemetry-exporter-otlp-proto-http==1.45.2
+#24 1.633  + opentelemetry-instrumentation==0.66b2
+#24 1.633  + opentelemetry-proto==1.45.2
+#24 1.633  + opentelemetry-sdk==1.45.2
+#24 1.633  + opentelemetry-semantic-conventions==0.66b2
+#24 1.633  + packaging==26.3
+#24 1.633  + procrastinate==3.12.0
+#24 1.633  + protobuf==7.36.2
+#24 1.633  + psycopg==3.3.9
+#24 1.633  + psycopg-pool==3.3.3
+#24 1.633  + pwdlib==0.3.0
+#24 1.633  + pycparser==3.12
+#24 1.633  + pydantic==2.14.3
+#24 1.633  + pydantic-core==2.50.4
+#24 1.633  + pyjwt==2.15.1
+#24 1.633  + python-dateutil==2.9.0.post0
+#24 1.633  + python-dotenv==1.2.4
+#24 1.633  + python-multipart==0.0.34
+#24 1.633  + pyyaml==6.0.3
+#24 1.633  + requests==2.34.2
+#24 1.633  + six==1.17.0
+#24 1.633  + sqlalchemy==2.0.58
+#24 1.633  + starlette==1.10.0
+#24 1.633  + training-api==0.1.0 (from file:///repo/apps/api)
+#24 1.633  + training-contracts==0.1.0 (from file:///repo/packages/contracts)
+#24 1.633  + training-lineage==0.1.0 (from file:///repo/packages/lineage)
+#24 1.633  + training-observability==0.1.0 (from file:///repo/packages/observability)
+#24 1.633  + typing-extensions==4.16.0
+#24 1.633  + typing-inspection==0.4.5
+#24 1.633  + tzdata==2026.6
+#24 1.633  + urllib3==2.8.0
+#24 1.633  + uvicorn==0.54.0
+#24 1.633  + uvloop==0.23.0
+#24 1.633  + watchfiles==1.3.0
+#24 1.633  + websockets==15.0.1
+#24 1.633  + wrapt==2.5.2
+#24 DONE 1.7s
+
+#25 [builder 14/18] WORKDIR /repo/apps/web
+#25 DONE 0.0s
+
+#26 [builder 15/18] COPY apps/web/package.json apps/web/package-lock.json ./
+#26 DONE 0.0s
+
+#27 [builder 16/18] RUN npm ci
+#27 0.394 npm warn EBADENGINE Unsupported engine {
+#27 0.394 npm warn EBADENGINE   package: 'jsdom@31.0.1',
+#27 0.394 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.394 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.394 npm warn EBADENGINE }
+#27 0.395 npm warn EBADENGINE Unsupported engine {
+#27 0.395 npm warn EBADENGINE   package: 'undici@8.13.1',
+#27 0.395 npm warn EBADENGINE   required: { node: '>=22.19.0' },
+#27 0.395 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.395 npm warn EBADENGINE }
+#27 0.395 npm warn EBADENGINE Unsupported engine {
+#27 0.395 npm warn EBADENGINE   package: 'w3c-xmlserializer@6.0.0',
+#27 0.395 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.395 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.395 npm warn EBADENGINE }
+#27 6.883 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#27 6.933 
+#27 6.933 added 457 packages, and audited 458 packages in 7s
+#27 6.933 
+#27 6.933 168 packages are looking for funding
+#27 6.933   run `npm fund` for details
+#27 6.934 
+#27 6.934 1 critical severity vulnerability
+#27 6.934 
+#27 6.934 To address all issues, run:
+#27 6.934   npm audit fix
+#27 6.934 
+#27 6.934 Run `npm audit` for details.
+#27 6.935 npm notice
+#27 6.935 npm notice New major version of npm available! 10.9.2 -> 12.2.3
+#27 6.935 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#27 6.935 npm notice To update run: npm install -g npm@12.2.3
+#27 6.935 npm notice
+#27 DONE 9.1s
+
+#28 [builder 17/18] COPY apps/web ./
+#28 DONE 2.9s
+
+#29 [builder 18/18] RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build
+#29 0.227 
+#29 0.227 > training-web@0.1.0 prebuild
+#29 0.227 > node scripts/check-openapi.mjs
+#29 0.227 
+#29 2.006 OpenAPI e src/api/schema.d.ts conferidos com a apps/api.
+#29 2.009 
+#29 2.009 > training-web@0.1.0 build
+#29 2.009 > next build
+#29 2.009 
+#29 2.235 ▲ Next.js 16.4.6 (Turbopack)
+#29 2.257 ✓ Running next.config.ts took 22ms
+#29 2.264 
+#29 2.277   Creating an optimized production build ...
+#29 3.613 ✓ Compiled successfully in 1334ms
+#29 3.620   Running TypeScript ...
+#29 5.169   Finished TypeScript in 1549ms ...
+#29 5.170   Collecting page data using 10 workers ...
+#29 5.744   Generating static pages using 10 workers (0/8) ...
+#29 6.060   Generating static pages using 10 workers (2/8) 
+#29 6.061   Generating static pages using 10 workers (4/8) 
+#29 6.061   Generating static pages using 10 workers (6/8) 
+#29 6.061 ✓ Generating static pages using 10 workers (8/8) in 318ms
+#29 6.064   Finalizing page optimization ...
+#29 6.440 
+#29 6.442 Route (app)
+#29 6.442 ┌ ○ /
+#29 6.442 ├ ○ /_not-found
+#29 6.442 ├ ƒ /api/[...path]
+#29 6.442 ├ ○ /cadastro
+#29 6.442 ├ ○ /chat
+#29 6.442 ├ ○ /conta/senha
+#29 6.442 ├ ○ /documentos
+#29 6.442 └ ○ /entrar
+#29 6.442 
+#29 6.442 
+#29 6.442 ○  (Static)   prerendered as static content
+#29 6.442 ƒ  (Dynamic)  server-rendered on demand
+#29 6.442 
+#29 DONE 6.8s
+
+#30 [runtime 4/6] COPY --from=builder --chown=node:node /repo/apps/web/.next/standalone ./
+#30 DONE 0.7s
+
+#31 [runtime 5/6] COPY --from=builder --chown=node:node /repo/apps/web/.next/static ./.next/static
+#31 DONE 0.0s
+
+#32 [runtime 6/6] COPY --from=builder --chown=node:node /repo/apps/web/public ./public
+#32 DONE 0.1s
+
+#33 exporting to image
+#33 exporting layers
+#33 exporting layers 1.7s done
+#33 exporting manifest sha256:254340bf09214c90a85e735388a6b73dca9ef91a9c04ef35b059bedc86168ab8 done
+#33 exporting config sha256:41b613a80eafc2d60de3c264cb58de24c1192eb875a5f0c91a181c58ee0b4045 done
+#33 exporting attestation manifest sha256:8326f651109dc065edfd1bf1334a4aa702e954b22a1418b3e8927155d41c99fd done
+#33 exporting manifest list sha256:49470f99cdca2e081b048018f6fcef006d36fcf3731bcd594219f013764eb973 done
+#33 naming to ghcr.io/caiquesbrito/training-system/web:t033-local-test done
+#33 unpacking to ghcr.io/caiquesbrito/training-system/web:t033-local-test
+#33 unpacking to ghcr.io/caiquesbrito/training-system/web:t033-local-test 1.3s done
+#33 DONE 3.0s
+
+#34 resolving provenance for metadata file
+#34 DONE 0.0s
+ Image ghcr.io/caiquesbrito/training-system/web:t033-local-test Built 
+
+# Build exit code: 0
+
+=== INSPEÇÃO DA IMAGEM ===
+id=sha256:49470f99cdca2e081b048018f6fcef006d36fcf3731bcd594219f013764eb973 size=418671226 user=node cmd=[node server.js]
+runtime_uid=1000
+=== AUDITORIA DE CAMADA FINAL (DEP-IMG-001) ===
+LAYER_AUDIT_OK
+
+=== PROVA HTTP EM RUNTIME (read_only, cap_drop ALL, no-new-privileges, USER node) ===
+GET / -> status=200
+  content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  x-frame-options: DENY
+  referrer-policy: strict-origin-when-cross-origin
+  x-content-type-options: nosniff
+GET /_next/static/chunks/00zktv-ky4fc2.css -> status=200 bytes=8381 content-type=text/css; charset=UTF-8
+RUNTIME_HTTP_AND_ASSETS_OK

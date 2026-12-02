@@ -1,0 +1,22 @@
+# Alteração autorizada de caso psql -q (T-033)
+# Data UTC: 2026-12-02T13:18:56Z
+# Autorização: delegação do humano registrada em governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md
+
+## SHA-256 anterior (pós-L159)
+05647f941ae1400fc20aabdc5d3872e636729aea8640c2ec16229a4518a393e9  infra/tests/test_dep_bd_papeis.py
+
+## SHA-256 novo (pós-ajuste psql -q)
+bc59ad63c7e09cb689e9b013fc9f85c60031a83747aaf24bd879d69ad5d897a1  infra/tests/test_dep_bd_papeis.py
+
+## Diff exato em _exec_psql
+diff --git a/infra/tests/test_dep_bd_papeis.py b/infra/tests/test_dep_bd_papeis.py
+index f2d5c04..ae10d50 100644
+--- a/infra/tests/test_dep_bd_papeis.py
++++ b/infra/tests/test_dep_bd_papeis.py
+@@ -67,6 +67,7 @@ def _exec_psql(
+             f"PGPASSWORD={password}",
+             "app-postgres",
+             "psql",
++            "-q",
+             "-v",
+             "ON_ERROR_STOP=1",

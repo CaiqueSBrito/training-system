@@ -1,0 +1,439 @@
+# Prova única pós-correção ST-01 (web standalone + prebuild OpenAPI real)
+# Data UTC: 2026-12-02T05:28:40Z
+# Comando build: docker compose --progress plain -f infra/compose.prod.yaml --env-file <sintetico> build web
+
+ Image ghcr.io/caiquesbrito/training-system/web:t033-local-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.54kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#4 DONE 1.0s
+
+#5 [internal] load metadata for docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#5 DONE 1.7s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#3 DONE 2.9s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 555B done
+#6 DONE 0.0s
+
+#7 [builder  1/18] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#7 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
+#7 DONE 0.0s
+
+#8 [uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#8 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff 0.0s done
+#8 DONE 0.0s
+
+#9 [builder  2/18] COPY --from=uv_bin /uv /uvx /usr/local/bin/
+#9 CACHED
+
+#10 [node_bin 1/1] FROM docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce
+#10 resolve docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce 0.0s done
+#10 sha256:5d317ea8f7469e5e749b44d9cdd7c0e438ffc288da785c2eef47b07dcedc64b4 447B / 447B 0.1s done
+#10 sha256:050586166a1b706148364dbe9ea74c8c1ba1fbf5215ef89f03958cde8f821d98 0B / 1.71MB 0.2s
+#10 sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 0B / 48.41MB 0.2s
+#10 sha256:58cfb5e2a540a22d5c4c440efe6cb39e86e3ce3a2f5b8581a016287cef3e8454 0B / 3.31kB 0.2s
+#10 sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 0B / 28.23MB 0.2s
+#10 sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 2.10MB / 28.23MB 0.3s
+#10 sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 18.87MB / 28.23MB 0.5s
+#10 sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 28.23MB / 28.23MB 0.5s done
+#10 sha256:58cfb5e2a540a22d5c4c440efe6cb39e86e3ce3a2f5b8581a016287cef3e8454 3.31kB / 3.31kB 0.8s done
+#10 extracting sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659
+#10 sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 10.49MB / 48.41MB 0.9s
+#10 sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 27.26MB / 48.41MB 1.1s
+#10 extracting sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 0.4s done
+#10 sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 42.99MB / 48.41MB 1.2s
+#10 extracting sha256:58cfb5e2a540a22d5c4c440efe6cb39e86e3ce3a2f5b8581a016287cef3e8454 done
+#10 sha256:050586166a1b706148364dbe9ea74c8c1ba1fbf5215ef89f03958cde8f821d98 1.05MB / 1.71MB 1.4s
+#10 sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 48.41MB / 48.41MB 1.3s done
+#10 extracting sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07
+#10 sha256:050586166a1b706148364dbe9ea74c8c1ba1fbf5215ef89f03958cde8f821d98 1.71MB / 1.71MB 1.4s done
+#10 extracting sha256:5d04fb80f940bead9e2a22ff0fcd5a4e26b40b89801066e97e8975e3ae823e07 0.6s done
+#10 extracting sha256:050586166a1b706148364dbe9ea74c8c1ba1fbf5215ef89f03958cde8f821d98 0.0s done
+#10 extracting sha256:5d317ea8f7469e5e749b44d9cdd7c0e438ffc288da785c2eef47b07dcedc64b4 done
+#10 DONE 2.0s
+
+#11 [runtime 2/6] WORKDIR /app
+#11 DONE 0.5s
+
+#12 [builder  3/18] COPY --from=node_bin /usr/local/bin/node /usr/local/bin/node
+#12 DONE 0.3s
+
+#13 [builder  4/18] COPY --from=node_bin /usr/local/lib/node_modules /usr/local/lib/node_modules
+#13 DONE 0.2s
+
+#14 [internal] load build context
+#14 ...
+
+#15 [runtime 3/6] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+#15 DONE 0.2s
+
+#14 [internal] load build context
+#14 ...
+
+#16 [builder  5/18] RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm &&     ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+#16 DONE 0.2s
+
+#17 [builder  6/18] WORKDIR /repo
+#17 DONE 0.0s
+
+#14 [internal] load build context
+#14 transferring context: 672.47MB 3.4s done
+#14 DONE 3.5s
+
+#18 [builder  7/18] COPY pyproject.toml uv.lock ./
+#18 DONE 0.8s
+
+#19 [builder  8/18] COPY packages ./packages
+#19 DONE 0.1s
+
+#20 [builder  9/18] COPY apps/api ./apps/api
+#20 DONE 0.0s
+
+#21 [builder 10/18] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
+#21 DONE 0.1s
+
+#22 [builder 11/18] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+#22 DONE 0.0s
+
+#23 [builder 12/18] COPY evals/pyproject.toml ./evals/pyproject.toml
+#23 DONE 0.1s
+
+#24 [builder 13/18] RUN uv sync --frozen --no-dev --no-editable --package training-api
+#24 0.271 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
+#24 0.272 Creating virtual environment at: .venv
+#24 0.297    Building training-api @ file:///repo/apps/api
+#24 0.297    Building training-contracts @ file:///repo/packages/contracts
+#24 0.297    Building training-lineage @ file:///repo/packages/lineage
+#24 0.303       Built training-contracts @ file:///repo/packages/contracts
+#24 0.303       Built training-api @ file:///repo/apps/api
+#24 0.304       Built training-lineage @ file:///repo/packages/lineage
+#24 14.04 Downloading pydantic-core (2.2MiB)
+#24 14.04 Downloading cryptography (4.5MiB)
+#24 14.38 Downloading sqlalchemy (3.3MiB)
+#24 14.77 Downloading uvloop (4.3MiB)
+#24 15.55  Downloaded pydantic-core
+#24 15.97  Downloaded sqlalchemy
+#24 16.30  Downloaded cryptography
+#24 16.35  Downloaded uvloop
+#24 16.35 Prepared 52 packages in 16.07s
+#24 16.41 Installed 52 packages in 55ms
+#24 16.84 Bytecode compiled 1592 files in 428ms
+#24 16.84  + alembic==1.20.1
+#24 16.84  + annotated-doc==0.0.6
+#24 16.84  + annotated-types==0.8.0
+#24 16.84  + anyio==4.16.0
+#24 16.84  + argon2-cffi==25.1.0
+#24 16.84  + argon2-cffi-bindings==26.2.0
+#24 16.84  + asgiref==3.13.0
+#24 16.84  + attrs==26.1.0
+#24 16.84  + bcrypt==5.0.0
+#24 16.84  + cffi==2.1.1
+#24 16.84  + click==8.5.1
+#24 16.84  + croniter==7.0.0
+#24 16.84  + cryptography==50.0.2
+#24 16.84  + dnspython==2.9.2
+#24 16.84  + email-validator==2.3.0
+#24 16.84  + fastapi==0.163.2
+#24 16.84  + fastapi-users==15.0.5
+#24 16.84  + fastapi-users-db-sqlalchemy==7.0.0
+#24 16.84  + greenlet==3.5.6
+#24 16.84  + h11==0.16.0
+#24 16.84  + httptools==0.9.0
+#24 16.84  + idna==3.20
+#24 16.84  + makefun==1.16.0
+#24 16.84  + mako==1.4.3
+#24 16.84  + markupsafe==3.0.4
+#24 16.84  + opentelemetry-api==1.45.2
+#24 16.84  + packaging==26.3
+#24 16.84  + procrastinate==3.12.0
+#24 16.84  + psycopg==3.3.9
+#24 16.84  + psycopg-pool==3.3.3
+#24 16.84  + pwdlib==0.3.0
+#24 16.84  + pycparser==3.12
+#24 16.84  + pydantic==2.14.3
+#24 16.84  + pydantic-core==2.50.4
+#24 16.84  + pyjwt==2.15.1
+#24 16.84  + python-dateutil==2.9.0.post0
+#24 16.84  + python-dotenv==1.2.4
+#24 16.84  + python-multipart==0.0.34
+#24 16.84  + pyyaml==6.0.3
+#24 16.84  + six==1.17.0
+#24 16.84  + sqlalchemy==2.0.58
+#24 16.84  + starlette==1.10.0
+#24 16.84  + training-api==0.1.0 (from file:///repo/apps/api)
+#24 16.84  + training-contracts==0.1.0 (from file:///repo/packages/contracts)
+#24 16.84  + training-lineage==0.1.0 (from file:///repo/packages/lineage)
+#24 16.84  + typing-extensions==4.16.0
+#24 16.84  + typing-inspection==0.4.5
+#24 16.84  + tzdata==2026.6
+#24 16.84  + uvicorn==0.54.0
+#24 16.84  + uvloop==0.23.0
+#24 16.84  + watchfiles==1.3.0
+#24 16.84  + websockets==15.0.1
+#24 DONE 16.9s
+
+#25 [builder 14/18] WORKDIR /repo/apps/web
+#25 DONE 0.0s
+
+#26 [builder 15/18] COPY apps/web/package.json apps/web/package-lock.json ./
+#26 DONE 0.0s
+
+#27 [builder 16/18] RUN npm ci
+#27 0.401 npm warn EBADENGINE Unsupported engine {
+#27 0.401 npm warn EBADENGINE   package: 'jsdom@31.0.1',
+#27 0.401 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.401 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.401 npm warn EBADENGINE }
+#27 0.402 npm warn EBADENGINE Unsupported engine {
+#27 0.402 npm warn EBADENGINE   package: 'undici@8.13.1',
+#27 0.402 npm warn EBADENGINE   required: { node: '>=22.19.0' },
+#27 0.402 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.402 npm warn EBADENGINE }
+#27 0.402 npm warn EBADENGINE Unsupported engine {
+#27 0.402 npm warn EBADENGINE   package: 'w3c-xmlserializer@6.0.0',
+#27 0.402 npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+#27 0.402 npm warn EBADENGINE   current: { node: 'v22.15.0', npm: '10.9.2' }
+#27 0.402 npm warn EBADENGINE }
+#27 2.760 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#27 10.62 
+#27 10.62 added 457 packages, and audited 458 packages in 10s
+#27 10.62 
+#27 10.62 168 packages are looking for funding
+#27 10.62   run `npm fund` for details
+#27 10.62 
+#27 10.62 1 critical severity vulnerability
+#27 10.62 
+#27 10.62 To address all issues, run:
+#27 10.62   npm audit fix
+#27 10.62 
+#27 10.62 Run `npm audit` for details.
+#27 10.62 npm notice
+#27 10.62 npm notice New major version of npm available! 10.9.2 -> 12.2.3
+#27 10.62 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#27 10.62 npm notice To update run: npm install -g npm@12.2.3
+#27 10.62 npm notice
+#27 DONE 12.7s
+
+#28 [builder 17/18] COPY apps/web ./
+#28 DONE 2.2s
+
+#29 [builder 18/18] RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build
+#29 0.228 
+#29 0.228 > training-web@0.1.0 prebuild
+#29 0.228 > node scripts/check-openapi.mjs
+#29 0.228 
+#29 1.294 Traceback (most recent call last):
+#29 1.294   File "<string>", line 8, in <module>
+#29 1.294     app = create_app(settings)
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 48, in create_app
+#29 1.294     engine = create_async_engine(
+#29 1.294         url, pool_pre_ping=True, hide_parameters=True,
+#29 1.294         pool_size=5, max_overflow=5,
+#29 1.294         connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'},
+#29 1.294     )
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 120, in create_async_engine
+#29 1.294     sync_engine = _create_engine(url, **kw)
+#29 1.294   File "<string>", line 2, in create_engine
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+#29 1.294     return fn(*args, **kwargs)  # type: ignore[no-any-return]
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+#29 1.294     dbapi = dbapi_meth(**dbapi_args)
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 806, in import_dbapi
+#29 1.294     import psycopg
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/psycopg/__init__.py", line 9, in <module>
+#29 1.294     from . import pq  # noqa: F401 import early to stabilize side effects
+#29 1.294     ^^^^^^^^^^^^^^^^
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 114, in <module>
+#29 1.294     import_from_libpq()
+#29 1.294     ~~~~~~~~~~~~~~~~~^^
+#29 1.294   File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 108, in import_from_libpq
+#29 1.294             raise ImportError(f"""\
+#29 1.294     ...<2 lines>...
+#29 1.294     {sattempts}""")
+#29 1.294 ImportError: no pq wrapper available.
+#29 1.294 Attempts made:
+#29 1.294 - couldn't import psycopg 'c' implementation: No module named 'psycopg_c'
+#29 1.294 - couldn't import psycopg 'binary' implementation: No module named 'psycopg_binary'
+#29 1.294 - couldn't import psycopg 'python' implementation: libpq library not found
+#29 1.296 node:internal/errors:983
+#29 1.296   const err = new Error(message);
+#29 1.296               ^
+#29 1.296 
+#29 1.296 Error: Command failed: uv run --package training-api python -c import json
+#29 1.296 from training_api.app import create_app
+#29 1.296 from training_api.config import ApiSettings
+#29 1.296 settings = ApiSettings(
+#29 1.296     database_url='postgresql+psycopg://openapi@127.0.0.1:1/sem_banco',
+#29 1.296     attempt_key_secret='segredo-so-para-gerar-openapi',
+#29 1.296 )
+#29 1.296 app = create_app(settings)
+#29 1.296 try:
+#29 1.296     print(json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False))
+#29 1.296 finally:
+#29 1.296     app.state.lineage_engine.dispose()
+#29 1.296 Traceback (most recent call last):
+#29 1.296   File "<string>", line 8, in <module>
+#29 1.296     app = create_app(settings)
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 48, in create_app
+#29 1.296     engine = create_async_engine(
+#29 1.296         url, pool_pre_ping=True, hide_parameters=True,
+#29 1.296         pool_size=5, max_overflow=5,
+#29 1.296         connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'},
+#29 1.296     )
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 120, in create_async_engine
+#29 1.296     sync_engine = _create_engine(url, **kw)
+#29 1.296   File "<string>", line 2, in create_engine
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+#29 1.296     return fn(*args, **kwargs)  # type: ignore[no-any-return]
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+#29 1.296     dbapi = dbapi_meth(**dbapi_args)
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 806, in import_dbapi
+#29 1.296     import psycopg
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/psycopg/__init__.py", line 9, in <module>
+#29 1.296     from . import pq  # noqa: F401 import early to stabilize side effects
+#29 1.296     ^^^^^^^^^^^^^^^^
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 114, in <module>
+#29 1.296     import_from_libpq()
+#29 1.296     ~~~~~~~~~~~~~~~~~^^
+#29 1.296   File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 108, in import_from_libpq
+#29 1.296             raise ImportError(f"""\
+#29 1.296     ...<2 lines>...
+#29 1.296     {sattempts}""")
+#29 1.296 ImportError: no pq wrapper available.
+#29 1.296 Attempts made:
+#29 1.296 - couldn't import psycopg 'c' implementation: No module named 'psycopg_c'
+#29 1.296 - couldn't import psycopg 'binary' implementation: No module named 'psycopg_binary'
+#29 1.296 - couldn't import psycopg 'python' implementation: libpq library not found
+#29 1.296 
+#29 1.296     at genericNodeError (node:internal/errors:983:15)
+#29 1.296     at wrappedFn (node:internal/errors:537:14)
+#29 1.296     at checkExecSyncError (node:child_process:882:11)
+#29 1.296     at execFileSync (node:child_process:918:15)
+#29 1.296     at dumpCurrentApiOpenApi (file:///repo/apps/web/scripts/check-openapi.mjs:40:18)
+#29 1.296     at file:///repo/apps/web/scripts/check-openapi.mjs:53:21
+#29 1.296     at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+#29 1.296     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#29 1.296     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5) {
+#29 1.296   status: 1,
+#29 1.296   signal: null,
+#29 1.296   output: [
+#29 1.296     null,
+#29 1.296     '',
+#29 1.296     'Traceback (most recent call last):\n' +
+#29 1.296       '  File "<string>", line 8, in <module>\n' +
+#29 1.296       '    app = create_app(settings)\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 48, in create_app\n' +
+#29 1.296       '    engine = create_async_engine(\n' +
+#29 1.296       '        url, pool_pre_ping=True, hide_parameters=True,\n' +
+#29 1.296       '        pool_size=5, max_overflow=5,\n' +
+#29 1.296       "        connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'},\n" +
+#29 1.296       '    )\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 120, in create_async_engine\n' +
+#29 1.296       '    sync_engine = _create_engine(url, **kw)\n' +
+#29 1.296       '  File "<string>", line 2, in create_engine\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned\n' +
+#29 1.296       '    return fn(*args, **kwargs)  # type: ignore[no-any-return]\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine\n' +
+#29 1.296       '    dbapi = dbapi_meth(**dbapi_args)\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 806, in import_dbapi\n' +
+#29 1.296       '    import psycopg\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/__init__.py", line 9, in <module>\n' +
+#29 1.296       '    from . import pq  # noqa: F401 import early to stabilize side effects\n' +
+#29 1.296       '    ^^^^^^^^^^^^^^^^\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 114, in <module>\n' +
+#29 1.296       '    import_from_libpq()\n' +
+#29 1.296       '    ~~~~~~~~~~~~~~~~~^^\n' +
+#29 1.296       '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 108, in import_from_libpq\n' +
+#29 1.296       '            raise ImportError(f"""\\\n' +
+#29 1.296       '    ...<2 lines>...\n' +
+#29 1.296       '    {sattempts}""")\n' +
+#29 1.296       'ImportError: no pq wrapper available.\n' +
+#29 1.296       'Attempts made:\n' +
+#29 1.296       "- couldn't import psycopg 'c' implementation: No module named 'psycopg_c'\n" +
+#29 1.296       "- couldn't import psycopg 'binary' implementation: No module named 'psycopg_binary'\n" +
+#29 1.296       "- couldn't import psycopg 'python' implementation: libpq library not found\n"
+#29 1.296   ],
+#29 1.296   pid: 31,
+#29 1.296   stdout: '',
+#29 1.296   stderr: 'Traceback (most recent call last):\n' +
+#29 1.296     '  File "<string>", line 8, in <module>\n' +
+#29 1.296     '    app = create_app(settings)\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/training_api/app.py", line 48, in create_app\n' +
+#29 1.296     '    engine = create_async_engine(\n' +
+#29 1.296     '        url, pool_pre_ping=True, hide_parameters=True,\n' +
+#29 1.296     '        pool_size=5, max_overflow=5,\n' +
+#29 1.296     "        connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'},\n" +
+#29 1.296     '    )\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 120, in create_async_engine\n' +
+#29 1.296     '    sync_engine = _create_engine(url, **kw)\n' +
+#29 1.296     '  File "<string>", line 2, in create_engine\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned\n' +
+#29 1.296     '    return fn(*args, **kwargs)  # type: ignore[no-any-return]\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine\n' +
+#29 1.296     '    dbapi = dbapi_meth(**dbapi_args)\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 806, in import_dbapi\n' +
+#29 1.296     '    import psycopg\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/__init__.py", line 9, in <module>\n' +
+#29 1.296     '    from . import pq  # noqa: F401 import early to stabilize side effects\n' +
+#29 1.296     '    ^^^^^^^^^^^^^^^^\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 114, in <module>\n' +
+#29 1.296     '    import_from_libpq()\n' +
+#29 1.296     '    ~~~~~~~~~~~~~~~~~^^\n' +
+#29 1.296     '  File "/repo/.venv/lib/python3.13/site-packages/psycopg/pq/__init__.py", line 108, in import_from_libpq\n' +
+#29 1.296     '            raise ImportError(f"""\\\n' +
+#29 1.296     '    ...<2 lines>...\n' +
+#29 1.296     '    {sattempts}""")\n' +
+#29 1.296     'ImportError: no pq wrapper available.\n' +
+#29 1.296     'Attempts made:\n' +
+#29 1.296     "- couldn't import psycopg 'c' implementation: No module named 'psycopg_c'\n" +
+#29 1.296     "- couldn't import psycopg 'binary' implementation: No module named 'psycopg_binary'\n" +
+#29 1.296     "- couldn't import psycopg 'python' implementation: libpq library not found\n"
+#29 1.296 }
+#29 1.296 
+#29 1.296 Node.js v22.15.0
+#29 ERROR: process "/bin/sh -c mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build" did not complete successfully: exit code: 1
+------
+ > [builder 18/18] RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build:
+1.296     '    ...<2 lines>...\n' +
+1.296     '    {sattempts}""")\n' +
+1.296     'ImportError: no pq wrapper available.\n' +
+1.296     'Attempts made:\n' +
+1.296     "- couldn't import psycopg 'c' implementation: No module named 'psycopg_c'\n" +
+1.296     "- couldn't import psycopg 'binary' implementation: No module named 'psycopg_binary'\n" +
+1.296     "- couldn't import psycopg 'python' implementation: libpq library not found\n"
+1.296 }
+1.296 
+1.296 Node.js v22.15.0
+------
+Dockerfile:38
+
+--------------------
+
+  36 |     
+
+  37 |     COPY apps/web ./
+
+  38 | >>> RUN mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build
+
+  39 |     
+
+  40 |     FROM docker.io/library/node:22.15.0-bookworm-slim@sha256:557e52a0fcb928ee113df7e1fb5d4f60c1341dbda53f55e3d815ca10807efdce AS runtime
+
+--------------------
+
+failed to solve: process "/bin/sh -c mkdir -p public && UV_FROZEN=1 UV_NO_SYNC=1 npm run build" did not complete successfully: exit code: 1
+
+
+# Build exit code: 1

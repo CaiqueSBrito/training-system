@@ -1,0 +1,272 @@
+# Prova final completa T-033: uv run pytest infra/tests -v -m "not jornada_prod"
+# Data UTC início: 2026-12-02T13:09:35Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 46 items / 1 deselected / 45 selected
+
+infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem PASSED [  2%]
+infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo FAILED [  4%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock PASSED [  6%]
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados PASSED [  8%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido PASSED [ 11%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main PASSED [ 13%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency PASSED [ 15%]
+infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca PASSED [ 17%]
+infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant PASSED [ 20%]
+infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia PASSED [ 22%]
+infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps PASSED [ 24%]
+infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes PASSED [ 26%]
+infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres PASSED [ 28%]
+infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job PASSED [ 31%]
+infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm PASSED [ 33%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] PASSED [ 35%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] PASSED [ 37%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2] PASSED [ 40%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker PASSED [ 42%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] PASSED [ 44%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] PASSED [ 46%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web] PASSED [ 48%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa PASSED [ 51%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_deploy_existe_e_cobre_secoes_obrigatorias PASSED [ 53%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local FAILED [ 55%]
+infra/tests/test_dep_prx_caddy.py::test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts PASSED [ 57%]
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental PASSED [ 60%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 62%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 64%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 66%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 68%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 71%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 73%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 75%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 77%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 80%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false PASSED [ 82%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [ 84%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios PASSED [ 86%]
+infra/tests/test_dep_top_compose.py::test_apenas_caddy_publica_portas_80_e_443 PASSED [ 88%]
+infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_proxy_confiavel PASSED [ 91%]
+infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento PASSED [ 93%]
+infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker PASSED [ 95%]
+infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero PASSED [ 97%]
+infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo _
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-35/test_papel_execucao_bloqueia_d0')
+
+    @pytest.mark.stack
+    def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo(
+        tmp_path: Path,
+    ) -> None:
+        """DEP-BD-001: sonda SQL real contra a pilha após migrate valida negação 42501 e operações legítimas."""
+        ensure_api_image_built(tmp_path)
+        env = sample_prod_env()
+        env_file = write_env_file(tmp_path, env)
+        db = env["APP_POSTGRES_DB"]
+        app_user = env["APP_POSTGRES_APP_USER"]
+        app_pass = env["APP_POSTGRES_APP_PASSWORD"]
+        mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
+        mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
+    
+        with disposable_compose_project("dep-bd-papeis", env_file) as project:
+            pg_up = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+            assert pg_up.returncode == 0, f"app-postgres falhou:\nSTDOUT:\n{pg_up.stdout}\nSTDERR:\n{pg_up.stderr}"
+    
+            mig = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "migrate"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+            assert mig.returncode == 0, f"migrate falhou:\nSTDOUT:\n{mig.stdout}\nSTDERR:\n{mig.stderr}"
+    
+            # 1. Sondas negativas como papel de execução (todas devem falhar com SQLSTATE 42501)
+            forbidden_probes = {
+                "DISABLE TRIGGER": "ALTER TABLE document_request DISABLE TRIGGER ALL;",
+                "DROP TABLE": "DROP TABLE document_request;",
+                "TRUNCATE": "TRUNCATE TABLE document_request;",
+                "CREATE TABLE": "CREATE TABLE public.invasor_t033 (id int);",
+                "CREATE TEMP TABLE": "CREATE TEMP TABLE invasor_temp_t033 (id int);",
+                "SET session_replication_role": "SET session_replication_role = replica;",
+                "CREATE TRIGGER": (
+                    "CREATE TRIGGER invasor_trg BEFORE INSERT ON document_request "
+                    "FOR EACH ROW EXECUTE FUNCTION procrastinate_trigger_function_status_events_insert_v1();"
+                ),
+                "EXECUTE trigger function": "SELECT procrastinate_trigger_function_status_events_insert_v1();",
+                "DELETE document_request": "DELETE FROM document_request WHERE false;",
+                "DELETE document_version": "DELETE FROM document_version WHERE false;",
+                "UPDATE append-only chat_turn": "UPDATE chat_turn SET session_id = 'x' WHERE false;",
+            }
+            for label, sql in forbidden_probes.items():
+                rc, out, err = _exec_psql(
+                    project, env_file, user=app_user, password=app_pass, database=db, sql=sql
+                )
+                assert rc != 0, f"Sonda proibida '{label}' deveria falhar mas passou (out={out!r})"
+                assert "42501" in err, f"Sonda '{label}' não retornou SQLSTATE 42501:\n{err}"
+    
+            # 2. Auditoria de metadados dos papéis (como migrador)
+            rc, role_flags, err = _exec_psql(
+                project,
+                env_file,
+                user=mig_user,
+                password=mig_pass,
+                database=db,
+                sql=(
+                    "SELECT rolsuper || ',' || rolcreatedb || ',' || rolcreaterole || ',' || "
+                    "rolreplication || ',' || rolbypassrls || ',' || rolinherit "
+                    f"FROM pg_roles WHERE rolname = '{app_user}'"
+                ),
+            )
+            assert rc == 0, f"Falha ao inspecionar pg_roles: {err}"
+            assert role_flags == "false,false,false,false,false,false", f"Atributos inesperados do papel de execução: {role_flags}"
+    
+            rc, owned_count, err = _exec_psql(
+                project,
+                env_file,
+                user=mig_user,
+                password=mig_pass,
+                database=db,
+                sql=(
+                    "SELECT count(*) FROM pg_class c "
+                    "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "JOIN pg_roles r ON r.oid = c.relowner "
+                    f"WHERE n.nspname = 'public' AND r.rolname = '{app_user}'"
+                ),
+            )
+            assert rc == 0 and int(owned_count) == 0, f"Papel de execução não pode possuir objetos: count={owned_count} err={err}"
+    
+            rc, bad_privs, err = _exec_psql(
+                project,
+                env_file,
+                user=mig_user,
+                password=mig_pass,
+                database=db,
+                sql=(
+                    "SELECT count(*) FROM information_schema.role_table_grants "
+                    f"WHERE grantee = '{app_user}' AND table_schema = 'public' "
+                    "AND privilege_type IN ('TRUNCATE', 'TRIGGER', 'REFERENCES')"
+                ),
+            )
+            assert rc == 0 and int(bad_privs) == 0, f"Privilégios proibidos encontrados: count={bad_privs} err={err}"
+    
+            # 3. Sondas positivas como papel de execução (operações legítimas da API e do worker)
+            rc, head, err = _exec_psql(
+                project,
+                env_file,
+                user=app_user,
+                password=app_pass,
+                database=db,
+                sql="SELECT version_num FROM alembic_version;",
+            )
+            assert rc == 0 and head, f"Papel de execução não conseguiu ler alembic_version: {err}"
+    
+            rc, worker_id, err = _exec_psql(
+                project,
+                env_file,
+                user=app_user,
+                password=app_pass,
+                database=db,
+                sql="SELECT procrastinate_register_worker_v1();",
+            )
+            assert rc == 0 and worker_id.isdigit(), f"procrastinate_register_worker_v1 falhou: {err}"
+    
+            rc, _, err = _exec_psql(
+                project,
+                env_file,
+                user=app_user,
+                password=app_pass,
+                database=db,
+                sql=f"SELECT procrastinate_unregister_worker_v1({int(worker_id)});",
+            )
+            assert rc == 0, f"procrastinate_unregister_worker_v1 falhou: {err}"
+    
+            rc, email_out, err = _exec_psql(
+                project,
+                env_file,
+                user=app_user,
+                password=app_pass,
+                database=db,
+                sql=(
+                    "INSERT INTO app_user (id, email, hashed_password) VALUES ("
+                    "'99999999-9999-9999-9999-999999999999', 'sonda@example.invalid', "
+                    "'$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA') RETURNING email;"
+                ),
+            )
+>           assert rc == 0 and email_out == "sonda@example.invalid", f"INSERT legítimo em app_user falhou: {err}"
+E           AssertionError: INSERT legítimo em app_user falhou: 
+E           assert (0 == 0 and 'sonda@exampl...d\nINSERT 0 1' == 'sonda@example.invalid'
+E             
+E             - sonda@example.invalid
+E             + sonda@example.invalid
+E             ?                      +
+E             + INSERT 0 1)
+
+infra/tests/test_dep_bd_papeis.py:233: AssertionError
+___________ test_runbook_registra_medicoes_empiricas_da_prova_local ____________
+
+    def test_runbook_registra_medicoes_empiricas_da_prova_local() -> None:
+        """DEP-RUN-001 (design §11, ADR-0019): runbook deve registrar pico de memória por serviço e RTO medidos."""
+        assert RUNBOOK_DEPLOY.is_file(), f"Runbook ausente: {RUNBOOK_DEPLOY.relative_to(REPO_ROOT)}"
+        text = RUNBOOK_DEPLOY.read_text(encoding="utf-8")
+    
+>       assert "[A preencher" not in text, (
+            "Runbook ainda contém placeholders pendentes da Fase 2 (medições empíricas de memória e RTO)"
+        )
+E       AssertionError: Runbook ainda contém placeholders pendentes da Fase 2 (medições empíricas de memória e RTO)
+E       assert '[A preencher' not in '# Runbook d...sco da VM.\n'
+E         
+E         '[A preencher' is contained here:
+E           # Runbook de deploy e operação — Training System
+E           
+E           Este documento é o runbook operacional completo da pilha de produção do Training System (requisito `DEP-RUN-001`, [ADR-0019](../adr/0019-topologia-producao.md) e [ADR-0020](../adr/0020-papeis-banco.md)).
+E           
+E           Todos os comandos abaixo correspondem diretamente aos artefatos versionados em `infra/compose.prod.yaml`, `infra/Caddyfile`, `infra/migrate/migrar.py`, `infra/postgres/initdb/10-papeis.sh`, `infra/postgres/grants.sql`, `infra/backup/` e `.env.production.example`....
+E         
+E         ...Full output truncated, use '-vv' to show
+
+infra/tests/test_dep_jornada_prod.py:246: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-96a4f190-e2e0-4580-a2c1-24c10a66007a'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo
+FAILED infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local
+====== 2 failed, 43 passed, 1 deselected, 5 warnings in 457.29s (0:07:37) ======
+
+# Data UTC fim: 2026-12-02T13:17:14Z
+# Exit code: 1

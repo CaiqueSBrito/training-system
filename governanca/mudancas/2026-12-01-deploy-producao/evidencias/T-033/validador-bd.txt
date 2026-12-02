@@ -1,0 +1,7 @@
+# Comando: uv run validar-governanca (pós-psql -q)
+# Data UTC: 2026-12-02T13:19:44Z
+
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md: caso aprovado infra/tests/test_dep_bd_papeis.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 1 erro(s)
+
+# Exit code: 1

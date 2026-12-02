@@ -25,14 +25,14 @@ RUN uv sync --frozen --no-dev --no-editable \
       --package training-ingestion \
       --package training-llm
 
-# Pré-baixa modelos locais do Docling (layout/tableformer) no build para rodar offline em produção.
+# Pré-baixa modelos locais do Docling (layout, tableformer e RapidOCR, conforme padrões de PdfPipelineOptions) no build para rodar offline em produção.
 RUN mkdir -p /app/.cache/huggingface /app/.cache/docling && \
-    /app/.venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/app/.cache/docling'), with_easyocr=False)"
+    /app/.venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/app/.cache/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS runtime
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 && \
+    apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 libpq5 && \
     rm -rf /var/lib/apt/lists/* && \
     groupadd --gid 10001 app && \
     useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
@@ -45,7 +45,7 @@ COPY --from=builder --chown=10001:10001 /app/.cache/docling /app/.cache/docling
 
 ENV PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/app/.cache/huggingface \
-    DOCLING_SERVE_ARTIFACTS_PATH=/app/.cache/docling \
+    DOCLING_ARTIFACTS_PATH=/app/.cache/docling \
     HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
     PYTHONDONTWRITEBYTECODE=1 \

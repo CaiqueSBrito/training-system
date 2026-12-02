@@ -1,0 +1,47 @@
+# Borda de produção (ADR-0019, DEP-PRX-001).
+# Em produção, CADDY_TLS fica vazio (usa ACME com ACME_EMAIL).
+# Na prova local sem domínio público, defina SITE_ADDRESS=localhost e CADDY_TLS=internal.
+{
+	email {$ACME_EMAIL}
+	admin localhost:2019
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_body 60s
+			read_header 10s
+			write 0
+			idle 5m
+		}
+	}
+}
+
+{$SITE_ADDRESS} {
+	tls {$CADDY_TLS}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Regra de manutenção: read_timeout e write_timeout >= API_CHAT_TURN_TIMEOUT_SECONDS + 120 (300s para 180s).
+	handle_path /api/* {
+		request_body {
+			max_size 21MiB
+		}
+		reverse_proxy api:8000 {
+			flush_interval -1
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 60s
+				read_timeout 300s
+				write_timeout 300s
+			}
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy web:3000
+	}
+}
