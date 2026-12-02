@@ -1401,7 +1401,10 @@ def _run(args: argparse.Namespace) -> int:
     from training_generation.settings import GenerationSettings
 
     spec, digest = load_generation_dataset(args.dataset)
-    servico = GenerationService(GenerationSettings.from_env(args.env_file))
+    from dataclasses import replace
+    from training_llm.retry import RetryPolicy
+    servico = GenerationService(replace(GenerationSettings.from_env(args.env_file),
+                                        retry=RetryPolicy(attempts=1)))
     _write(args.out, asyncio.run(run_output_judge_calibration(spec, servico, max_calls=args.max_calls,
                                                               dataset_sha256=digest)))
     return 0

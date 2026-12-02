@@ -1,0 +1,66 @@
+{
+  "arquivos_sha256": {
+    ".env.example": "4d2d1080ea0f8860b13dab44a4cd328185bb093225071b064867082a8d2062ab",
+    "packages/llm/src/training_llm/retry.py": "7ae3307195ff13c9e221108c10c619f4984a027b659fcb6020baeee25f8ae698",
+    "packages/llm/src/training_llm/__init__.py": "7ff74ef2d44d79b22e1afe5470e8683e343341a0b3e2752c92e08c12a2ab74cb",
+    "packages/generation/src/training_generation/agents.py": "85fa5746278ddb891b0669d47902f3c0c1432b3fbdfe2b31b05ee9d2fafc7784",
+    "packages/generation/src/training_generation/settings.py": "ea2b40e2aac16c457d5b9c2011ab26c3d720d1ab3f4dd1a9b0e7e151aa35d8e0",
+    "packages/generation/src/training_generation/chat.py": "e2536595e569f51ce33347bd88c8405193838931eb35d67161959129320a6754",
+    "packages/generation/src/training_generation/cli.py": "24393c0e776d21055f6a51fccc5c053599f1f904681b8edc4f7d5cfa52144729",
+    "packages/ingestion/src/training_ingestion/indexing.py": "dfeee0c06dbcd0f32b3e5ff333c0420f00ad756ec228c9c79640212eb3becd2f",
+    "apps/api/src/training_api/chat_runtime.py": "bc89b135c894b27d639fc7c4d27aaf366e8b7a21e92c6a95c5d2caf2f57d5208",
+    "apps/worker/src/training_worker/isolation.py": "4df63a75460a71383192bb67f9d07a41ba65cf4171667b98b06084a2a27d58b5",
+    "evals/runner_geracao.py": "f5fc9436d5d66197f346e645e6098c50039f32ebac2bc06d8947e634e8f71a8d",
+    "evals/runner_ressalvas.py": "9dc4dd634e6d136eb129c520030b92d4b648a284971b51f5847099e46d44ebe9",
+    "packages/generation/tests/test_retry_t039.py": "e62a70581126676f804809eb4d8be36a0d2d1a7762c8b2a4406176ac50697980",
+    "packages/ingestion/tests/test_qdrant_key_b6.py": "d2693dc54ffe7e4d44ad4a7f63c0e084103a9d40cf64ed12d753a1cf197080d4",
+    "packages/generation/tests/conftest.py": "67a1261b4696c568537a6545088ebe5ded0214358a221521218fbc20eeaf2c1f",
+    "packages/generation/tests/test_chat_integration.py": "98c16954832cbca0267d0f197100941a5017357fce6bfddca6719af6c1dbb791"
+  },
+  "politica": {
+    "attempts": 3,
+    "initial_delay": 1.0,
+    "max_delay": 8.0,
+    "jitter": 1.0
+  },
+  "real": {
+    "status": "Passou",
+    "chat_status": "ok",
+    "provider_attempts": [
+      {
+        "stage": "E3",
+        "attempts": 1
+      },
+      {
+        "stage": "E2",
+        "attempts": 1
+      },
+      {
+        "stage": "E4",
+        "attempts": 1
+      },
+      {
+        "stage": "E8",
+        "attempts": 2
+      },
+      {
+        "stage": "E8",
+        "attempts": 1
+      },
+      {
+        "stage": "E10",
+        "attempts": 1
+      }
+    ],
+    "turnos": 1,
+    "citacoes": 1,
+    "fontes_da_versao": true,
+    "openrouter_402": false,
+    "limpeza": {
+      "api_parada": true,
+      "tls_tmpdir_removidos": true,
+      "database_removido": true,
+      "container_removido": true
+    }
+  }
+}

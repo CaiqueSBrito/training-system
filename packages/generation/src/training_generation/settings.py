@@ -12,6 +12,7 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from training_llm.retry import RetryPolicy
 from training_llm import InjectionJudgeError, _guard_sdk_logging, read_settings
 
 PROMPT_SOURCE_OFFLINE = "offline"
@@ -137,6 +138,8 @@ class GenerationSettings:
     max_items: int = DEFAULT_MAX_ITEMS
     max_input_chars: int = DEFAULT_MAX_INPUT_CHARS
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
+    retry: RetryPolicy = field(default_factory=RetryPolicy)
+    turn_timeout_seconds: float = 180.0
 
     def __post_init__(self) -> None:
         if self.prompt_source != PROMPT_SOURCE_OFFLINE:
@@ -178,6 +181,8 @@ class GenerationSettings:
             max_items=_positive_int(env, "CHAT_MAX_ITEMS", DEFAULT_MAX_ITEMS),
             max_input_chars=_positive_int(env, "CHAT_MAX_INPUT_CHARS", DEFAULT_MAX_INPUT_CHARS),
             timeout_seconds=_positive_float(env, "LLM_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS),
+            retry=RetryPolicy.from_mapping(env),
+            turn_timeout_seconds=_positive_float(env,"CHAT_TURN_TIMEOUT_SECONDS",180.0),
         )
 
     @classmethod

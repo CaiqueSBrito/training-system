@@ -1,0 +1,27 @@
+
+==================================== ERRORS ====================================
+____ ERROR collecting packages/generation/tests/test_geracao_transporte.py _____
+ImportError while importing test module '/home/caique-brito/Documentos/Caique/Training System/packages/generation/tests/test_geracao_transporte.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/generation/tests/test_geracao_transporte.py:21: in <module>
+    from conftest import env
+E   ImportError: cannot import name 'env' from 'conftest' (/home/caique-brito/Documentos/Caique/Training System/apps/api/tests/conftest.py)
+________ ERROR collecting packages/generation/tests/test_retry_t039.py _________
+ImportError while importing test module '/home/caique-brito/Documentos/Caique/Training System/packages/generation/tests/test_retry_t039.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/generation/tests/test_retry_t039.py:15: in <module>
+    from conftest import env
+E   ImportError: cannot import name 'env' from 'conftest' (/home/caique-brito/Documentos/Caique/Training System/apps/api/tests/conftest.py)
+=========================== short test summary info ============================
+ERROR packages/generation/tests/test_geracao_transporte.py
+ERROR packages/generation/tests/test_retry_t039.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.90s

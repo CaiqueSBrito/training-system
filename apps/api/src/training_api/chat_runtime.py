@@ -10,6 +10,7 @@ class ChatRuntime:
         # Imports de domínio só na composição; auth/linhagem podem operar sem modelos.
         from google import genai
         from google.genai import types
+        from training_llm.retry import client_http_options
         from training_generation import GenerationService, GenerationSettings
         from training_ingestion.indexing import IndexingPipeline, QdrantIndex
         from training_llm import GeminiModels, ModelSettings
@@ -31,13 +32,13 @@ class ChatRuntime:
                 connect_args={'connect_timeout': 2, 'options': '-c timezone=UTC -c statement_timeout=5000 -c lock_timeout=1000'})
             self.resources.callback(self.engine.dispose)
             model_settings = ModelSettings.from_env(env_file)
-            client = QdrantClient(url=model_settings.qdrant_url, cloud_inference=True,
+            client = QdrantClient(url=model_settings.qdrant_url, api_key=model_settings.qdrant_api_key, cloud_inference=True,
                                   timeout=api_settings.chat_qdrant_timeout_seconds)
             self.resources.callback(client.close)
             model_client = GeminiModels(model_settings)
             model_client.client.close()
             model_client.client = genai.Client(api_key=settings.gemini_api_key,
-                http_options=types.HttpOptions(timeout=int(settings.timeout_seconds * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
+                http_options=client_http_options(settings.retry,settings.timeout_seconds))
             self.resources.callback(model_client.client.close)
             self.processor = IndexingPipeline(model_client, QdrantIndex(client, model_settings))
             self.provider = TracerProvider()  # local: nenhum exportador Langfuse

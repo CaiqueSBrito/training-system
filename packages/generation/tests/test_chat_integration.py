@@ -602,6 +602,7 @@ def test_coverage_repair_is_one_call_with_filtered_union_and_refs_mapped_back(sa
 def _cli_harness(sandbox,qdrant_url,monkeypatch,*,classify=None,reranker_error=None):
     """CLI real com PG/Qdrant descartáveis; só modelos/SDK externos são dublês de teste."""
     import training_generation.cli as cli
+    from training_llm.retry import RetryPolicy
     from google import genai
     closed=[]
     class Provider(cli.TracerProvider):
@@ -621,7 +622,8 @@ def _cli_harness(sandbox,qdrant_url,monkeypatch,*,classify=None,reranker_error=N
     index=QdrantIndex(qdrant,ModelSettings(qdrant_url=qdrant_url))
     apis=sandbox.apis
     if classify: apis.classify=classify
-    monkeypatch.setattr(cli.GenerationSettings,'from_env',staticmethod(lambda path:SimpleNamespace(max_items=20,gemini_api_key='test-secret-key-123')))
+    monkeypatch.setattr(cli.GenerationSettings,'from_env',staticmethod(lambda path:SimpleNamespace(max_items=20,gemini_api_key='test-secret-key-123',
+        retry=RetryPolicy(attempts=1),timeout_seconds=60)))
     monkeypatch.setattr(cli,'create_lineage_engine',lambda path:engine)
     monkeypatch.setattr(cli.IndexingPipeline,'from_env',staticmethod(lambda path:SimpleNamespace(index=index,model_client=ModelClient())))
     monkeypatch.setattr(genai,'Client',SdkClient)

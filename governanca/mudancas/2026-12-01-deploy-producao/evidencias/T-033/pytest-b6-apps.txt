@@ -1,0 +1,196 @@
+EEEEE.E                                                                  [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of test_R1_body_limit_with_root_path[False] __________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_77107228e5dd4d09a57db79763a6b053)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+__________ ERROR at setup of test_R1_body_limit_with_root_path[True] ___________
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_90ca393d44db4b48b5d09dc0acc87c59)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+__ ERROR at setup of test_R3_runtime_passes_configured_timeout_to_real_qdrant __
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_acf177b48a0445f1bc7d9db7f730e706)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+___ ERROR at setup of test_R3_drain_beyond_deadline_logs_and_N5_clears_loop ____
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_5543cb0e30a04d1aa9223fc4ebb103e3)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+_ ERROR at setup of test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_4a73e62dd02b493d949341595bb9eb24)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+_ ERROR at setup of test_R5_http_lineage_removes_bidi_without_changing_persisted _
+
+database = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_api_0b1615717d3a4e739c481afafd98c9f1)
+
+    @pytest.fixture
+    def app(database):
+        """App real da apps/api com limites pequenos e explícitos para os testes."""
+        config = import_module("training_api.config")
+        factory = import_module("training_api.app")
+>       settings = config.ApiSettings(
+            database_url=database.url,
+            cookie_secure=True,
+            session_lifetime_seconds=SESSION_LIFETIME,
+            password_min_length=MIN_PASSWORD,
+            login_max_failures_per_account=LOGIN_FAILURES_PER_ACCOUNT,
+            login_max_failures_per_origin=LOGIN_FAILURES_PER_ORIGIN,
+            login_window_seconds=LOGIN_WINDOW,
+            register_max_per_origin=REGISTRATIONS_PER_ORIGIN,
+            register_window_seconds=REGISTRATION_WINDOW,
+        )
+
+apps/api/tests/conftest.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def csrf_secret():
+        value = os.environ.get('API_CSRF_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_CSRF_SECRET')
+E           ValueError: Defina API_CSRF_SECRET
+
+apps/api/src/training_api/config.py:31: ValueError
+=========================== short test summary info ============================
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R1_body_limit_with_root_path[False]
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R1_body_limit_with_root_path[True]
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R3_runtime_passes_configured_timeout_to_real_qdrant
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R3_drain_beyond_deadline_logs_and_N5_clears_loop
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R5_http_lineage_removes_bidi_without_changing_persisted
+1 passed, 6 errors in 3.19s

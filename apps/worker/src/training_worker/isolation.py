@@ -172,7 +172,7 @@ def ingest_child(path, owner_id, document_id, settings, model_factory):
     try:
         config = ModelSettings.from_env(settings.env_file)
         model = _resolve(model_factory)(config)
-        client = QdrantClient(url=config.qdrant_url, cloud_inference=True)
+        client = QdrantClient(url=config.qdrant_url, api_key=config.qdrant_api_key, cloud_inference=True)
         pipeline = IndexingPipeline(model, QdrantIndex(client, config))
         parser = DoclingParser(document_timeout=settings.document_timeout,
             max_num_pages=settings.max_num_pages, max_file_size=settings.max_file_size)

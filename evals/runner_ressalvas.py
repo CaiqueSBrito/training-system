@@ -1661,7 +1661,9 @@ def _disposable_evaluation_sandbox(
         pipeline: Any = None
         if init_pipeline:
             base_settings = ModelSettings.from_env(str(env_file))
-            isolated_settings = replace(base_settings, qdrant_url=qdrant_url)
+            from training_llm.retry import RetryPolicy
+            isolated_settings = replace(base_settings, qdrant_url=qdrant_url,
+                                        retry=RetryPolicy(attempts=1))
             model_client = GeminiModels(isolated_settings)
             qdrant_client = QdrantClient(url=qdrant_url, cloud_inference=True)
             pipeline = IndexingPipeline(model_client, QdrantIndex(qdrant_client, isolated_settings))

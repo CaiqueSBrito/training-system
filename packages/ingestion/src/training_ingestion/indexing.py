@@ -226,7 +226,7 @@ class IndexingPipeline:
     def from_env(cls, env_file='.env'):
         settings = ModelSettings.from_env(env_file)
         model_client = GeminiModels(settings)
-        client = QdrantClient(url=settings.qdrant_url, cloud_inference=True)
+        client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key, cloud_inference=True)
         return cls(model_client, QdrantIndex(client, settings))
 
     def process(self, chunks, version, title):

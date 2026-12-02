@@ -1,0 +1,3 @@
+{"status": "Passou", "manifesto": "governanca/mudancas/2026-12-01-deploy-producao/evidencias/T-039/real/manifest.json", "limpeza": {"api_parada": true, "tls_tmpdir_removidos": true, "database_removido": true, "container_removido": true}}
+
+{"verificacao_final": {"status": "Passou", "chat_status": "ok", "provider_attempts": [{"stage": "E3", "attempts": 1}, {"stage": "E2", "attempts": 1}, {"stage": "E4", "attempts": 1}, {"stage": "E8", "attempts": 2}, {"stage": "E8", "attempts": 1}, {"stage": "E10", "attempts": 1}], "turnos": 1, "citacoes": 1, "fontes_da_versao": true, "openrouter_402": false, "limpeza": {"api_parada": true, "tls_tmpdir_removidos": true, "database_removido": true, "container_removido": true}}}

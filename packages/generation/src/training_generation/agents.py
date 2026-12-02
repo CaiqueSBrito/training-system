@@ -5,7 +5,7 @@
   e sem histórico (`include_contents="none"`).
 - E2 e E10 não passam pelo ADK e usam LiteLLM (§6): E2 com o modelo configurado em
   `INPUT_JUDGE_MODEL`; E10 só pelo OpenRouter e nunca Gemini (RAG-JUI-002).
-- Cada método faz **uma** chamada lógica, sem retentativa: o orçamento de reparo (JSON inválido,
+- Cada método faz **uma** chamada lógica, com repetição limitada de transporte: o orçamento de reparo (JSON inválido,
   reprovação em E9/E10) pertence ao orquestrador do chat (T-021). Falhas viram `GenerationError`
   sanitizado, sem causa encadeada, resposta do provedor, prompt ou credencial.
 - Os prompts vêm da fonte offline versionada (ADR-0016); prompts montados não contêm segredos
@@ -42,6 +42,7 @@ from training_contracts import (
 from training_generation.prompts import PromptSet, load_prompts
 from training_generation.settings import GenerationSettings, guard_logging
 from training_observability import manual_span
+from training_llm.retry import call_budget, client_http_options, request_http_options, retry_async, record_attempts
 
 ItemType = Literal["flashcard", "question"]
 Item = Flashcard | Question
@@ -69,7 +70,8 @@ class GenerationError(RuntimeError):
     """
 
     def __init__(self, kind: str, *, stage: Stage, status_code: int | None = None,
-                 retryable: bool | None = None, provider_code: str | None = None):
+                 retryable: bool | None = None, provider_code: str | None = None, attempts: int = 1):
+        self.attempts = attempts
         self.kind = kind
         self.stage = stage
         self.status_code = status_code
@@ -82,7 +84,7 @@ class GenerationError(RuntimeError):
     def __repr__(self) -> str:
         return (f"GenerationError(kind={self.kind!r}, stage={self.stage!r}, "
                 f"status_code={self.status_code!r}, retryable={self.retryable!r}, "
-                f"provider_code={self.provider_code!r})")
+                f"provider_code={self.provider_code!r}, attempts={self.attempts!r})")
 
 
 # Status canônicos do google-genai que o ADK 2.x coloca em `Event.error_code` quando a chamada
@@ -285,6 +287,7 @@ class GenerationService:
                 model=self._gemini_model(),
                 instruction=self._instruction(self.prompts[prompt].text),
                 output_schema=schema,
+                before_model_callback=self._transport_config,
                 tools=[],
                 disallow_transfer_to_parent=True,
                 disallow_transfer_to_peers=True,
@@ -303,8 +306,12 @@ class GenerationService:
 
         # Chave só no cliente do modelo (campo excluído de repr/serialização), nunca no prompt.
         return Gemini(model=self.settings.generation_model,
-                      retry_options=types.HttpRetryOptions(attempts=1),
-                      client_kwargs={"api_key": self.settings.gemini_api_key, "vertexai": False})
+                      retry_options=self.settings.retry.native(),
+                      client_kwargs={"api_key": self.settings.gemini_api_key, "vertexai": False,
+                          "http_options": client_http_options(self.settings.retry,self.settings.timeout_seconds)})
+
+    def _transport_config(self, callback_context, llm_request):
+        llm_request.config.http_options=request_http_options(self.settings.retry)
 
     @staticmethod
     def _content_config():
@@ -341,16 +348,20 @@ class GenerationService:
                            observation_type="generation", metadata=metadata)
 
     async def _traced(self, stage: Stage, coro, **extra: Any):
-        with self._span(stage, **extra) as span:
+        with self._span(stage, **extra) as span, call_budget(self.settings.timeout_seconds) as budget:
             try:
-                return await coro
+                async with asyncio.timeout(budget.remaining()):
+                    return await coro
+            except TimeoutError:
+                raise GenerationError('timeout',stage=stage,attempts=budget.attempts) from None
             except GenerationError as exc:
-                span.set_attribute("training.erro.kind", exc.kind)
-                if exc.provider_code is not None:
-                    span.set_attribute("training.erro.provider_code", exc.provider_code)
-                if exc.status_code is not None:
-                    span.set_attribute("training.erro.status_code", exc.status_code)
+                exc.attempts=budget.attempts
+                span.set_attribute('training.erro.kind',exc.kind)
+                if exc.provider_code is not None: span.set_attribute('training.erro.provider_code',exc.provider_code)
+                if exc.status_code is not None: span.set_attribute('training.erro.status_code',exc.status_code)
                 raise
+            finally:
+                record_attempts(stage,budget.attempts)
 
     # Execução
 
@@ -395,20 +406,18 @@ class GenerationService:
         guard_logging()
         chave = self.settings.litellm_api_key(model)
         try:
-            async with asyncio.timeout(self.settings.timeout_seconds):
-                resposta = await litellm.acompletion(
-                    model=model,
-                    api_key=chave,
-                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                    temperature=0,
-                    timeout=self.settings.timeout_seconds,
-                    num_retries=0,
-                    # Sem retentativa no cliente HTTP interno (AsyncOpenAI usa 2 por padrão): orçamento real = 1.
-                    max_retries=0,
-                    response_format={"type": "json_schema", "json_schema": {
-                        "name": schema_name, "strict": True, "schema": _strict_json_schema(schema_model)}},
-                    **{"no-log": True},
-                )
+            from training_llm.retry import _CURRENT
+            budget=_CURRENT.get()
+            async def operation(remaining):
+                return await litellm.acompletion(
+                    model=model,api_key=chave,
+                    messages=[{'role':'system','content':system},{'role':'user','content':user}],
+                    temperature=0,timeout=remaining,num_retries=0,max_retries=0,
+                    response_format={'type':'json_schema','json_schema':{
+                        'name':schema_name,'strict':True,'schema':_strict_json_schema(schema_model)}},
+                    **{'no-log':True})
+            resposta=await retry_async(operation,self.settings.retry,budget)
+
         except TimeoutError:
             raise GenerationError("timeout", stage=stage) from None
         except Exception as exc:

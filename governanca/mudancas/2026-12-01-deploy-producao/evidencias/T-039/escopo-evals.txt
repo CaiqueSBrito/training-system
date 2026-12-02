@@ -1,0 +1,31 @@
+diff --git a/evals/runner_geracao.py b/evals/runner_geracao.py
+index 4f2ccad..d2c9b8a 100644
+--- a/evals/runner_geracao.py
++++ b/evals/runner_geracao.py
+@@ -1401,7 +1401,10 @@ def _run(args: argparse.Namespace) -> int:
+     from training_generation.settings import GenerationSettings
+ 
+     spec, digest = load_generation_dataset(args.dataset)
+-    servico = GenerationService(GenerationSettings.from_env(args.env_file))
++    from dataclasses import replace
++    from training_llm.retry import RetryPolicy
++    servico = GenerationService(replace(GenerationSettings.from_env(args.env_file),
++                                        retry=RetryPolicy(attempts=1)))
+     _write(args.out, asyncio.run(run_output_judge_calibration(spec, servico, max_calls=args.max_calls,
+                                                               dataset_sha256=digest)))
+     return 0
+diff --git a/evals/runner_ressalvas.py b/evals/runner_ressalvas.py
+index 12c67b5..ac91193 100644
+--- a/evals/runner_ressalvas.py
++++ b/evals/runner_ressalvas.py
+@@ -1661,7 +1661,9 @@ def _disposable_evaluation_sandbox(
+         pipeline: Any = None
+         if init_pipeline:
+             base_settings = ModelSettings.from_env(str(env_file))
+-            isolated_settings = replace(base_settings, qdrant_url=qdrant_url)
++            from training_llm.retry import RetryPolicy
++            isolated_settings = replace(base_settings, qdrant_url=qdrant_url,
++                                        retry=RetryPolicy(attempts=1))
+             model_client = GeminiModels(isolated_settings)
+             qdrant_client = QdrantClient(url=qdrant_url, cloud_inference=True)
+             pipeline = IndexingPipeline(model_client, QdrantIndex(qdrant_client, isolated_settings))

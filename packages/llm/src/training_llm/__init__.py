@@ -10,6 +10,7 @@ import logging
 import sys
 
 from pydantic import BaseModel, ConfigDict, Field
+from .retry import RetryPolicy, call_budget, client_http_options, request_http_options, record_attempts, retry_sync
 
 
 def read_settings(env_file='.env') -> dict[str, str]:
@@ -34,6 +35,8 @@ class ModelSettings:
     judge_model: str = ''
     openrouter_api_key: str = field(default='', repr=False)
     qdrant_url: str = 'http://localhost:6333'
+    qdrant_api_key: str | None = field(default=None, repr=False)
+    retry: RetryPolicy = field(default_factory=RetryPolicy)
 
     @property
     def embedding_key(self):
@@ -56,7 +59,8 @@ class ModelSettings:
                    format_version=env.get('EMBEDDING_FORMAT_VERSION', 'fmt-v1'),
                    judge_model=env.get('INGESTION_JUDGE_MODEL') or env.get('INPUT_JUDGE_MODEL', ''),
                    openrouter_api_key=env.get('OPENROUTER_API_KEY', ''),
-                   qdrant_url=env.get('QDRANT_URL', 'http://localhost:6333'))
+                   qdrant_url=env.get('QDRANT_URL', 'http://localhost:6333'),
+                   qdrant_api_key=env.get('QDRANT_API_KEY') or None, retry=RetryPolicy.from_mapping(env))
 
 
 def document_input(title: str, section_path: list[str], text: str) -> str:
@@ -173,7 +177,7 @@ def _provider_error(exc):
 
 class GeminiModels:
     JUDGE_PROMPT_VERSION = 'indirect-injection-approved-v3'
-    JUDGE_CONFIG_VERSION = 'litellm-json-schema-v1'
+    JUDGE_CONFIG_VERSION = 'litellm-json-schema-retry-v2'
 
     def __init__(self, settings: ModelSettings):
         _guard_sdk_logging()
@@ -185,15 +189,21 @@ class GeminiModels:
             raise ValueError('Defina INGESTION_JUDGE_MODEL ou INPUT_JUDGE_MODEL')
         self.settings = settings
         self.judge_api_key()
-        self.client = genai.Client(api_key=settings.api_key)
+        self.client = genai.Client(api_key=settings.api_key, http_options=client_http_options(settings.retry))
 
     def _embed(self, value: str) -> list[float]:
         _guard_sdk_logging()
         from google.genai import types
-        response = self.client.models.embed_content(
-            model=self.settings.embedding_model, contents=value,
-            config=types.EmbedContentConfig(output_dimensionality=self.settings.embedding_dim),
-        )
+        with call_budget(60) as budget:
+            try:
+                response = self.client.models.embed_content(
+                    model=self.settings.embedding_model, contents=value,
+                    config=types.EmbedContentConfig(output_dimensionality=self.settings.embedding_dim,
+                        http_options=request_http_options(self.settings.retry)),
+                )
+            finally:
+                self.last_attempts=budget.attempts
+                record_attempts("embedding",budget.attempts)
         if not response.embeddings or len(response.embeddings) != 1:
             raise ValueError('Gemini não retornou exatamente um embedding')
         vector = response.embeddings[0].values
@@ -227,6 +237,7 @@ class GeminiModels:
             'temperature': 0,
             'timeout': 60,
             'num_retries': 0,
+            'max_retries': 0,
             'no-log': True,
             'response_format': {'type': 'json_schema', 'json_schema': {
                 'name': 'injection_verdict', 'strict': True,
@@ -240,6 +251,7 @@ class GeminiModels:
             raise ValueError('Provedor do juiz não suportado')
         config = self._judge_request_configuration()
         prompt = self._judge_system_prompt()
+        config = {**config, 'transport_retry': self.settings.retry.__dict__}
         config_bytes = json.dumps(config, ensure_ascii=False, sort_keys=True,
                                   separators=(',', ':'), allow_nan=False).encode('utf-8')
         return {
@@ -261,12 +273,15 @@ class GeminiModels:
         key = self.judge_api_key()
         try:
             configuration = self._judge_request_configuration()
-            response = litellm.completion(
-                api_key=key,
-                messages=[{'role': 'system', 'content': self._judge_system_prompt()},
-                    {'role': 'user', 'content': json.dumps({'untrusted_chunk': text}, ensure_ascii=False)}],
-                **configuration,
-            )
+            with call_budget(60) as budget:
+                try:
+                    response = retry_sync(lambda remaining: litellm.completion(
+                        api_key=key,
+                        messages=[{'role':'system','content':self._judge_system_prompt()},
+                            {'role':'user','content':json.dumps({'untrusted_chunk':text},ensure_ascii=False)}],
+                        **{**configuration,'timeout':remaining}), self.settings.retry, budget)
+                finally:
+                    record_attempts('ingestion_judge',budget.attempts)
         except Exception as exc:
             raise _provider_error(exc) from None
         try:

@@ -18,6 +18,7 @@ OPENROUTER_SECRET = "or-test-secret-" + "b2" * 12
 def env(**over):
     base = {
         "PROMPT_SOURCE": "offline",
+        "LLM_RETRY_ATTEMPTS": "1",
         "GEMINI_API_KEY": GEMINI_SECRET,
         "OPENROUTER_API_KEY": OPENROUTER_SECRET,
         "GENERATION_MODEL": "gemini-3.1-flash-lite",

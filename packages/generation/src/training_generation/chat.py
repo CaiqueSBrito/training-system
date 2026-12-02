@@ -260,10 +260,15 @@ class ChatPipeline:
     async def run(self,owner_id,session_id,message,*,document_version_ids,section_prefix=(),count=5):
         # ContextVar é copiada por asyncio.to_thread, isolada por execução e
         # restaurada mesmo no cancelamento; nenhum callback global por provider.
+        from training_llm.retry import turn_budget
         token = _EXECUTION_PROGRESS.set(self.stage_progress)
         try:
-            return await self._run(owner_id,session_id,message,document_version_ids=document_version_ids,
-                                   section_prefix=section_prefix,count=count)
+            with turn_budget(getattr(self.generation.settings,"turn_timeout_seconds",180.0)) as attempts:
+                try:
+                    return await self._run(owner_id,session_id,message,document_version_ids=document_version_ids,
+                                           section_prefix=section_prefix,count=count)
+                finally:
+                    self.last_execution["provider_attempts"]=attempts
         finally:
             _EXECUTION_PROGRESS.reset(token)
 

@@ -62,9 +62,10 @@ def main(argv=None):
         processor=IndexingPipeline.from_env(args.env_file)
         from google import genai
         from google.genai import types
+        from training_llm.retry import client_http_options
         processor.model_client.client.close()
         processor.model_client.client=genai.Client(api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)))
+            http_options=client_http_options(settings.retry,settings.timeout_seconds))
         admission=RequestAdmission(args.request_interval,args.max_model_calls)
         provider=TracerProvider()
         generation=GenerationService(settings,tracer_provider=provider)
