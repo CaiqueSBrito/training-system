@@ -2,6 +2,12 @@
 
 Entrada mais recente no topo. Cada entrada: data, o que foi feito, estado do validador, próximo passo e pendências com o humano.
 
+## 2026-12-02 — loop autônomo mantido e revisão OWASP depois do deploy pronto
+
+- Instrução literal do humano: "continue as implementações em loop, como anteriormente, de forma autônoma, após o deploy estar pronto, faça uma revisão de segurança com base na OWASP".
+- Efeito: a delegação de 2026-12-01 continua valendo. Quando T-033 a T-035 estiverem concluídas, o orquestrador abre uma tarefa de revisão de segurança somente leitura cobrindo OWASP Top 10 (2025), OWASP ASVS 5.0 nível 2 e OWASP Top 10 para aplicações LLM (2025), executada por revisor que não construiu o código, com achados corrigidos pelos papéis donos antes do aceite final.
+- Em andamento: T-028 R4, T-030 correções (reprovada por openai e `seguranca-llm`), T-031 telas, T-032 em revisão google, T-037 (`GET /auth/csrf`), T-038 (vizinhos da subseção, depois da T-036 Falhou em context_recall).
+
 ## 2026-12-01 — consolidação da governança: quatro mudanças arquivadas, duas bloqueadas
 
 - G4 registrado por delegação do humano (2026-12-01, frase literal na entrada seguinte), em cada tarefa, só onde a última evidência de todos os requisitos é Passou/Não se aplica com arquivo e há revisão de outro provedor aprovada; nenhum aceite atribuído ao humano para itens específicos.
