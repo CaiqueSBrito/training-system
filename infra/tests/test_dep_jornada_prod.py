@@ -345,7 +345,7 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
     env = sample_prod_env(**env_overrides)
     env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
 
-    user_email = f"jornada.{uuid4().hex[:10]}@example.invalid"
+    user_email = f"jornada.{uuid4().hex[:10]}@example.com"
     user_password = f"JornadaProd#{uuid4().hex[:12]}!9"
     session_id = f"sess-jornada-{uuid4().hex[:10]}"
 
