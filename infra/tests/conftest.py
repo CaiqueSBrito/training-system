@@ -77,7 +77,7 @@ def sample_prod_env(**overrides: str | None) -> dict[str, str]:
         "CHAT_MAX_INPUT_CHARS": "4000",
         "CHAT_MAX_ITEMS": "10",
         "API_ATTEMPT_KEY_SECRET": "test-attempt-secret-synthetic-06",
-        "API_CSRF_SECRET": "test-csrf-secret-synthetic-07",
+        "API_CSRF_SECRET": "test-csrf-secret-synthetic-07-32bytes",
         "API_COOKIE_SECURE": "true",
         "API_DOCS_ENABLED": "false",
         "API_PASSWORD_HASH_CONCURRENCY": "2",
