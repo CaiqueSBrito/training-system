@@ -93,3 +93,25 @@ teste e BGE real; não é prova de embedding Gemini real.
 
 Fontes primárias: [BGE](https://huggingface.co/BAAI/bge-reranker-v2-m3),
 [Qdrant hybrid queries](https://qdrant.tech/documentation/search/hybrid-queries/).
+
+RAG-REC-005: em consulta, E7 acrescenta um salto de vizinhança a partir dos selecionados
+revalidados: anterior e seguinte na ordem de leitura, com versão idêntica e caminhos canônicos iguais ou um prefixo do outro (por
+componentes completos); seções irmãs não entram apenas por compartilhar um ancestral.
+A adjacência é determinada antes de excluir chunks usados ou revogados; não pula esses
+chunks para buscar um substituto distante. Os selecionados mantêm prioridade e ordem;
+os vizinhos vêm depois, deduplicados, até `top_n`. A expansão consulta Qdrant mesmo quando
+o vizinho ficou fora dos candidatos da busca e passa pela barreira `authorize_points`.
+
+`RetrievalSettings.context_token_budget` (padrão 8192) limita o contexto serializado completo
+em consulta, incluindo metadados e referências, pelo estimador de ingestão `utf8-4-v1`
+(ceil de bytes UTF-8 / 4). Não é a contagem exata do tokenizer Gemini. Chunks inteiros que
+não cabem são omitidos, sem truncar citações; cobertura mantém sua lógica existente.
+O orçamento de itens de geração continua `count`, distribuído pelas mesmas quotas.
+
+Os scores e o corte originais permanecem no `RetrievalRunRecord`; vizinhos não ranqueados
+são registrados com score ausente. O contrato atual não tem motivo de inclusão: inferir
+vizinhança por score abaixo do corte/ausente não distingue todos os casos. E7 registra os
+pares exatos `{chunk_id, seed_chunk_id}` em `training.neighbor_sources` (JSON), os IDs
+em `training.neighbor_chunk_ids`/`training.neighbor_seed_ids` e o ID da execução em
+`training.retrieval_run_id`. Esses dados exigem um coletor OpenTelemetry ativo; não se
+alega persistência de origem no Postgres nem trace remoto quando Langfuse está desligado.

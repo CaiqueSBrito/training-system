@@ -236,10 +236,33 @@ def test_real_cpu_crossencoder_calibration_separate_dataset(engine, corpus):
     assert scores[0] > manifest['cutoff'] > scores[1]
     assert manifest['status'] == 'Passou'
     assert manifest['dataset_id'] != 'ressalvas-1.0.1'
-    result=service(engine,corpus,reranker).retrieve('owner',PLAN,QUERY,scope(corpus),8)
-    assert result.context is not None
-    assert result.run.cutoff==manifest['cutoff']
-    assert all(c.rerank_score>manifest['cutoff'] for c in result.run.candidates if c.selected)
+    # T-038: selected neighbors may be below the unchanged calibrated cutoff.
+    # Capture the actual E7 origin pairs rather than infer origin from missing scores.
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    exporter=InMemorySpanExporter()
+    provider=TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    svc=service(engine,corpus,reranker)
+    svc.tracer_provider=provider
+    try:
+        result=svc.retrieve('owner',PLAN,QUERY,scope(corpus),8)
+        assert result.context is not None
+        assert result.run.cutoff==manifest['cutoff']
+        span=next(s for s in exporter.get_finished_spans() if s.name=='E7_context')
+        assert span.attributes['training.retrieval_run_id']==result.run.retrieval_run_id
+        neighbors=json.loads(span.attributes['training.neighbor_sources'])
+        neighbor_ids={source['chunk_id'] for source in neighbors}
+        selected={c.chunk_id:c for c in result.run.candidates if c.selected}
+        assert neighbor_ids<=selected.keys()
+        assert all(c.rerank_score is not None and c.rerank_score>manifest['cutoff']
+                   for cid,c in selected.items() if cid not in neighbor_ids)
+        assert all(source['seed_chunk_id'] in selected
+                   and selected[source['seed_chunk_id']].rerank_score>manifest['cutoff']
+                   for source in neighbors)
+    finally:
+        provider.shutdown()
 
 
 @pytest.fixture

@@ -1,0 +1,49 @@
+........F.....F.....                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_real_cpu_crossencoder_calibration_separate_dataset ____________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_d3f5e5ea2a074616a404dc7fba209da7)
+corpus = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7b0502906510>, processor=<training_ingestion.inde...nEnergia\n\nAs mitocôndrias produzem ATP pela respiração celular.', injection_flagged=False, injection_reason=None)])])
+
+    def test_real_cpu_crossencoder_calibration_separate_dataset(engine, corpus):
+        from training_retrieval.reranker import CALIBRATION_PAIRS
+        path = Path(__file__).parents[1] / 'calibration' / 'bge-v1.json'
+        manifest = json.loads(path.read_text())
+        reranker = LocalReranker(path)
+        chunks = [ChunkRecord(chunk_id=f'real-{i}',document_version_id='real-version',chunker_version='real-v1',
+                              start_offset=0,end_offset=len(p['passage']),text=p['passage'])
+                  for i,p in enumerate(CALIBRATION_PAIRS[:2])]
+        scores = reranker.score([CALIBRATION_PAIRS[0]['query']], chunks)
+        assert scores[0] > manifest['cutoff'] > scores[1]
+        assert manifest['status'] == 'Passou'
+        assert manifest['dataset_id'] != 'ressalvas-1.0.1'
+        result=service(engine,corpus,reranker).retrieve('owner',PLAN,QUERY,scope(corpus),8)
+        assert result.context is not None
+        assert result.run.cutoff==manifest['cutoff']
+>       assert all(c.rerank_score>manifest['cutoff'] for c in result.run.candidates if c.selected)
+E       assert False
+E        +  where False = all(<generator object test_real_cpu_crossencoder_calibration_separate_dataset.<locals>.<genexpr> at 0x7b037fdc4d60>)
+
+packages/retrieval/tests/test_retrieval.py:242: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 16691.25it/s]
+------------------------------ Captured log call -------------------------------
+WARNING  huggingface_hub.utils._http:_http.py:993 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+___________ test_RAG_REC_005_sibling_with_common_parent_is_excluded ____________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_8dcf3be3380b4afabc28309304fbbf6a)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7b037c7bdcd0>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+
+    def test_RAG_REC_005_sibling_with_common_parent_is_excluded(engine, neighbors):
+        seed = neighbors.group[-1]
+        position = next(i for i, c in enumerate(neighbors.ordered) if c.chunk_id == seed.chunk_id)
+>       sibling = neighbors.ordered[position + 1]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+packages/retrieval/tests/test_vizinhos_prefixo.py:54: IndexError
+=========================== short test summary info ============================
+FAILED packages/retrieval/tests/test_retrieval.py::test_real_cpu_crossencoder_calibration_separate_dataset
+FAILED packages/retrieval/tests/test_vizinhos_prefixo.py::test_RAG_REC_005_sibling_with_common_parent_is_excluded
+2 failed, 18 passed in 28.83s

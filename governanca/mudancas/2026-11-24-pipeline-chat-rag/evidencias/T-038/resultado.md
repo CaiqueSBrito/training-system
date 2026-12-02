@@ -1,6 +1,33 @@
 # T-038 — vizinhos imediatos em consulta
 
-**RAG-REC-005 (testes): Passou. Comparação RAGAS: Bloqueado.** A prova de qualidade e o desbloqueio da T-036 não foram concluídos. Nenhum commit, alteração de contrato, dataset, juiz, limiar, corte ou arquivo de evals foi feito.
+## Atualização — caminhos canônicos por prefixo (dispatch ctx_d2f49364247c)
+
+**Casos de prefixo e irmã: Passou. Suíte integral desta retomada: Falhou (histórico preservado); complemento focal: Passou. RAGAS: Bloqueado**, sem nova execução nesta retomada, conforme ordem expressa.
+
+O delta revisado autoriza caminhos iguais ou um prefixo do outro por componentes completos, nos dois sentidos, sempre na mesma versão. Compartilhar apenas um ancestral não libera seções irmãs. `_expand_neighbors` passou a aplicar essa relação; autorização, orçamento, deduplicação, ordem dos selecionados e corte calibrado permanecem iguais. README atualizado.
+
+Os casos novos foram escritos em `packages/retrieval/tests/test_vizinhos_prefixo.py` antes da alteração de produto. Dois casos exercitam pai → filho e filho → pai usando os offsets reais 1252–1852 e 1852–1946 do documento de referência; ambos **Passou** na suíte. O terceiro verifica seções irmãs com o mesmo pai. PostgreSQL/Qdrant descartáveis, parser, juiz de injeção e barreira de autorização reais; somente embedding/reranker são dublês nesses casos.
+
+A única execução integral `uv run pytest packages/retrieval -q` terminou **Falhou — 18 passed, 2 failed em 28.83s**, preservada em `pytest-prefixo.txt`:
+
+- `test_real_cpu_crossencoder_calibration_separate_dataset`: a asserção antiga exigia todos os selecionados acima do corte, incompatível com a inclusão de vizinhos abaixo dele.
+- Caso novo de irmã: **Falhou** por fixture insuficiente; o último chunk já continha o fim do documento e não havia sucessor. Corrigido com duas subseções longas que produzem chunks adjacentes separados.
+
+Autorização explícita do coordenador `msg_e9da2bf82ce5` (resposta a `msg_cf4918d93c57`), por delegação do humano, permitiu ajustar somente a asserção do caso antigo e rodar somente os dois focais. A captura OpenTelemetry real em memória permite exigir que cada selecionado fora dos pares de vizinhança tenha score acima do corte e que cada vizinho tenha origem em um selecionado acima do corte. A calibração e os demais casos do arquivo permaneceram intactos. Caminho, tarefa dona **T-018**, autorização, diff e hashes SHA-256 antigo/novo estão em `alteracao-caso.txt`.
+
+Comando complementar autorizado:
+
+```bash
+uv run pytest packages/retrieval/tests/test_retrieval.py::test_real_cpu_crossencoder_calibration_separate_dataset packages/retrieval/tests/test_vizinhos_prefixo.py::test_RAG_REC_005_sibling_with_common_parent_is_excluded -q
+```
+
+Resultado **Passou — 2 passed in 13.39s**, em `pytest-prefixo-focais.txt`. A suíte integral **não** foi repetida e sua falha histórica não foi convertida em aprovação integral. `uv run validar-governanca`: **Passou**, em `validador-prefixo.txt`; `git diff --check -- packages/retrieval`: **Passou**.
+
+O impedimento semântico identificado na primeira entrega foi resolvido pela nova decisão do delta e comprovado nos dois sentidos pelos testes. Não se afirma melhora de recall RAGAS: o limite OpenRouter continua pendente do humano e nenhuma avaliação foi executada nesta retomada. Não houve commit nem alteração de contratos, lineage, evals, dataset, juiz ou limiares. Revisão independente e G4 continuam pendentes.
+
+`snapshot-prefixo.json` e `artefatos-prefixo-sha256.txt` descrevem esta versão. `snapshot.json` e a seção abaixo preservam o histórico da primeira entrega, incluindo seu diagnóstico e suas pendências à época; a decisão semântica pendente naquele momento já foi atendida nesta atualização.
+
+**Primeira entrega — RAG-REC-005 (testes): Passou. Comparação RAGAS: Bloqueado.** A prova de qualidade e o desbloqueio da T-036 não foram concluídos. Nenhum commit, alteração de contrato, dataset, juiz, limiar, corte ou arquivo de evals foi feito.
 
 ## Implementação e casos primeiro
 

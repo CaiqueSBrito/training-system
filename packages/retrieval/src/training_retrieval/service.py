@@ -14,6 +14,7 @@ from training_contracts.agentes import SearchPlan, Classification
 from training_contracts.comum import RetrievalMode
 from training_contracts.geracao import NumberedContext, ContextChunk
 from training_contracts.linhagem import ChunkRecord, RetrievalRunRecord, RetrievalCandidate
+from training_ingestion import count_tokens
 from training_ingestion.indexing import bm25_document
 from training_ingestion.retrieval.eligibility import authorize_points, EligibilityUnavailable
 from training_lineage.tables import document_version, chunk, canonical_text, canonical_span
@@ -36,12 +37,15 @@ class RetrievalUnavailable(RuntimeError):
 class RetrievalSettings:
     candidate_limit: int = 50
     top_n: int = 5
+    context_token_budget: int = 8192
 
     def __post_init__(self):
         if type(self.candidate_limit) is not int or not 30 <= self.candidate_limit <= 50:
             raise ValueError('candidate_limit must be 30..50')
         if type(self.top_n) is not int or not 1 <= self.top_n <= self.candidate_limit:
             raise ValueError('top_n must be 1..candidate_limit')
+        if type(self.context_token_budget) is not int or self.context_token_budget < 1:
+            raise ValueError('context_token_budget must be a positive integer')
 
 
 @dataclass(frozen=True)
@@ -175,6 +179,69 @@ class RetrievalService:
             models.FieldCondition(key='chunk_id',match=models.MatchAny(any=[r['chunk_id'] for r in rows])),
         ])
 
+    @staticmethod
+    def _context(chunks):
+        return NumberedContext(chunks=[ContextChunk(ref=f'C{i}',chunk_id=c.chunk_id,page=c.page,
+            section_path=c.section_path,text=c.text) for i,c in enumerate(chunks,1)]) if chunks else None
+
+    def _fits_context(self, chunks):
+        # Same versioned UTF-8 estimator as ingestion, including references/metadata.
+        context = self._context(chunks)
+        return context is None or count_tokens(context.model_dump_json()) <= self.settings.context_token_budget
+
+    def _expand_neighbors(self, owner_id, scope, rows, selected, used):
+        """One hop from the original seeds; metadata nominates, PG authorizes text.
+
+        Adjacency is measured before excluding used or unauthorized chunks: never
+        jump over a revoked chunk, another subsection, or a version boundary.
+        """
+        seeds=[]
+        for candidate in selected:
+            if self._fits_context([*seeds,candidate]):
+                seeds.append(candidate)
+        selected=list(seeds)
+        selected_ids={c.chunk_id for c in selected}
+        positions={r['chunk_id']:i for i,r in enumerate(rows)}
+        neighbor_ids=[]
+        origins={}
+        for seed in seeds:
+            position=positions[seed.chunk_id]
+            for adjacent in (position-1,position+1):
+                if not 0 <= adjacent < len(rows): continue
+                row=rows[adjacent]
+                cid=row['chunk_id']
+                path=list(row['section_path'])
+                # Compare complete path components, never a shared ancestor alone.
+                same_section=(path[:len(seed.section_path)]==seed.section_path
+                              or seed.section_path[:len(path)]==path)
+                if (row['document_version_id']==seed.document_version_id
+                        and same_section
+                        and cid not in selected_ids and cid not in used and cid not in neighbor_ids):
+                    neighbor_ids.append(cid)
+                    origins[cid]=seed.chunk_id
+        if not neighbor_ids or len(selected)>=self.settings.top_n:
+            return selected,[],[]
+        neighbor_set=set(neighbor_ids)
+        neighbor_rows=[r for r in rows if r['chunk_id'] in neighbor_set]
+        try:
+            proposed=[];offset=None
+            while True:
+                page,offset=self.index.client.scroll(self.index.collection_name,
+                    scroll_filter=self._filter(owner_id,scope,neighbor_rows),limit=128,
+                    offset=offset,with_payload=True,with_vectors=False)
+                proposed.extend(page)
+                if offset is None: break
+        except Exception:
+            raise RetrievalUnavailable('Falha na recuperação de vizinhos') from None
+        authorized={c.chunk_id:c for c in authorize_points(self.engine,self.index,owner_id,proposed)}
+        added=[]
+        for cid in neighbor_ids:
+            candidate=authorized.get(cid)
+            if candidate is not None and self._fits_context([*selected,candidate]):
+                selected.append(candidate);added.append(candidate)
+                if len(selected)>=self.settings.top_n: break
+        return selected,added,[{'chunk_id':c.chunk_id,'seed_chunk_id':origins[c.chunk_id]} for c in added]
+
     def retrieve(self, owner_id, plan, classification, scope, count):
         if not isinstance(owner_id,str) or not owner_id.strip(): raise ValueError('owner_id required')
         if type(count) is not int or not 1 <= count <= 20: raise ValueError('count must be 1..20')
@@ -266,6 +333,16 @@ class RetrievalService:
             refreshed = authorize_points(self.engine,self.index,owner_id,refresh_points)
             refreshed_ids={c.chunk_id for c in refreshed}
             selected=[c for c in selected if c.chunk_id in refreshed_ids]
+            if mode is RetrievalMode.CONSULTA:
+                selected,neighbors,neighbor_sources=self._expand_neighbors(owner_id,scope,full_rows,selected,used)
+                context_span.set_attribute('training.neighbor_sources',json.dumps(neighbor_sources,separators=(',',':')))
+                context_span.set_attribute('training.neighbor_chunk_ids',[c.chunk_id for c in neighbors])
+                context_span.set_attribute('training.neighbor_seed_ids',[source['seed_chunk_id'] for source in neighbor_sources])
+                context_span.set_attribute('training.context_token_budget',self.settings.context_token_budget)
+                known={c.chunk_id for c in candidates}
+                for neighbor in neighbors:
+                    if neighbor.chunk_id not in known:
+                        candidates.append(neighbor);scores.append(None);known.add(neighbor.chunk_id)
             allocations=[]
             if mode is RetrievalMode.COBERTURA:
                 sections=canonical_sections(self.engine,owner_id,scope,refreshed)
@@ -294,9 +371,13 @@ class RetrievalService:
             selected_ids={c.chunk_id for c in selected}
             continuation={'version':1,'binding':binding,'used_chunk_ids':sorted(used|selected_ids),
                           'remaining':len((set(c.chunk_id for c in eligible)&refreshed_ids)-selected_ids)}
-            context=NumberedContext(chunks=[ContextChunk(ref=f'C{i}',chunk_id=c.chunk_id,page=c.page,
-                        section_path=c.section_path,text=c.text) for i,c in enumerate(selected,1)]) if selected else None
+            context=self._context(selected)
+            context_span.set_attribute('training.context_tokens',count_tokens(context.model_dump_json()) if context else 0)
+            candidate_scores={c.chunk_id:s for c,s in zip(candidates,scores)}
+            ordered_candidates=[*selected,*(c for c in candidates if c.chunk_id not in selected_ids)]
             run=RetrievalRunRecord(retrieval_run_id='retrieval-'+uuid4().hex,chat_turn_id=self.chat_turn_id,modo=mode,
                 cutoff=cutoff,candidates=[RetrievalCandidate(chunk_id=c.chunk_id,rrf_score=rrf.get(c.chunk_id),
-                    rerank_score=float(s) if s is not None else None,selected=c.chunk_id in selected_ids) for c,s in zip(candidates,scores)])
+                    rerank_score=float(candidate_scores[c.chunk_id]) if candidate_scores[c.chunk_id] is not None else None,
+                    selected=c.chunk_id in selected_ids) for c in ordered_candidates])
+            context_span.set_attribute('training.retrieval_run_id',run.retrieval_run_id)
             return RetrievalResult(context,selected,run,allocations,continuation)

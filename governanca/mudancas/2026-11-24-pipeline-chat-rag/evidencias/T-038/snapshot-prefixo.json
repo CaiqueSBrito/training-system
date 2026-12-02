@@ -1,0 +1,11 @@
+{
+  "packages/retrieval/src/training_retrieval/service.py": "c2d011c47ca7fc3c5ccb49598de596992e482ef5adb3cac1062eccdf6e2400e3",
+  "packages/retrieval/README.md": "2238f4573bf322870fe1c459ca5795433ef8727b733a338cc9a7a3454bd950d0",
+  "packages/retrieval/tests/test_vizinhos_subsecao.py": "5bbfd2e4971230ce9cb65248aa1269047b6be3af1c0049337f1168ea99fc2994",
+  "packages/retrieval/tests/test_vizinhos_prefixo.py": "6c667adc898fe75e3487fc1056931b385e6ac8e1035acce53b237adefcf1b1cb",
+  "packages/retrieval/tests/test_vizinhos_observabilidade.py": "87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2",
+  "packages/retrieval/tests/test_retrieval.py": "7610f1de1ed470b936f928be7073b01cc22aa9e2c01130f5cabb6ebfb5262905",
+  "packages/retrieval/calibration/bge-v1.json": "f824b7e67c06fba2110a184569daf40617ca5c316eccab413c9f20ce2923d9e2",
+  "evals/runner_ressalvas.py": "c5122612fefaf1b4bfb59f946ce438b251023fa0694c4a2a280bf3174ce6ed68",
+  "governanca/mudancas/2026-11-24-pipeline-chat-rag/delta.md": "17dd1a912bb182a24f3eba163a445fccb826aca070d567bc6ba73edbe422de36"
+}
