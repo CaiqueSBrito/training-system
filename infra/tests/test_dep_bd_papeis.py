@@ -100,14 +100,23 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
     mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
 
     with disposable_compose_project("dep-bd-papeis", env_file) as project:
-        up = run_compose(
+        pg_up = run_compose(
             env_file,
-            ["up", "--abort-on-container-exit", "--exit-code-from", "migrate", "migrate"],
+            ["up", "-d", "--wait", "app-postgres"],
             project=project,
             check=False,
-            timeout=240,
+            timeout=180,
         )
-        assert up.returncode == 0, f"migrate falhou:\nSTDOUT:\n{up.stdout}\nSTDERR:\n{up.stderr}"
+        assert pg_up.returncode == 0, f"app-postgres falhou:\nSTDOUT:\n{pg_up.stdout}\nSTDERR:\n{pg_up.stderr}"
+
+        mig = run_compose(
+            env_file,
+            ["run", "--rm", "--no-deps", "migrate"],
+            project=project,
+            check=False,
+            timeout=180,
+        )
+        assert mig.returncode == 0, f"migrate falhou:\nSTDOUT:\n{mig.stdout}\nSTDERR:\n{mig.stderr}"
 
         # 1. Sondas negativas como papel de execução (todas devem falhar com SQLSTATE 42501)
         forbidden_probes = {

@@ -176,14 +176,23 @@ def test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero(tmp_path: Path) ->
     env_file = write_env_file(tmp_path, env)
 
     with disposable_compose_project("dep-top-mig", env_file) as project:
-        up = run_compose(
+        pg_up = run_compose(
             env_file,
-            ["up", "--abort-on-container-exit", "--exit-code-from", "migrate", "migrate"],
+            ["up", "-d", "--wait", "app-postgres"],
             project=project,
             check=False,
-            timeout=240,
+            timeout=180,
         )
-        assert up.returncode == 0, f"migrate falhou (exit {up.returncode}):\nSTDOUT:\n{up.stdout}\nSTDERR:\n{up.stderr}"
+        assert pg_up.returncode == 0, f"app-postgres falhou:\nSTDOUT:\n{pg_up.stdout}\nSTDERR:\n{pg_up.stderr}"
+
+        mig = run_compose(
+            env_file,
+            ["run", "--rm", "--no-deps", "migrate"],
+            project=project,
+            check=False,
+            timeout=180,
+        )
+        assert mig.returncode == 0, f"migrate falhou (exit {mig.returncode}):\nSTDOUT:\n{mig.stdout}\nSTDERR:\n{mig.stderr}"
 
         rev_proc = run_compose(
             env_file,

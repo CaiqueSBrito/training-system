@@ -183,7 +183,7 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
 
         mig_a = run_compose(
             env_file,
-            ["up", "--abort-on-container-exit", "--exit-code-from", "migrate", "migrate"],
+            ["run", "--rm", "--no-deps", "migrate"],
             project=project_a,
             check=False,
             timeout=180,
@@ -235,23 +235,46 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
         )
         assert bkp.returncode == 0, f"Serviço backup falhou:\nSTDOUT:\n{bkp.stdout}\nSTDERR:\n{bkp.stderr}"
 
-    # Pilha A já foi destruída (`down -v`); confere os artefatos gerados em disco
-    subdirs = [p for p in backup_root.iterdir() if p.is_dir()]
-    assert len(subdirs) == 1, f"Esperado 1 diretório de backup em {backup_root}, encontrados: {subdirs}"
-    backup_dir = subdirs[0]
-
-    pg_dump = backup_dir / "app-postgres.dump"
-    manifest_path = backup_dir / "manifest.json"
-    snapshots = [p for p in backup_dir.rglob("*.snapshot") if p.is_file() and p.stat().st_size > 0]
-    assert pg_dump.is_file() and pg_dump.stat().st_size > 0, "app-postgres.dump ausente ou vazio"
-    assert manifest_path.is_file() and manifest_path.stat().st_size > 0, "manifest.json ausente ou vazio"
-    assert snapshots, f"Nenhum snapshot do Qdrant (*.snapshot) gerado em {backup_dir}"
-
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest_text = json.dumps(manifest)
-    assert _sha256_file(pg_dump) in manifest_text, "SHA-256 de app-postgres.dump ausente ou divergente no manifest.json"
-    for snap in snapshots:
-        assert _sha256_file(snap) in manifest_text, f"SHA-256 de {snap.name} ausente ou divergente no manifest.json"
+    # Pilha A já foi destruída (`down -v`); confere os artefatos e permissões 0700/0600 sob USER 70:70 (:ro)
+    audit_backup_sh = (
+        "set -eu; "
+        "dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); "
+        "test \"$(printf '%s\\n' \"$dirs\" | grep -c .)\" -eq 1; "
+        "d=\"$dirs\"; "
+        "test \"$(stat -c '%a' \"$d\")\" = '700'; "
+        "test -s \"$d/app-postgres.dump\" && test \"$(stat -c '%a' \"$d/app-postgres.dump\")\" = '600'; "
+        "test -s \"$d/manifest.json\" && test \"$(stat -c '%a' \"$d/manifest.json\")\" = '600'; "
+        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot'); "
+        "test -n \"$snaps\"; "
+        "for f in \"$d/app-postgres.dump\" $snaps; do "
+        "  test -s \"$f\" && test \"$(stat -c '%a' \"$f\")\" = '600'; "
+        "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
+        "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
+        "done; "
+        "basename \"$d\""
+    )
+    with disposable_compose_project("dep-bkp-audit", env_file, profiles=("ops",)) as project_audit:
+        audit = run_compose(
+            env_file,
+            [
+                "run",
+                "--rm",
+                "--no-deps",
+                "-v",
+                f"{backup_root}:/backup:ro",
+                "--entrypoint",
+                "sh",
+                "backup",
+                "-c",
+                audit_backup_sh,
+            ],
+            project=project_audit,
+            profiles=("ops",),
+            check=False,
+            timeout=60,
+        )
+    assert audit.returncode == 0, f"Auditoria de backup (0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
+    backup_dir_name = audit.stdout.strip().splitlines()[-1]
 
     # --- Pilha B: nova e vazia; restaura via serviço backup (`restaurar.sh`) + `migrate` e confere os dados ---
     with disposable_compose_project("dep-bkp-dst", env_file, profiles=("ops",)) as project_b:
@@ -273,7 +296,7 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
                 f"{backup_root}:/backup:ro",
                 "backup",
                 "restaurar.sh",
-                f"/backup/{backup_dir.name}",
+                f"/backup/{backup_dir_name}",
             ],
             project=project_b,
             profiles=("ops",),
@@ -286,7 +309,7 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
 
         mig_b = run_compose(
             env_file,
-            ["up", "--abort-on-container-exit", "--exit-code-from", "migrate", "migrate"],
+            ["run", "--rm", "--no-deps", "migrate"],
             project=project_b,
             check=False,
             timeout=180,
