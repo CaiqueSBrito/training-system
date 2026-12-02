@@ -1,0 +1,18 @@
+{
+  "apps/api/tests/test_api_chat_review_r5.py": "15e535411b4d520e8e2c1d187d2ac0fde1c74dbab7abf7f50ee6e6aba31629d2",
+  "apps/api/tests/api_chat_support.py": "3a716b897b4a24b5d30138f61b0ea056aa16cf0fe549abafde5d1a877e8a30e1",
+  "apps/api/tests/conftest.py": "c770ed17b86b91d3c32a872a14b1c859420b01b33883c228a67429cd78e8c4d5",
+  "apps/api/src/training_api/__init__.py": "bb4dd03c2981c384ffeafbac4612bd2a0dd21bfe646172b1d8c34febf9762d43",
+  "apps/api/src/training_api/app.py": "62e96c4d1dd641d3bb4d054c336fac57b89726a0f4375b0d4ea75842d597121a",
+  "apps/api/src/training_api/auth.py": "30e17966fb3b19aaa18c23d23b39e583ed2ae0e25d82d816729ef3e809e3c462",
+  "apps/api/src/training_api/browser.py": "696f522b9ae91ebdd0ebc23837fd355ece671b4b4925d0e3fe29de39f0411590",
+  "apps/api/src/training_api/chat_body.py": "33981f209794fca11989df2fc583235b36d57db733344482367d33e218f57e3c",
+  "apps/api/src/training_api/chat_execution.py": "022d84d21b45269450d442255af0b0fdf707fefdda56d60c1f785b28ddb31d0e",
+  "apps/api/src/training_api/chat_routes.py": "a2520879a485526feb364a91df5f8e30b1997020a2d9ae2a2118eb1ad9837e10",
+  "apps/api/src/training_api/chat_runtime.py": "cd83ed94274aa7ae0ad08dad4c763fd3d9d3eca40677abe0adb733abdd953661",
+  "apps/api/src/training_api/config.py": "a5d7bab78a681a146a13250e1cd5fc328be160d089c9d8a5516b5a3f952b602c",
+  "apps/api/src/training_api/csrf.py": "a214035535e735638c76b5e84fc5681cada83613475adcd85e06f258615e8183",
+  "apps/api/src/training_api/database.py": "477d5d1899660296d813e59e2e1dbf8c72eb9e84f958ce15cc9cdea5904d8614",
+  "apps/api/src/training_api/document_routes.py": "68403ce343545fcc5f9c1606a0550c9cb1d8fc4fc9fa577be39337c23282564c",
+  "apps/api/src/training_api/limits.py": "7c8cb202622467e2a0d457766d9d3a45b34d9995bde8910b289587f2dea2a094"
+}

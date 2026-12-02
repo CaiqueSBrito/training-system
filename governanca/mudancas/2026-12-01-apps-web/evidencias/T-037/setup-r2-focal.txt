@@ -1,0 +1,29 @@
+Diagnóstico focal: uma execução dos dois nós; não substitui a falha histórica.
+Comando: uv run pytest apps/api/tests/test_api_chat_review_r5.py::test_R3_drain_beyond_deadline_logs_and_N5_clears_loop apps/api/tests/test_api_chat_review_r5.py::test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort -rA --tb=long --show-capture=all
+API_ATTEMPT_KEY_SECRET e API_CSRF_SECRET efêmeros, distintos, 64 bytes ASCII; valores não registrados.
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collected 2 items
+
+apps/api/tests/test_api_chat_review_r5.py ..                             [100%]
+
+==================================== PASSES ====================================
+____________ test_R3_drain_beyond_deadline_logs_and_N5_clears_loop _____________
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:68 Chat indisponível categoria=ValueError
+------------------------------ Captured log call -------------------------------
+WARNING  training_api.chat_execution:events.py:89 Drenagem do turno além do prazo configurado
+__________ test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort __________
+------------------------------ Captured log setup ------------------------------
+WARNING  training_api.app:app.py:68 Chat indisponível categoria=ValueError
+=========================== short test summary info ============================
+PASSED apps/api/tests/test_api_chat_review_r5.py::test_R3_drain_beyond_deadline_logs_and_N5_clears_loop
+PASSED apps/api/tests/test_api_chat_review_r5.py::test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort
+============================== 2 passed in 32.08s ==============================
+
+Exit: 0
+Status desta execução: Passou
