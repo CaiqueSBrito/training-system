@@ -1,0 +1,28 @@
+{
+  "profiling_AS_bytes": 68719476736,
+  "model_calls": 0,
+  "profiles": [
+    {
+      "format": ".pdf",
+      "spans": 15,
+      "codepoints": 244,
+      "peak_rss_bytes": 2657189888,
+      "VmPeak_bytes": 14102589440,
+      "VmSize_bytes": 13805461504,
+      "VmHWM_bytes": 2657189888,
+      "VmRSS_bytes": 2511847424,
+      "VmData_bytes": 2809462784
+    },
+    {
+      "format": ".docx",
+      "spans": 11,
+      "codepoints": 159,
+      "peak_rss_bytes": 806338560,
+      "VmPeak_bytes": 4008353792,
+      "VmSize_bytes": 4008353792,
+      "VmHWM_bytes": 807804928,
+      "VmRSS_bytes": 807804928,
+      "VmData_bytes": 1005043712
+    }
+  ]
+}

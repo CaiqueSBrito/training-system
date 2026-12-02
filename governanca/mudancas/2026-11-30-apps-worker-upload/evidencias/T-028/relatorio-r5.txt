@@ -1,0 +1,77 @@
+T-028 R5 — N2/N3 e bloqueantes R4-1/R4-2
+
+Prova focal única: Passou, 297 passed, exit 0, 159,74 s.
+Comando e saída completos em pytest-r5.txt; nenhuma repetição da focal.
+As chaves de modelos ficaram vazias só no processo da prova e HF_HUB_OFFLINE=1;
+.env não alterado. Postgres e Qdrant descartáveis reais; somente APIs externas de
+modelo foram dublês nos testes, como no G3. Nenhuma chamada a Gemini/OpenRouter.
+Docling e seu OCR/modelos locais foram reais nos casos de PDF/DOCX e na calibração.
+
+N2 — Passou
+- Todas as partes não identificadas como mídia entram em max_parte_xml e
+  max_total_xml, independentemente de sufixo .xml/.rels. word/x.bin e partes
+  desconhecidas não escapam mais dos limites.
+- Arquivos com nomes de mídia também contam quando Default/Override do
+  [Content_Types].xml declaram application/xml, text/xml ou +xml. XML principal
+  disfarçado de word/media/disfarce.png não ganha a exceção de imagem.
+- Manifesto lido incrementalmente com Expat, sem árvore, DTD ou entidades. Só
+  guarda nomes/extensões que existem nas candidatas do ZIP já limitado. Manifesto
+  inválido fecha a exceção de mídia: suas partes contam no teto, sem ampliar limite.
+- Novo arquivo packages/contracts/tests/test_documentos_xml_r5.py cobre recusa
+  por parte XML em .bin, imagem declarada XML, extensão desconhecida e soma de
+  partes escondidas, em modo declarado e de descompressão. Regressão dos contratos
+  anteriores de formato/EOCD/mídia também passou. Nenhum teste antigo foi alterado.
+
+N3 — Passou
+- Retorno False de touch encerra imediatamente, sem IngestaoTransitoria.
+- Retorno False de finish também encerra explicitamente, inclusive na condição
+  esgotada. Não altera o pedido pertencente à nova tentativa nem apaga seus bytes.
+- Teste novo cria uma tentativa mais recente do MESMO job em Postgres real durante
+  a fase externa, tanto em falha transitória como em sucesso. A execução antiga
+  retorna sem erro/retry, e a nova conserva state processando, attempt e conteúdo.
+  Também cobre execução esgotada já cercada antes do encerramento.
+
+R4-1 — Passou nas fixtures reais e limites padrão
+- Medição isolada anterior à correção, com RLIMIT_AS de 64 GiB para permitir a
+  observação: calibracao-memoria-r5.json. Não foi usado esse teto no padrão final.
+- PDF: pico virtual 14.102.589.440 bytes (~13,13 GiB); pico residente 2.657.189.888
+  bytes (~2,47 GiB); VmData observado no fim 2.809.462.784 bytes (~2,62 GiB).
+- DOCX: pico virtual 4.008.353.792 bytes (~3,73 GiB); pico residente ~0,75 GiB;
+  VmData observado no fim 1.005.043.712 bytes (~0,94 GiB).
+- Novo padrão: WORKER_MEMORY_BYTES=4 GiB limita RLIMIT_DATA; novo
+  WORKER_ADDRESS_SPACE_BYTES=16 GiB limita RLIMIT_AS, com margem sobre o pico
+  virtual medido no PDF. Prazo, CPU, FSIZE, spawn, kill/join e PDEATHSIG preservados.
+- RLIMIT_DATA não é limite exato de RSS e não inclui todos os mapeamentos de
+  bibliotecas compartilhadas; README recomenda complementar com memória do
+  contêiner/cgroup no deploy. Nenhuma dependência ou serviço novo introduzido.
+- Casos novos usam study.pdf e study.docx reais através do worker/filho completo,
+  com a configuração padrão: ambos chegam a pronto, reserva ready, ack e pontos.
+  Não houve troca de parser, modelo, prompt ou limites de qualidade para passar.
+- O orçamento foi calibrado para as fixtures e esta máquina; não é garantia de
+  adequação a qualquer documento/host. Limites configuráveis e recusas permanecem.
+
+R4-2 — Passou
+- Exceções cruas que escapam no filho agora usam a tabela explícita de
+  DurableIngestionProtocol._failure_category: OperationalError/ConnectionError e
+  EIO/ENOSPC/EAGAIN/EMFILE/ENFILE preservam storage/True; TimeoutError preserva
+  timeout/True; ENOENT conserva internal/False. Só categoria/flag cruzam o IPC.
+- Teste novo passa cada classe/errno pelo spawn real e verifica a exceção
+  IngestionStageError reconstruída no pai, sem a mensagem privada.
+- Outro caso lança ConnectionError na construção do cliente externo, antes do
+  protocolo da ingestão, e prova que o job pede IngestaoTransitoria, mantendo o
+  pedido processando/sem motivo e os bytes para a nova tentativa; não vira
+  erro_interno definitivo na primeira execução.
+
+EVIDÊNCIA E ESCOPO
+- Testes novos em apps/worker/tests/test_worker_r5.py e
+  packages/contracts/tests/test_documentos_xml_r5.py foram abertos antes das
+  correções; cobrem os quatro achados e as regressões afetadas.
+- Quatro G3 intactos, hashes conferidos em casos-intactos-r5.txt. Não foi alterado
+  caso congelado de outra tarefa. Não houve mudança em apps/api, migrações ou infra.
+- validador-r5.txt: Passou. limpeza-r5.json: Passou, sem recursos descartáveis
+  próprios restantes. Nenhum commit, push, merge ou deploy.
+- As provas/falhas anteriores permanecem preservadas. Esta focal não substitui a
+  suíte integral nem a prova real-r3; não há nova execução real de embedding/chat.
+- N1 (equidade/capacidade por dono), I1/I2 e R4-3 (orçamento cobrindo a ingestão
+  inteira) não são apresentados como resolvidos por esta rodada. Revisão de outro
+  provedor/segurança e gate final pertencem ao coordenador.

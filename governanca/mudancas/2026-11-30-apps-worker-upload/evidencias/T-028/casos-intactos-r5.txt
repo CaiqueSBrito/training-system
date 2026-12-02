@@ -1,0 +1,5 @@
+76e95dfe5997e8a803ac264ef25e47b787a3c3f9b22f3a9c7d86c3b3abd9b5f0  apps/worker/tests/conftest.py
+7893e1ed6c40c51076f5dc5eb8886ae1070c070b37ea1ee8f05ff29619c9d91f  apps/worker/tests/test_worker_config.py
+8d1a1f0c79c15c922488e2d8334179bf645a8ae9c7d62ad95e1f7b9e403d5fb4  apps/worker/tests/test_worker_documentos.py
+ed2019c26bb3feead76d49d243f88e98ca778eab67b0fe51aae609eb2f440345  packages/lineage/tests/test_worker_migrations_t028.py
+Status: Passou — quatro casos G3 intactos.

@@ -18,6 +18,7 @@ class WorkerSettings:
     docx_limits: LimitesDocx = field(default_factory=LimitesDocx)
 
     memory_bytes: int = 4*1024**3
+    address_space_bytes: int = 16*1024**3
     cpu_seconds: int = 300
     file_bytes: int = 20*1024**2
     wall_seconds: int = 600
@@ -27,7 +28,7 @@ class WorkerSettings:
     tmpdir: str = field(default_factory=lambda: str(Path(tempfile.gettempdir())/f'training-worker-{os.getuid()}'))
 
     def __post_init__(self):
-        if any(type(v) is not int or v <= 0 for v in (self.memory_bytes, self.cpu_seconds, self.file_bytes, self.wall_seconds, self.document_timeout, self.max_num_pages, self.max_file_size)):
+        if any(type(v) is not int or v <= 0 for v in (self.memory_bytes, self.address_space_bytes, self.cpu_seconds, self.file_bytes, self.wall_seconds, self.document_timeout, self.max_num_pages, self.max_file_size)):
             raise ValueError('Limites do worker devem ser inteiros positivos')
         if type(self.concurrency) is not int or self.concurrency <= 0:
             raise ValueError('WORKER_CONCURRENCY deve ser inteiro positivo')
@@ -55,6 +56,7 @@ class WorkerSettings:
                 raise ValueError(f'{name} deve ser inteiro positivo') from None
         return cls(database_url=read_database_url(env_file), env_file=str(env_file),
             memory_bytes=positive('WORKER_MEMORY_BYTES', 4*1024**3),
+            address_space_bytes=positive('WORKER_ADDRESS_SPACE_BYTES', 16*1024**3),
             cpu_seconds=positive('WORKER_CPU_SECONDS', 300), file_bytes=positive('WORKER_FILE_BYTES', 20*1024**2),
             wall_seconds=positive('WORKER_WALL_SECONDS', 600), document_timeout=positive('WORKER_DOCUMENT_TIMEOUT', 300),
             max_num_pages=positive('WORKER_MAX_NUM_PAGES', 1000), max_file_size=positive('WORKER_MAX_FILE_SIZE', 20*1024**2),

@@ -127,8 +127,9 @@ def register_jobs(app, engine, settings):
                 repo = DocumentRequestRepository(conn)
                 if repo.claim(request, job_id=job_id, attempt=attempt) is None:
                     return
-                repo.finish(request, job_id=job_id, attempt=attempt, state=EstadoPedido.FALHOU,
-                    reason=MotivoPedido.ERRO_INTERNO, document_version_id=None, allow_pending=True)
+                if not repo.finish(request, job_id=job_id, attempt=attempt, state=EstadoPedido.FALHOU,
+                    reason=MotivoPedido.ERRO_INTERNO, document_version_id=None, allow_pending=True):
+                    return
             return
         with engine.begin() as conn:
             pedido = DocumentRequestRepository(conn).claim(request, job_id=job_id, attempt=attempt)
@@ -164,11 +165,13 @@ def register_jobs(app, engine, settings):
         if failure is not None:
             if failure.retryable and context.job.attempts+1 < TENTATIVAS_INGESTAO:
                 with engine.begin() as conn:
-                    DocumentRequestRepository(conn).touch(request, job_id=job_id, attempt=attempt)
+                    if not DocumentRequestRepository(conn).touch(request, job_id=job_id, attempt=attempt):
+                        return
                 raise IngestaoTransitoria(failure.category) from None
             state = EstadoPedido.FALHOU if failure.retryable else failure.state
             reason = MotivoPedido.INDISPONIBILIDADE_TEMPORARIA if failure.retryable else failure.reason
         with engine.begin() as conn:
-            DocumentRequestRepository(conn).finish(request, job_id=job_id, attempt=attempt,
-                state=state, reason=reason, document_version_id=version)
+            if not DocumentRequestRepository(conn).finish(request, job_id=job_id, attempt=attempt,
+                state=state, reason=reason, document_version_id=version):
+                return
     register_reconciliation(app, engine)

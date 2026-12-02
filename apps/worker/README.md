@@ -53,7 +53,8 @@ filho ficam com uma thread para conter a memória virtual, sem trocar modelo.
 
 | Variável | Padrão | Limite |
 | --- | --- | --- |
-| WORKER_MEMORY_BYTES | 4294967296 | RLIMIT_AS, 4 GiB de espaço virtual |
+| WORKER_MEMORY_BYTES | 4294967296 | RLIMIT_DATA, dados/heap e mmap anônimo no Linux |
+| WORKER_ADDRESS_SPACE_BYTES | 17179869184 | RLIMIT_AS, teto de 16 GiB para mapeamentos virtuais |
 | WORKER_CPU_SECONDS | 300 | RLIMIT_CPU |
 | WORKER_FILE_BYTES | 20971520 | RLIMIT_FSIZE por arquivo escrito no filho |
 | WORKER_WALL_SECONDS | 600 | Prazo do supervisor; kill e join ao esgotar |
@@ -92,3 +93,22 @@ fila** (`succeeded`/`failed` e eventos) quando permitido. O histórico de negóc
 fica protegido pela recusa de downgrade da `0008` com pedidos existentes.
 `0008` recebeu o campo attempt antes de qualquer aplicação em produção, por
 orientação do coordenador; só havia bancos descartáveis já removidos.
+
+### Calibração R5 de memória e erros do filho
+
+O teto antigo de 4 GiB de espaço virtual recusava PDFs legítimos na máquina
+com CUDA. A sondagem das fixtures reais mediu pico virtual de 14.102.589.440
+bytes no PDF e 4.008.353.792 no DOCX; pico residente de aproximadamente
+2,47 GiB e 0,75 GiB, respectivamente. `calibracao-memoria-r5.json` preserva a
+medição isolada anterior à mudança, sob RLIMIT_AS de 64 GiB para medir o pico.
+O padrão agora limita dados/heap a 4 GiB (`RLIMIT_DATA`) e espaço virtual a
+16 GiB (`RLIMIT_AS`), com margem sobre os mapeamentos medidos. RLIMIT_DATA
+não é um limite exato de RSS e exclui mapeamentos compartilhados de bibliotecas;
+o deploy deve complementar com limite de memória do contêiner/cgroup.
+Não houve aumento ilimitado de memória nem troca de modelo ou da Docling.
+
+Erros crus de rede/banco no filho usam a mesma tabela explícita do protocolo:
+OperationalError/ConnectionError e errnos de recurso são storage transitório,
+TimeoutError é timeout transitório. Apenas categoria/flag retornam ao pai;
+nenhum DETAIL é transportado. Execução cercada (touch/finish=False) encerra sem
+levantar IngestaoTransitoria nem solicitar nova tentativa.

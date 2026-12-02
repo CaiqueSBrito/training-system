@@ -55,7 +55,8 @@ def _child(sender, target, args, settings, parent_pid):
         # Evita pools de threads nativas por documento; não altera modelos.
         for key in _NATIVE_THREADS:
             os.environ[key] = '1'
-        resource.setrlimit(resource.RLIMIT_AS, (settings.memory_bytes, settings.memory_bytes))
+        resource.setrlimit(resource.RLIMIT_DATA, (settings.memory_bytes, settings.memory_bytes))
+        resource.setrlimit(resource.RLIMIT_AS, (settings.address_space_bytes, settings.address_space_bytes))
         resource.setrlimit(resource.RLIMIT_CPU, (settings.cpu_seconds, settings.cpu_seconds))
         resource.setrlimit(resource.RLIMIT_FSIZE, (settings.file_bytes, settings.file_bytes))
         signal.signal(signal.SIGXFSZ, _resource_signal)
@@ -65,7 +66,7 @@ def _child(sender, target, args, settings, parent_pid):
     except BaseException as exc:
         # Tipos/códigos conhecidos apenas, sem repr/mensagem/traceback do parser/SQL.
         from training_ingestion import IngestionError
-        from training_ingestion.protocol import IngestionStageError, IngestionBusy, IngestionLeaseLost
+        from training_ingestion.protocol import IngestionStageError, IngestionBusy, IngestionLeaseLost, DurableIngestionProtocol
         if _is_memory_error(exc):
             payload = {'resource': True}
         elif isinstance(exc, IngestionStageError):
@@ -82,7 +83,8 @@ def _child(sender, target, args, settings, parent_pid):
         elif isinstance(exc, IngestionLeaseLost):
             payload = {'lease': True}
         else:
-            payload = {'stage': 'internal', 'retryable': False}
+            category, _, retryable = DurableIngestionProtocol._failure_category(exc)
+            payload = {'stage': category, 'retryable': retryable}
         try:
             sender.send_bytes(json.dumps(payload).encode())
         except BaseException:

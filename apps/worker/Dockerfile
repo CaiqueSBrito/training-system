@@ -1,0 +1,56 @@
+# Imagem de produção do worker de ingestão (DEP-IMG-001, ADR-0019, design.md §2).
+FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv_bin
+
+FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS builder
+
+COPY --from=uv_bin /uv /uvx /usr/local/bin/
+
+WORKDIR /app
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    HF_HOME=/app/.cache/huggingface
+
+COPY pyproject.toml uv.lock ./
+COPY packages ./packages
+COPY apps/worker ./apps/worker
+COPY apps/api/pyproject.toml ./apps/api/pyproject.toml
+COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+COPY evals/pyproject.toml ./evals/pyproject.toml
+
+# Sincroniza training-worker e dependências de ingestão/LLM pelo workspace.
+RUN uv sync --frozen --no-dev --no-editable \
+      --package training-worker \
+      --package training-ingestion \
+      --package training-llm
+
+# Pré-baixa modelos locais do Docling (layout/tableformer) no build para rodar offline em produção.
+RUN mkdir -p /app/.cache/huggingface /app/.cache/docling && \
+    /app/.venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/app/.cache/docling'), with_easyocr=False)"
+
+FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS runtime
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 10001 app && \
+    useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
+
+WORKDIR /app
+
+COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+COPY --from=builder --chown=10001:10001 /app/.cache/huggingface /app/.cache/huggingface
+COPY --from=builder --chown=10001:10001 /app/.cache/docling /app/.cache/docling
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    HF_HOME=/app/.cache/huggingface \
+    DOCLING_SERVE_ARTIFACTS_PATH=/app/.cache/docling \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+USER 10001:10001
+
+CMD ["training-worker"]

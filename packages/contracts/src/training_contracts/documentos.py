@@ -256,6 +256,59 @@ def _fim_do_diretorio(dados: bytes, limites: LimitesDocx) -> None:
         raise _FimForjado
 
 
+
+def _xml_em_midia(pacote, candidatas):
+    """Desclassifica mídia declarada XML; leitura incremental sem DTD/entidades.
+
+    Só guarda nomes/extensões presentes no ZIP limitado. Manifesto inválido ou
+    ambíguo fecha a exceção de mídia: todas as candidatas contam no teto XML.
+    """
+    from xml.parsers import expat
+    from urllib.parse import unquote
+    import posixpath
+    nomes = {nome.lower(): nome for nome in candidatas}
+    extensoes = {nome.rsplit('.', 1)[-1].lower() for nome in candidatas}
+    xml_nomes, xml_extensoes = set(), set()
+    def forbid(*args):
+        raise ValueError('Declaração XML não permitida')
+    def start(name, attrs):
+        tipo = attrs.get('ContentType', '').lower()
+        if not (tipo.endswith('+xml') or tipo in ('application/xml', 'text/xml')):
+            return
+        local = name.rsplit('}', 1)[-1]
+        if local == 'Override':
+            parte = posixpath.normpath(unquote(attrs.get('PartName', ''))).lstrip('/').lower()
+            if parte in nomes:
+                xml_nomes.add(nomes[parte])
+        elif local == 'Default':
+            extensao = attrs.get('Extension', '').lower()
+            if extensao in extensoes:
+                xml_extensoes.add(extensao)
+    parser = expat.ParserCreate(namespace_separator='}')
+    parser.StartElementHandler = start
+    parser.StartDoctypeDeclHandler = forbid
+    parser.EntityDeclHandler = forbid
+    parser.ExternalEntityRefHandler = lambda *args: 0
+    try:
+        with pacote.open('[Content_Types].xml') as stream:
+            while bloco := stream.read(_BLOCO_LEITURA):
+                parser.Parse(bloco, False)
+            parser.Parse(b'', True)
+    except (ValueError, expat.ExpatError, zipfile.BadZipFile, OSError, RuntimeError, EOFError, zlib.error):
+        return set(candidatas)
+    return xml_nomes | {n for n in candidatas if n.rsplit('.', 1)[-1].lower() in xml_extensoes}
+
+
+def _candidata_midia(nome):
+    # Partes desconhecidas não recebem a exceção de mídia por chamar-se .bin.
+    partes = nome.lower().split('/')
+    return (len(partes) >= 3 and partes[:2] == ['word', 'media']
+            and not any(p in ('', '.', '..') for p in partes) and '\\' not in nome
+            and partes[-1].rsplit('.', 1)[-1] in {
+                'png','jpg','jpeg','gif','bmp','tif','tiff','emf','wmf',
+                'mp3','wav','mp4','mpeg','avi','mov','wmv','wma'})
+
+
 def _verificar_docx(dados: bytes, limites: LimitesDocx, verificar_descompressao: bool) -> None:
     try:
         _fim_do_diretorio(dados, limites)
@@ -279,10 +332,17 @@ def _verificar_docx(dados: bytes, limites: LimitesDocx, verificar_descompressao:
         raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
     if sum(entrada.file_size for entrada in entradas) > limites.max_total_descomprimido:
         raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
-    # A árvore XML custa várias vezes os bytes; mídia não é analisada como XML.
-    partes_xml = [e.file_size for e in entradas if e.filename.lower().endswith(_PARTES_XML)]
+    # Todo membro não-mídia conta, independente da extensão. Mídia declarada
+    # XML no manifesto também conta, inclusive se o nome parece uma imagem.
+    candidatas = {e.filename for e in entradas if _candidata_midia(e.filename)}
+    partes_xml = [e.file_size for e in entradas if e.filename not in candidatas]
     if any(t > limites.max_parte_xml for t in partes_xml) or sum(partes_xml) > limites.max_total_xml:
         raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
+    if candidatas:
+        xml_midia = _xml_em_midia(pacote, candidatas)
+        partes_xml.extend(e.file_size for e in entradas if e.filename in xml_midia)
+        if any(t > limites.max_parte_xml for t in partes_xml) or sum(partes_xml) > limites.max_total_xml:
+            raise FormatoRecusado(MotivoPedido.PACOTE_EXCEDE_LIMITES)
     for entrada in entradas:
         if (entrada.file_size > _RAZAO_A_PARTIR_DE
                 and entrada.file_size > limites.max_razao * max(entrada.compress_size, 1)):

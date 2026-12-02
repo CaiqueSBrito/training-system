@@ -1,0 +1,12 @@
+Comando: uv run pytest apps/worker/tests packages/contracts/tests/test_documentos.py packages/contracts/tests/test_documentos_zip_eocd.py packages/contracts/tests/test_documentos_xml_r5.py packages/ingestion/tests/test_classificacao_falhas.py packages/ingestion/tests/test_docling_limits_r4.py -q
+Sem chamadas de API: chaves vazias só no processo da prova, HF_HUB_OFFLINE=1; .env intacto.
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+.........                                                                [100%]
+297 passed in 159.74s (0:02:39)
+
+Exit code: 0
+Duração: 162.29s
+Status: Passou
