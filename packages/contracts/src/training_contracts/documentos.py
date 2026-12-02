@@ -266,21 +266,32 @@ def _xml_em_midia(pacote, candidatas):
     from xml.parsers import expat
     from urllib.parse import unquote
     import posixpath
-    nomes = {nome.lower(): nome for nome in candidatas}
+    nomes = {}
+    for nome in candidatas:
+        nomes.setdefault(nome.lower(), set()).add(nome)
+    if any(len(grupo) > 1 for grupo in nomes.values()):
+        return set(candidatas)
     extensoes = {nome.rsplit('.', 1)[-1].lower() for nome in candidatas}
     xml_nomes, xml_extensoes = set(), set()
     def forbid(*args):
         raise ValueError('Declaração XML não permitida')
     def start(name, attrs):
         tipo = attrs.get('ContentType', '').lower()
-        if not (tipo.endswith('+xml') or tipo in ('application/xml', 'text/xml')):
-            return
+        eh_xml = tipo.endswith('+xml') or tipo in ('application/xml', 'text/xml')
         local = name.rsplit('}', 1)[-1]
         if local == 'Override':
-            parte = posixpath.normpath(unquote(attrs.get('PartName', ''))).lstrip('/').lower()
-            if parte in nomes:
-                xml_nomes.add(nomes[parte])
-        elif local == 'Default':
+            parte = attrs.get('PartName', '')
+            # python-docx usa o nome literal; outros leitores podem decodificar
+            # a URI. Nenhuma das correspondências pode escapar do orçamento.
+            literal = posixpath.normpath(parte).lstrip('/').lower()
+            decodificado = posixpath.normpath(unquote(parte)).lstrip('/').lower()
+            literais = nomes.get(literal, set())
+            decodificados = nomes.get(decodificado, set())
+            if literais and decodificados and literais != decodificados:
+                raise ValueError('Nome de parte ambíguo')
+            if eh_xml:
+                xml_nomes.update(literais | decodificados)
+        elif local == 'Default' and eh_xml:
             extensao = attrs.get('Extension', '').lower()
             if extensao in extensoes:
                 xml_extensoes.add(extensao)
