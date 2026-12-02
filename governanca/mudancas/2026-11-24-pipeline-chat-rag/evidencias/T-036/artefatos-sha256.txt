@@ -1,0 +1,7 @@
+c5122612fefaf1b4bfb59f946ce438b251023fa0694c4a2a280bf3174ce6ed68  evals/runner_ressalvas.py
+fc054986060ca2764d46e0b125f5cd5cfd251f3a7633381f5f4b3e65c52b80fb  evals/tests/test_ressalvas_retrieval_service_adapter.py
+1a441736f6e563ada741ef422c501d047e17a1fa3b3d983bba97b1150de7a637  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-036/pytest-adaptador-offline.txt
+9d5d4b682f7aaf43a4c8676914360544e25ee33980e7e26a2475010bbcd15b43  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-036/preflight.json
+0c8c888e6a6c26a7bddd1c3c1c5e36a851e78881fa63aa8187a7b2a37bbea33f  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-036/comparacao-retrieval-service-v1.0.1.json
+c9904229b1a93c1bf5e54f577321cfa0a96b537e07194d150cc5dbfa488f0198  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-036/resultado.md
+5b655c46ee7ff73c019011d00b372170ce0ede7a56782b0912c7f1e0cd9112ca  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-036/validador.txt

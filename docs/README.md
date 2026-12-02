@@ -27,5 +27,7 @@
 | [0016](adr/0016-prompts-versionados-offline-chat.md) | Prompts reais versionados offline enquanto Langfuse está desligado | Decisão sob autonomia; revisão pendente |
 | [0017](adr/0017-autenticacao-propria.md) | Autenticação própria: `fastapi-users` + Argon2id, sessão no Postgres por cookie, CSRF e limite de tentativas | Aceita |
 | [0018](adr/0018-saida-texto-puro.md) | Saída gerada em texto puro em todas as rotas, cliente com `textContent` (substitui o escape do E11 da 0004) | Aceita |
+| [0019](adr/0019-topologia-producao.md) | Produção numa VM única no Brasil com Docker Compose, Caddy na borda (HTTPS, SSE sem buffer), serviço `migrate` antes das apps, Langfuse em perfil opcional | Aceita (por delegação do humano, 2026-12-01) |
+| [0020](adr/0020-papeis-banco.md) | Papel de migração dono do esquema separado do papel de execução da `api` e do `worker` (sem DDL, sem desligar gatilhos, sem `TRUNCATE`; só DML e as funções da Procrastinate usadas) | Aceita (por delegação do humano, 2026-12-01) |
 
 Nova ADR: próximo número livre, com as seções Estado, Contexto, Decisão, Alternativas e Consequências. Uma ADR aceita não é editada; uma mudança de decisão gera uma ADR nova que a substitui.

@@ -1,0 +1,2 @@
+governança OK: 10 mudança(s), 36 tarefa(s), 48 requisito(s) na spec viva
+exit=0

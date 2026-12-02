@@ -56,7 +56,10 @@ from training_llm import ModelSettings, _guard_sdk_logging, read_settings
 EVALS_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = EVALS_ROOT.parent
 DEFAULT_DATASET_PATH = EVALS_ROOT / "datasets" / "ressalvas" / "dataset.json"
+DEFAULT_RERANKER_CALIBRATION_PATH = REPO_ROOT / "packages" / "retrieval" / "calibration" / "bge-v1.json"
 SUPPORTED_RETRIEVAL_METRICS = frozenset({"context_precision_with_reference", "context_recall"})
+RetrievalBackend = Literal["safe_retriever", "retrieval_service"]
+SUPPORTED_RETRIEVAL_BACKENDS = frozenset({"safe_retriever", "retrieval_service"})
 
 
 class EvalError(RuntimeError):
@@ -471,6 +474,7 @@ class RetrievalCaseRecord:
     canonical_id: str | None
     retrieved_contexts: tuple[str, ...]
     retrieved_chunks: tuple[RetrievedChunkRef, ...]
+    retrieval_metadata: dict[str, Any] | None = None
 
 
 class CalibrationManifest(BaseModel):
@@ -703,17 +707,104 @@ def build_ragas_judge_And_metrics(
     return llm, metrics
 
 
+class RetrievalServiceAdapter:
+    """Adaptador de avaliação para o serviço real `training_retrieval.RetrievalService` (E5–E7).
+
+    Preserva dataset, limiares, juiz e protocolo da baseline: executa o modo `CONSULTA` sobre todas
+    as versões ingeridas pertencentes ao mesmo `owner_id` (sem filtrar por `case.doc_id`), usando o
+    artefato real versionado de calibração do cross-encoder local (`packages/retrieval/calibration/bge-v1.json`).
+    """
+
+    def __init__(
+        self,
+        engine: Any,
+        processor: Any,
+        *,
+        reranker: Any | None = None,
+        reranker_calibration_path: str | Path = DEFAULT_RERANKER_CALIBRATION_PATH,
+        candidate_limit: int = 50,
+        top_n: int = 3,
+        chat_turn_id_prefix: str = "eval-ressalvas-t036",
+    ) -> None:
+        from training_retrieval import CalibrationError, LocalReranker, RetrievalSettings
+
+        self.engine = engine
+        self.processor = processor
+        self.chat_turn_id_prefix = chat_turn_id_prefix
+        self.settings = RetrievalSettings(candidate_limit=candidate_limit, top_n=top_n)
+        if reranker is not None:
+            self.reranker = reranker
+        else:
+            calib_path = Path(reranker_calibration_path)
+            try:
+                self.reranker = LocalReranker(calib_path)
+            except CalibrationError as exc:
+                raise EvalBlockedError(
+                    f"Bloqueado: calibração real do cross-encoder ausente ou inválida em {calib_path}: {exc}"
+                ) from None
+
+    def retrieve_case(
+        self,
+        case: EvaluationCaseSpec,
+        *,
+        owner_document_version_ids: Sequence[str],
+        count: int | None = None,
+    ) -> Any:
+        import training_retrieval
+        from training_contracts.agentes import Classification, SearchPlan
+        from training_contracts.comum import BloomLevel, Intent, RetrievalMode
+
+        version_ids = tuple(owner_document_version_ids)
+        if not version_ids:
+            raise EvalBlockedError(
+                f"Nenhuma versão de documento ingerida para o dono {case.owner_id} no caso {case.case_id}"
+            )
+        effective_count = self.settings.top_n if count is None else count
+        plan = SearchPlan(
+            objetivos=[case.user_input],
+            bloom_level=BloomLevel.COMPREENDER,
+            consultas=[case.user_input],
+        )
+        classification = Classification(
+            intencao=Intent.GERAR_FLASHCARDS,
+            modo=RetrievalMode.CONSULTA,
+            escopo=None,
+        )
+        scope = training_retrieval.RetrievalScope(
+            document_version_ids=version_ids,
+            section_prefix=(),
+        )
+        service = training_retrieval.RetrievalService(
+            self.engine,
+            self.processor.index,
+            self.processor.model_client,
+            self.reranker,
+            chat_turn_id=f"{self.chat_turn_id_prefix}-{case.case_id}",
+            settings=self.settings,
+        )
+        return service.retrieve(case.owner_id, plan, classification, scope, effective_count)
+
+
 def execute_scope_ingestion_and_retrieval(
     dataset_spec: DatasetSpec,
     *,
     dataset_dir: Path,
     engine: Any,
     processor: Any,
+    retrieval_backend: RetrievalBackend = "safe_retriever",
+    reranker: Any | None = None,
+    reranker_calibration_path: str | Path = DEFAULT_RERANKER_CALIBRATION_PATH,
 ) -> list[RetrievalCaseRecord]:
     """Executa a ingestão real (`Ingestor`), reconciliação (`Reconciler`) e consulta segura
-    (`SafeRetriever`) para todos os documentos e casos do dataset, carregando também os spans
-    canônicos intersectados para verificação determinística de proveniência.
+    (`SafeRetriever` ou `RetrievalService` E5–E7 via `RetrievalServiceAdapter`) para todos os
+    documentos e casos do dataset, carregando também os spans canônicos intersectados para
+    verificação determinística de proveniência.
     """
+    if retrieval_backend not in SUPPORTED_RETRIEVAL_BACKENDS:
+        raise EvalConfigError(
+            f"retrieval_backend inválido: {retrieval_backend!r}; esperado um de {sorted(SUPPORTED_RETRIEVAL_BACKENDS)}"
+        )
+
     from training_ingestion import ChunkConfig, DoclingParser, Ingestor
     from training_ingestion.reconciliation import Reconciler
     from training_ingestion.retrieval.eligibility import SafeRetriever
@@ -726,10 +817,25 @@ def execute_scope_ingestion_and_retrieval(
     )
     ingestor = Ingestor(engine, parser=DoclingParser(), config=chunk_cfg, processor=processor)
     reconciler = Reconciler(engine, processor)
-    retriever = SafeRetriever(engine, processor)
+    retriever: Any
+    adapter: RetrievalServiceAdapter | None = None
+    if retrieval_backend == "safe_retriever":
+        retriever = SafeRetriever(engine, processor)
+    else:
+        retriever = None
+        adapter = RetrievalServiceAdapter(
+            engine,
+            processor,
+            reranker=reranker,
+            reranker_calibration_path=reranker_calibration_path,
+            candidate_limit=50,
+            top_n=dataset_spec.retrieval_top_k,
+        )
 
     doc_versions: dict[str, tuple[str, str | None]] = {}
     doc_spans_by_id: dict[str, dict[str, tuple[str, ...]]] = {}
+    spans_by_version_id: dict[str, dict[str, tuple[str, ...]]] = {}
+    owner_versions: dict[str, list[str]] = {}
 
     for doc in dataset_spec.documents:
         doc_path = (dataset_dir / doc.relative_path).resolve()
@@ -751,16 +857,52 @@ def execute_scope_ingestion_and_retrieval(
                     spans_map[sp.span_id] = tuple(sp.section_path)
         doc_versions[doc.doc_id] = (result.version.document_version_id, canonical_id)
         doc_spans_by_id[doc.doc_id] = spans_map
+        spans_by_version_id[result.version.document_version_id] = spans_map
+        owner_versions.setdefault(doc.owner_id, []).append(result.version.document_version_id)
 
     records: list[RetrievalCaseRecord] = []
     for case in dataset_spec.cases:
         version_id, canonical_id = doc_versions[case.doc_id]
         spans_map = doc_spans_by_id[case.doc_id]
-        hits = retriever.search(case.owner_id, case.user_input, limit=dataset_spec.retrieval_top_k)
-        if not hits:
-            raise EvalBlockedError(
-                f"SafeRetriever não retornou candidatos autorizados para o caso {case.case_id}"
+        retrieval_metadata: dict[str, Any] | None = None
+        if retrieval_backend == "safe_retriever":
+            hits = retriever.search(case.owner_id, case.user_input, limit=dataset_spec.retrieval_top_k)
+            if not hits:
+                raise EvalBlockedError(
+                    f"SafeRetriever não retornou candidatos autorizados para o caso {case.case_id}"
+                )
+        else:
+            assert adapter is not None
+            retrieval_result = adapter.retrieve_case(
+                case,
+                owner_document_version_ids=tuple(owner_versions.get(case.owner_id, ())),
+                count=dataset_spec.retrieval_top_k,
             )
+            hits = list(retrieval_result.chunks)
+            if not hits:
+                raise EvalBlockedError(
+                    f"RetrievalService não retornou candidatos autorizados acima do corte para o caso {case.case_id}"
+                )
+            run = retrieval_result.run
+            retrieval_metadata = {
+                "backend": "retrieval_service",
+                "retrieval_run_id": run.retrieval_run_id,
+                "mode": run.modo.value,
+                "cutoff": run.cutoff,
+                "reranker_manifest_sha256": getattr(adapter.reranker, "manifest_sha256", None),
+                "candidates_count": len(run.candidates),
+                "selected_count": len(hits),
+                "candidate_scores": [
+                    {
+                        "chunk_id": cand.chunk_id,
+                        "rrf_score": cand.rrf_score,
+                        "rerank_score": cand.rerank_score,
+                        "selected": cand.selected,
+                    }
+                    for cand in run.candidates
+                    if cand.selected
+                ],
+            }
         chunk_ids = [c.chunk_id for c in hits]
         with engine.connect() as conn:
             repo = LineageRepository(conn)
@@ -776,9 +918,10 @@ def execute_scope_ingestion_and_retrieval(
             emb_input = inputs[hit.chunk_id]
             prov = provenance.get(hit.chunk_id)
             span_ids = tuple(prov.span_ids) if prov is not None else ()
+            hit_spans_map = spans_by_version_id.get(hit.document_version_id, spans_map)
             span_paths: list[tuple[str, ...]] = []
             for sid in span_ids:
-                sp_path = spans_map.get(sid)
+                sp_path = hit_spans_map.get(sid)
                 if sp_path and sp_path not in span_paths:
                     span_paths.append(sp_path)
             if not span_paths and hit.section_path:
@@ -811,6 +954,7 @@ def execute_scope_ingestion_and_retrieval(
                 canonical_id=canonical_id,
                 retrieved_contexts=tuple(h.text for h in hits),
                 retrieved_chunks=tuple(chunk_refs),
+                retrieval_metadata=retrieval_metadata,
             )
         )
     return records
@@ -1148,6 +1292,7 @@ def run_ragas_evaluation(
     baseline_report: dict[str, Any] | None = None,
     client: Any | None = None,
     run_id: str | None = None,
+    retrieval_backend: RetrievalBackend = "safe_retriever",
 ) -> dict[str, Any]:
     """Executa as métricas reais do RAGAS sobre os resultados recuperados, valida cobertura
     determinística de proveniência (`1.00`), vincula o manifesto de calibração quando exigido
@@ -1222,24 +1367,25 @@ def run_ragas_evaluation(
                 f"< piso_caso={thresholds.min_case_context_recall:.4f}"
             )
 
-        case_results.append(
-            {
-                "case_id": case.case_id,
-                "doc_id": case.doc_id,
-                "owner_id": case.owner_id,
-                "user_input_sha256": sha256(case.user_input.encode("utf-8")).hexdigest(),
-                "reference_sha256": sha256(case.reference.encode("utf-8")).hexdigest(),
-                "document_version_id": record.document_version_id,
-                "canonical_id": record.canonical_id,
-                "retrieved_context_sha256s": [
-                    sha256(ctx.encode("utf-8")).hexdigest() for ctx in record.retrieved_contexts
-                ],
-                "retrieved_chunks": [c.to_sanitized_dict() for c in record.retrieved_chunks],
-                "deterministic_evidence_covered": prov_ok,
-                "deterministic_provenance_errors": prov_reasons,
-                "scores": scores,
-            }
-        )
+        case_entry: dict[str, Any] = {
+            "case_id": case.case_id,
+            "doc_id": case.doc_id,
+            "owner_id": case.owner_id,
+            "user_input_sha256": sha256(case.user_input.encode("utf-8")).hexdigest(),
+            "reference_sha256": sha256(case.reference.encode("utf-8")).hexdigest(),
+            "document_version_id": record.document_version_id,
+            "canonical_id": record.canonical_id,
+            "retrieved_context_sha256s": [
+                sha256(ctx.encode("utf-8")).hexdigest() for ctx in record.retrieved_contexts
+            ],
+            "retrieved_chunks": [c.to_sanitized_dict() for c in record.retrieved_chunks],
+            "deterministic_evidence_covered": prov_ok,
+            "deterministic_provenance_errors": prov_reasons,
+            "scores": scores,
+        }
+        if record.retrieval_metadata is not None:
+            case_entry["retrieval_metadata"] = record.retrieval_metadata
+        case_results.append(case_entry)
 
     agg_precision = sum(c["scores"]["context_precision_with_reference"] for c in case_results) / len(
         case_results
@@ -1265,16 +1411,22 @@ def run_ragas_evaluation(
 
     candidate_status: Literal["Passou", "Falhou"] = "Passou" if not threshold_violations else "Falhou"
 
+    pipeline_note = (
+        "Avaliação restrita ao escopo de ingestão, reconciliação e recuperação híbrida com reranking "
+        "(RetrievalService E5–E7). Estágios de geração (E8) e juiz de saída (E10) não pertencem a este corte."
+        if retrieval_backend == "retrieval_service"
+        else "Avaliação restrita ao escopo de ingestão, reconciliação e consulta segura (SafeRetriever). "
+        "Estágios de geração (E8) e juiz de saída (E10) não estão implementados neste corte."
+    )
+
     report: dict[str, Any] = {
         "manifest": manifest.model_dump(),
         "status": candidate_status,
         "candidate_status": candidate_status,
+        "retrieval_backend": retrieval_backend,
         "scope_evaluated": dataset_spec.scope,
         "global_pipeline_success": False,
-        "global_pipeline_note": (
-            "Avaliação restrita ao escopo de ingestão, reconciliação e consulta segura (SafeRetriever). "
-            "Estágios de geração (E8) e juiz de saída (E10) não estão implementados neste corte."
-        ),
+        "global_pipeline_note": pipeline_note,
         "aggregate_scores": {
             "context_precision_with_reference": agg_precision,
             "context_recall": agg_recall,
@@ -1570,8 +1722,15 @@ def execute_isolated_evaluation_or_calibration(
     calibration_report: dict[str, Any] | None = None,
     baseline_report: dict[str, Any] | None = None,
     sandbox_runner: Any | None = None,
+    retrieval_backend: RetrievalBackend = "safe_retriever",
+    reranker: Any | None = None,
+    reranker_calibration_path: str | Path = DEFAULT_RERANKER_CALIBRATION_PATH,
 ) -> dict[str, Any]:
     """Executa calibração ou avaliação completa dentro da sandbox descartável (Postgres + Qdrant)."""
+    if retrieval_backend not in SUPPORTED_RETRIEVAL_BACKENDS:
+        raise EvalConfigError(
+            f"retrieval_backend inválido: {retrieval_backend!r}; esperado um de {sorted(SUPPORTED_RETRIEVAL_BACKENDS)}"
+        )
     thresholds.validate_ready()
     judge_config.require_api_key()
     if mode == "evaluate":
@@ -1598,6 +1757,9 @@ def execute_isolated_evaluation_or_calibration(
             thresholds=thresholds,
             calibration_report=calibration_report,
             baseline_report=baseline_report,
+            retrieval_backend=retrieval_backend,
+            reranker=reranker,
+            reranker_calibration_path=reranker_calibration_path,
         )
 
     with _disposable_evaluation_sandbox(env_file=env_file, init_pipeline=True) as (engine, pipeline):
@@ -1606,6 +1768,9 @@ def execute_isolated_evaluation_or_calibration(
             dataset_dir=dataset_dir,
             engine=engine,
             processor=pipeline,
+            retrieval_backend=retrieval_backend,
+            reranker=reranker,
+            reranker_calibration_path=reranker_calibration_path,
         )
         if mode == "calibrate":
             return run_judge_calibration(
@@ -1624,6 +1789,7 @@ def execute_isolated_evaluation_or_calibration(
             calibration_report=calibration_report,
             require_calibration=True,
             baseline_report=baseline_report,
+            retrieval_backend=retrieval_backend,
         )
 
 
@@ -1814,6 +1980,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Relatório JSON de baseline compatível para calcular diff.",
     )
     parser.add_argument(
+        "--retrieval-backend",
+        choices=("safe_retriever", "retrieval_service"),
+        default="safe_retriever",
+        help="Backend de recuperação usado na avaliação: safe_retriever (padrão T-015) ou retrieval_service (E5–E7, T-018/T-036).",
+    )
+    parser.add_argument(
+        "--reranker-calibration",
+        type=Path,
+        default=DEFAULT_RERANKER_CALIBRATION_PATH,
+        help="Caminho do artefato real de calibração do cross-encoder local (usado em --retrieval-backend retrieval_service).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=None,
@@ -1881,6 +2059,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         thresholds=thresholds,
         calibration_report=calibration_data,
         baseline_report=baseline_data,
+        retrieval_backend=args.retrieval_backend,
+        reranker_calibration_path=args.reranker_calibration,
     )
 
     text = json.dumps(result_report, indent=2, ensure_ascii=False)

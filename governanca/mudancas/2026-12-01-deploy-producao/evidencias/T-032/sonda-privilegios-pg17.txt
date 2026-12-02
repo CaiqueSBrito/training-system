@@ -1,0 +1,39 @@
+Sonda da ADR-0020 — Postgres descartável, T-032, 2026-12-01
+Imagem: postgres:17.11-alpine (a mesma da infra/compose.yaml), contêiner sem rede (--network none), removido no fim.
+Papéis: admin (superusuário da imagem), mig (dono do banco, NOSUPERUSER NOCREATEDB NOCREATEROLE), app (NOSUPERUSER NOINHERIT, sem objeto próprio).
+Preparação como admin: banco appdb com dono mig; REVOKE CONNECT, TEMPORARY ON DATABASE appdb FROM PUBLIC.
+Preparação como mig: esquema vendorizado packages/lineage/src/training_lineage/migrations/sql/procrastinate-3.12.0-schema.sql;
+  tabela document_request com gatilhos BEFORE DELETE e BEFORE TRUNCATE (forma dos gatilhos da 0008);
+  REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
+  GRANT SELECT, INSERT, UPDATE ON document_request TO app;
+  GRANT DML nas quatro tabelas procrastinate_*; USAGE, SELECT nas sequências;
+  GRANT EXECUTE só em procrastinate_defer_jobs_v2, procrastinate_register_worker_v1, procrastinate_fetch_job_v2.
+
+Saída literal:
+NOTICE:  extension "plpgsql" already exists, skipping
+procrastinate schema applied as non-superuser owner: OK
+== probes as runtime role
+DISABLE TRIGGER -> ERROR:  42501: must be owner of table document_request
+DROP TABLE -> ERROR:  42501: must be owner of table document_request
+TRUNCATE -> ERROR:  42501: permission denied for table document_request
+CREATE TABLE -> ERROR:  42501: permission denied for schema public
+CREATE TEMP TABLE -> ERROR:  42501: permission denied to create temporary tables in database "appdb"
+SET session_replication_role -> ERROR:  42501: permission denied to set parameter "session_replication_role"
+EXECUTE fora da lista -> ERROR:  42501: permission denied for function procrastinate_finish_job_v1
+CREATE TRIGGER -> ERROR:  42501: permission denied for table document_request
+INSERT (trigger table) as app: OK
+DELETE sem privilegio -> ERROR:  42501: permission denied for table document_request
+EXECUTE register_worker (granted, invoker rights over workers table): OK
+1
+defer_jobs_v2 as app (fires procrastinate triggers; no EXECUTE on trigger functions): OK
+procrastinate_events após o defer (gatilho de status gravou evento): 1
+has_function_privilege('app','procrastinate_trigger_function_status_events_insert_v1()','EXECUTE'): f
+SECURITY DEFINER functions in procrastinate schema: 0
+probe container removed
+
+Observação: a primeira tentativa do defer falhou por erro meu na aridade do tipo composto
+(procrastinate_job_to_defer_v2 tem 8 campos: queue_name, task_name, priority, lock, queueing_lock,
+args, scheduled_at, lock_mode); corrigida a chamada, passou. Não é falha de privilégio.
+
+Escopo: prova as premissas do Postgres em que a ADR-0020 se apoia. Não prova a matriz de grants
+definitiva nem a jornada completa com o papel de execução (cenário 2 do DEP-BD-001), que são da T-033/T-035.

@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 7 items
+
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_default_reranker_calibration_path_points_to_versioned_t018_artifact PASSED [ 14%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_retrieval_service_adapter_fails_closed_on_missing_or_corrupted_calibration PASSED [ 28%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_retrieval_service_adapter_builds_expected_plan_classification_scope_and_settings PASSED [ 42%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_execute_scope_ingestion_and_retrieval_rejects_unknown_backend PASSED [ 57%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_execute_scope_ingestion_and_retrieval_with_retrieval_service_populates_records_and_fails_closed_when_empty PASSED [ 71%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_run_ragas_evaluation_retrieval_service_compatible_with_real_baseline_v101 PASSED [ 85%]
+evals/tests/test_ressalvas_retrieval_service_adapter.py::test_cli_accepts_retrieval_backend_and_forwards_to_isolated_runner PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/ragas/llms/base.py:32
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/ragas/llms/base.py:32: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.chat_models.vertexai import ChatVertexAI
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 1.58s =========================
