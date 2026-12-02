@@ -1,0 +1,235 @@
+=== T-031 G3 — Vitest (novos casos de componente) ===
+$ (cd apps/web && npx vitest run tests/documentos-componentes.test.tsx tests/chat-componentes.test.tsx)
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ❯ tests/documentos-componentes.test.tsx (0 test)
+ ❯ tests/chat-componentes.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/chat-componentes.test.tsx [ tests/chat-componentes.test.tsx ]
+Error: Failed to resolve import "../src/components/chat/ChatPanel" from "tests/chat-componentes.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/caique-brito/Documentos/Caique/Training System/apps/web/tests/chat-componentes.test.tsx:157:39
+  133 |  			headers: { "content-type": "text/event-stream; charset=utf-8" }
+  134 |  		}));
+  135 |  		const { ChatPanel } = await import("../src/components/chat/ChatPanel");
+      |                                       ^
+  136 |  		const user = __vi_import_1__.default.setup();
+  137 |  		__vi_import_0__.render(/* @__PURE__ */ __vi_import_2__.jsxDEV(ChatPanel, {}, void 0, false, {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8865:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8862:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26552:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26651:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26624:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8636:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20112:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/documentos-componentes.test.tsx [ tests/documentos-componentes.test.tsx ]
+Error: Failed to resolve import "../src/components/documents/DocumentsPanel" from "tests/documentos-componentes.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/caique-brito/Documentos/Caique/Training System/apps/web/tests/documentos-componentes.test.tsx:96:44
+  80 |  	it("recusa no cliente arquivo acima de 20 MiB sem chamar POST /api/documents", async () => {
+  81 |  		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ documentos: [] }));
+  82 |  		const { DocumentsPanel } = await import("../src/components/documents/DocumentsPanel");
+     |                                            ^
+  83 |  		__vi_import_0__.render(/* @__PURE__ */ __vi_import_2__.jsxDEV(DocumentsPanel, {}, void 0, false, {
+  84 |  			fileName: _jsxFileName,
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8865:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8862:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26552:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26651:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26624:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8636:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20112:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  01:34:15
+   Duration  905ms (environment 77%, setup 17%, worker 4%, transform 2%)
+
+EXIT_CODE_VITEST=1
+
+=== T-031 G3 — Playwright (novos casos E2E contra API real + worker real) ===
+$ (cd apps/web && npx playwright test --config playwright.estudo.config.ts)
+
+Running 5 tests using 1 worker
+
+  ✘  1 [chromium] › e2e-estudo/acessibilidade-estudo.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade de /documentos e /chat › /documentos (com envio e lista) e /chat sem violações axe A/AA e sem rolagem horizontal em 360 px (17.6s)
+  ✘  2 [chromium] › e2e-estudo/documentos-chat.spec.ts:50:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › recusa no cliente arquivo acima de 20 MiB e extensão inválida sem chamar a API (15.8s)
+  ✘  3 [chromium] › e2e-estudo/documentos-chat.spec.ts:86:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › envia Markdown válido, acompanha transição pendente -> pronto pelo worker e exibe motivo simples em pedido recusado (15.8s)
+  ✘  4 [chromium] › e2e-estudo/documentos-chat.spec.ts:124:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › fluxo completo: envio de documento, chat SSE com progresso, flashcard/questão, fontes via linhagem, recusa e reenvio (10.9s)
+  ✘  5 [chromium] › e2e-estudo/documentos-chat.spec.ts:193:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › renderiza item com <img src=x onerror=...> literalmente no navegador sem executar script (WEB-TXT-001) (16.0s)
+
+
+  1) [chromium] › e2e-estudo/acessibilidade-estudo.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade de /documentos e /chat › /documentos (com envio e lista) e /chat sem violações axe A/AA e sem rolagem horizontal em 360 px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel(/selecionar documento|arquivo/i)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel(/selecionar documento|arquivo/i) with timeout 15000ms
+      - waiting for getByLabel(/selecionar documento|arquivo/i)
+
+
+      43 |
+      44 |     // Exige que o formulário real de envio de documentos exista antes de auditar
+    > 45 |     await expect(page.getByLabel(/selecionar documento|arquivo/i)).toBeVisible();
+         |                                                                    ^
+      46 |     await auditarPagina(page, "/documentos");
+      47 |
+      48 |     await page.setViewportSize({ width: 1280, height: 720 });
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e-estudo/acessibilidade-estudo.spec.ts:45:68
+
+    Error Context: test-results/acessibilidade-estudo-WEB--bbf20-olagem-horizontal-em-360-px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-estudo-WEB--bbf20-olagem-horizontal-em-360-px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-estudo-WEB--bbf20-olagem-horizontal-em-360-px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e-estudo/documentos-chat.spec.ts:50:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › recusa no cliente arquivo acima de 20 MiB e extensão inválida sem chamar a API 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel(/selecionar documento|arquivo/i)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel(/selecionar documento|arquivo/i) with timeout 15000ms
+      - waiting for getByLabel(/selecionar documento|arquivo/i)
+
+
+      61 |
+      62 |     const input = page.getByLabel(/selecionar documento|arquivo/i);
+    > 63 |     await expect(input).toBeVisible();
+         |                         ^
+      64 |
+      65 |     // Arquivo de 21 MiB (> 20 MiB)
+      66 |     await input.setInputFiles({
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e-estudo/documentos-chat.spec.ts:63:25
+
+    Error Context: test-results/documentos-chat-WEB-DOC-00-bfac3-o-inválida-sem-chamar-a-API-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/documentos-chat-WEB-DOC-00-bfac3-o-inválida-sem-chamar-a-API-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/documentos-chat-WEB-DOC-00-bfac3-o-inválida-sem-chamar-a-API-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e-estudo/documentos-chat.spec.ts:86:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › envia Markdown válido, acompanha transição pendente -> pronto pelo worker e exibe motivo simples em pedido recusado 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel(/selecionar documento|arquivo/i)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel(/selecionar documento|arquivo/i) with timeout 15000ms
+      - waiting for getByLabel(/selecionar documento|arquivo/i)
+
+
+      90 |
+      91 |     const input = page.getByLabel(/selecionar documento|arquivo/i);
+    > 92 |     await expect(input).toBeVisible();
+         |                         ^
+      93 |
+      94 |     await input.setInputFiles({
+      95 |       name: "membrana-celular.md",
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e-estudo/documentos-chat.spec.ts:92:25
+
+    Error Context: test-results/documentos-chat-WEB-DOC-00-403e6--simples-em-pedido-recusado-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/documentos-chat-WEB-DOC-00-403e6--simples-em-pedido-recusado-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/documentos-chat-WEB-DOC-00-403e6--simples-em-pedido-recusado-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e-estudo/documentos-chat.spec.ts:124:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › fluxo completo: envio de documento, chat SSE com progresso, flashcard/questão, fontes via linhagem, recusa e reenvio 
+
+    TimeoutError: locator.setInputFiles: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByLabel(/selecionar documento|arquivo/i)
+
+
+      129 |     // 1. Envia documento e aguarda worker concluir
+      130 |     const input = page.getByLabel(/selecionar documento|arquivo/i);
+    > 131 |     await input.setInputFiles({
+          |     ^
+      132 |       name: "biologia-e2e.md",
+      133 |       mimeType: "text/markdown",
+      134 |       buffer: Buffer.from(MARKDOWN_VALIDO, "utf-8"),
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e-estudo/documentos-chat.spec.ts:131:5
+
+    Error Context: test-results/documentos-chat-WEB-CHT-00-3188d-a-linhagem-recusa-e-reenvio-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/documentos-chat-WEB-CHT-00-3188d-a-linhagem-recusa-e-reenvio-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/documentos-chat-WEB-CHT-00-3188d-a-linhagem-recusa-e-reenvio-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › e2e-estudo/documentos-chat.spec.ts:193:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › renderiza item com <img src=x onerror=...> literalmente no navegador sem executar script (WEB-TXT-001) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel(/mensagem/i)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel(/mensagem/i) with timeout 15000ms
+      - waiting for getByLabel(/mensagem/i)
+
+
+      196 |     await cadastrarEEntrar(page, emailUnico("chat-xss"));
+      197 |     await page.goto("/chat");
+    > 198 |     await expect(page.getByLabel(/mensagem/i)).toBeVisible();
+          |                                                ^
+      199 |
+      200 |     const payloadXss = '<img src=x onerror="window.__xss=true">';
+      201 |     const sseBody = [
+        at /home/caique-brito/Documentos/Caique/Training System/apps/web/e2e-estudo/documentos-chat.spec.ts:198:48
+
+    Error Context: test-results/documentos-chat-WEB-CHT-00-3354e-xecutar-script-WEB-TXT-001--chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/documentos-chat-WEB-CHT-00-3354e-xecutar-script-WEB-TXT-001--chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/documentos-chat-WEB-CHT-00-3354e-xecutar-script-WEB-TXT-001--chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [chromium] › e2e-estudo/acessibilidade-estudo.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade de /documentos e /chat › /documentos (com envio e lista) e /chat sem violações axe A/AA e sem rolagem horizontal em 360 px 
+    [chromium] › e2e-estudo/documentos-chat.spec.ts:50:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › recusa no cliente arquivo acima de 20 MiB e extensão inválida sem chamar a API 
+    [chromium] › e2e-estudo/documentos-chat.spec.ts:86:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › envia Markdown válido, acompanha transição pendente -> pronto pelo worker e exibe motivo simples em pedido recusado 
+    [chromium] › e2e-estudo/documentos-chat.spec.ts:124:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › fluxo completo: envio de documento, chat SSE com progresso, flashcard/questão, fontes via linhagem, recusa e reenvio 
+    [chromium] › e2e-estudo/documentos-chat.spec.ts:193:3 › WEB-CHT-001, WEB-ITM-001, WEB-TXT-001 — Chat de estudo (ponta a ponta) › renderiza item com <img src=x onerror=...> literalmente no navegador sem executar script (WEB-TXT-001) 
+EXIT_CODE_PLAYWRIGHT=1

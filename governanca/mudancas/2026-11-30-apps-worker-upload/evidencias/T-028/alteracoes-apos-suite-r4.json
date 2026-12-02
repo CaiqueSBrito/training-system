@@ -1,0 +1,6 @@
+{
+  "apps/worker/tests/test_worker_security_r4.py": {
+    "suite": "7c254ce849eebd77e8c4b8dc027e7fca426baca41e121583aa2cc260dab5df66",
+    "final": "8b0ed3e9af2be1d4b28df0d0044119b63e835cd0569f412fa1f28d11a2a61e97"
+  }
+}

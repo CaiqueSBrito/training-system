@@ -14,7 +14,9 @@ código correspondente". Casos novos escritos antes do código em
 | InjectionJudgeError(unsafe_logging ou kind não reconhecido) | configuration | flag/status_code declarados; worker usa definitivo quando flag é None |
 | TimeoutError | timeout | True |
 | PermissionError | conflict | False (antes de OSError) |
-| OSError e subclasses conhecidas de E/S, incluindo ConnectionError e FileNotFoundError | storage | True |
+| ConnectionError | storage | True |
+| OSError com errno EIO, ENOSPC, EAGAIN, EMFILE ou ENFILE | storage | True |
+| Demais OSError, inclusive FileNotFoundError/ENOENT, EINVAL, ENAMETOOLONG e EISDIR | internal | False |
 | sqlalchemy.exc.OperationalError | storage | True |
 | psycopg.OperationalError | storage | True |
 | RuntimeError, ValueError, KeyError, AssertionError e qualquer exceção sem classe reconhecida | internal | False |
@@ -51,7 +53,9 @@ A ordem e as flags de todos os casos acima são verificadas pelos casos novos.
 | IngestionStageError(categoria não reconhecida) | internal | definitivo | falhou / erro_interno |
 | TimeoutError sem wrapper | timeout | transitório | mantém; esgotado falhou / indisponibilidade_temporaria |
 | PermissionError sem wrapper | conflict | definitivo | falhou / erro_interno |
-| OSError, sqlalchemy.exc.OperationalError, psycopg.OperationalError sem wrapper | storage | transitório | mantém; esgotado falhou / indisponibilidade_temporaria |
+| ConnectionError, OSError nos cinco errnos de recurso, sqlalchemy.exc.OperationalError ou psycopg.OperationalError sem wrapper | storage | transitório | mantém; esgotado falhou / indisponibilidade_temporaria |
+| OSError sem errno reconhecido | internal | definitivo | falhou / erro_interno |
+| ResourceRejected (prazo/memória/CPU/FSIZE do filho) | resource_limit | definitivo | recusado / arquivo_invalido |
 | Exceção sem classe reconhecida | internal | definitivo | falhou / erro_interno |
 | Resultado com chunks autorizados | sucesso | fim | pronto / sem motivo, versão mantida |
 | Resultado sem chunks, decisão rule_block/judge_block | decisão bloqueada | fim | recusado / injecao_detectada, versão mantida |
@@ -77,3 +81,24 @@ a história. ErrorCode em training_contracts.ingestao foi estendido pelo arquite
 prova única, com teste próprio e sem alteração deste worker em contracts. O caso novo
 internal_is_persisted_without_repeating verifica a reserva e o job de linhagem
 reais, além do pedido terminado; não permite falha silenciosa da auditoria.
+
+## Revisão R4 — decisão explícita após A1/A2/S1
+
+Esta seção substitui as linhas anteriores que classificavam OSError inteiro como
+transitório. TimeoutError continua timeout/True, PermissionError conflict/False;
+ConnectionError e OperationalError do banco são storage/True. OSError só é
+storage/True para EIO, ENOSPC, EAGAIN, EMFILE e ENFILE. ENAMETOOLONG, EINVAL,
+ENOENT, EISDIR e qualquer outro errno (inclusive ausente) são internal/False.
+A tabela `_CATEGORIAS` vale apenas para IngestionStageError; IngestionBusy e
+IngestionLeaseLost têm ramos específicos transitórios.
+
+O supervisor reconhece prazo/memória/CPU/limite de arquivo e término anormal do
+filho como ResourceRejected: `recusado/arquivo_invalido`, sem nova tentativa.
+Escolha: o arquivo não é processável dentro do orçamento do serviço, e não se
+atribui uma indisponibilidade temporária de fornecedor a entrada venenosa.
+São preservados os limites e a recusa da Docling, inclusive PARTIAL_SUCCESS.
+
+Falha de persistência no pai deixa o job failed para reconciliação limitada,
+mas só categoria/tipo e JobPersistenceFailure sanitizada entram no log. O filho
+comunica apenas JSON limitado com categorias conhecidas, códigos de parse e
+versão/contagem de chunks; não transmite texto, traceback ou DETAIL do banco.

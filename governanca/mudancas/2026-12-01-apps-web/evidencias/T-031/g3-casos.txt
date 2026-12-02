@@ -1,0 +1,6 @@
+7c2df782969c58c3ee2a9043bb81943703be567834774c6213b8ab8b765a3ff9  apps/web/tests/documentos-componentes.test.tsx
+09e3be7165e3d80933186eeeb2c7bd265b14bcac5b428c5a0e54b942a30596c0  apps/web/tests/chat-componentes.test.tsx
+636d07f0133c64a8c8b89624763054048f0b9c46ebeed80b0570705907f53d21  apps/web/e2e-estudo/run_e2e_estudo.py
+92e3f0d2bdc32bb9d6d0077eb0eba7e030031f9e32f7cf88e2c19417d11ea495  apps/web/e2e-estudo/documentos-chat.spec.ts
+eeebfc55bf3a7f691d84af58304d4632cebf1b12dde3b1555be66990f5ab6929  apps/web/e2e-estudo/acessibilidade-estudo.spec.ts
+6552b038d2ce27e954900b885d0fe8a1d4120638bcc3da3517665d81a258a8c7  apps/web/playwright.estudo.config.ts

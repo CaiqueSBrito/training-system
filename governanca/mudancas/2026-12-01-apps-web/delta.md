@@ -1,10 +1,17 @@
 # Delta — apps/web com conta, documentos e chat de estudo
 
-Spec afetada: `governanca/specs/web/spec.md` (criada por esta mudança).
+Specs afetadas: `governanca/specs/web/spec.md` (criada por esta mudança) e `governanca/specs/api/spec.md` (AUT-CSR-002).
 
 Fontes: proposta e G1 por delegação (2026-12-01); ADR-0011, ADR-0013, ADR-0014, ADR-0017, ADR-0018.
 
 ## ADICIONA
+
+### AUT-CSR-002 — Recuperar o token CSRF da sessão
+QUANDO um usuário com sessão válida pedir `GET /auth/csrf` na mesma origem, a API DEVE devolver o token CSRF válido dessa sessão, sem invalidar o token de outras abas da mesma sessão, com `Cache-Control: no-store`, e DEVE responder 401 sem sessão válida. (Achados F2 e S4 da T-030)
+
+- Cenário: Dado um usuário logado que recarregou a aba, Quando a web pede o token, Então recebe um token que permite sair e trocar a senha.
+- Cenário: Dadas duas abas da mesma sessão, Quando cada uma pede o token, Então as duas continuam podendo alterar estado.
+- Cenário: Dada uma requisição sem cookie, Quando pede o token, Então recebe 401.
 
 ### WEB-TIP-001 — Tipos gerados do OpenAPI
 A `apps/web` DEVE usar tipos e cliente gerados do OpenAPI da `apps/api` para todo dado de contrato, sem tipo de contrato escrito à mão, e o build DEVE falhar se o arquivo gerado divergir do OpenAPI atual. (ADR-0013, ADR-0014)
