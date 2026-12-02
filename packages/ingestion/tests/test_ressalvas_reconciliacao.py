@@ -126,22 +126,57 @@ def point_for(index,chunk_id):
 
 def test_C13_repairs_projection_twice_and_reuses_point_ids(engine,pipeline,tmp_path):
     result=ingest(engine,pipeline,source(tmp_path))
-    first=point_for(pipeline.index,result.chunks[0].chunk_id)
-    assert first is not None and 'decision_revision' not in first.payload
+    chunk_id=result.chunks[0].chunk_id
+    version_id=result.version.document_version_id
+    embedding_key=pipeline.index.settings.embedding_key
+    with engine.connect() as connection:
+        repo=LineageRepository(connection)
+        decision=repo.get_effective_decisions('owner',[chunk_id])[chunk_id]
+        entry=repo.load_embedding_inputs('owner',[chunk_id],embedding_key=embedding_key)[chunk_id]
+    assert decision.allowed and decision.revision>=1
+    expected_identity={'owner_id':'owner','document_version_id':version_id,
+        'chunk_id':chunk_id,'embedding_key':embedding_key}
+    expected_metadata={'decision_event_id':decision.decision_event_id,
+        'decision_revision':decision.revision,'input_sha256':entry.input_sha256}
+    first=point_for(pipeline.index,chunk_id)
+    assert first is not None
+    initial_id=str(first.id)
+    assert initial_id==pipeline.index.point_id(chunk_id)
+
+    def assert_projection(point):
+        assert point is not None and str(point.id)==initial_id
+        assert {key:point.payload[key] for key in expected_identity}==expected_identity
+        assert {key:point.payload[key] for key in expected_metadata}==expected_metadata
+        assert point.payload['decision_revision']>=1
+        assert point.payload['decision_event_id']
+        assert len(point.payload['input_sha256'])==64
+
+    assert_projection(first)
+    # Corrompe somente a projeção da fixture; a decisão autoritativa permanece intacta.
+    pipeline.index.client.delete_payload(collection_name=pipeline.index.collection_name,
+        keys=['decision_revision'],points=[initial_id],wait=True)
+    divergent=point_for(pipeline.index,chunk_id)
+    assert divergent is not None and str(divergent.id)==initial_id
+    assert 'decision_revision' not in divergent.payload
+    assert divergent.payload=={key:value for key,value in first.payload.items()
+        if key!='decision_revision'}
+    assert divergent.vector==first.vector
+
     reconciler=Reconciler(engine,pipeline)
-    one=reconciler.reconcile_version('owner',result.version.document_version_id)
+    one=reconciler.reconcile_version('owner',version_id)
     assert one['state']=='complete'
-    point=point_for(pipeline.index,result.chunks[0].chunk_id)
-    assert point.payload['decision_revision']>=1
-    assert point.payload['decision_event_id']
-    assert len(point.payload['input_sha256'])==64
+    assert_projection(point_for(pipeline.index,chunk_id))
     before=pipeline.index.client.count(pipeline.index.collection_name).count
-    two=reconciler.reconcile_version('owner',result.version.document_version_id)
+    two=reconciler.reconcile_version('owner',version_id)
     after=pipeline.index.client.count(pipeline.index.collection_name).count
     assert two['state']=='complete' and before==after==1
-    pipeline.index.client.delete(pipeline.index.collection_name,[pipeline.index.point_id(result.chunks[0].chunk_id)],wait=True)
-    reconciler.reconcile_version('owner',result.version.document_version_id)
+    assert_projection(point_for(pipeline.index,chunk_id))
+    pipeline.index.client.delete(pipeline.index.collection_name,[initial_id],wait=True)
+    assert point_for(pipeline.index,chunk_id) is None
+    three=reconciler.reconcile_version('owner',version_id)
+    assert three['state']=='complete'
     assert pipeline.index.client.count(pipeline.index.collection_name).count==1
+    assert_projection(point_for(pipeline.index,chunk_id))
 
 
 def test_C13_upsert_without_ack_is_inaccessible_then_resumes(engine,pipeline,tmp_path,monkeypatch):

@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 8 items
+
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_repairs_projection_twice_and_reuses_point_ids PASSED [ 12%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_upsert_without_ack_is_inaccessible_then_resumes PASSED [ 25%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C13_expired_worker_cannot_ack_or_publish PASSED [ 37%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C14_blocked_to_allowed_reconciles_before_public_read PASSED [ 50%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C14_reclassification_error_and_legacy_missing_input_fail_closed PASSED [ 62%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_C16_projection_verifies_all_three_batches_and_scopes_owner PASSED [ 75%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_orphan_inventory_is_dry_and_delete_requires_fresh_exact_fixture_scope PASSED [ 87%]
+packages/ingestion/tests/test_ressalvas_reconciliacao.py::test_safe_retrieval_fails_closed_when_authoritative_store_fails PASSED [100%]
+
+============================== 8 passed in 45.54s ==============================

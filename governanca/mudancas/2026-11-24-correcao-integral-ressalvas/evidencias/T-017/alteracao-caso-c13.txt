@@ -1,0 +1,87 @@
+T-017 — Alteração autorizada do caso C13, 2026-12-02
+Dispatch: ctx_cf9cf3c4d6d1
+Autorização: tarefas/T-017.md, decisão de alteração por delegação humana de 2026-12-02.
+Proposta: diagnostico-c13-atual.md; revisão Google: revisao-proposta-c13-google.md.
+Escopo: somente test_C13_repairs_projection_twice_and_reuses_point_ids; produto e demais casos intactos.
+Falha histórica preservada em T-028/baseline-C13-causa.txt e T-017/revisao-anthropic-final.md.
+Remoção de decision_revision via delete_payload(wait=True) somente na fixture Qdrant descartável, após validação do estado inicial.
+Valida decisão/hash autoritativos, identidade e ID após cada reparo; preserva duas reconciliações e remoção/recriação final.
+Arquivo: packages/ingestion/tests/test_ressalvas_reconciliacao.py
+SHA-256 antigo: 58805f6b8f3b395d6e5936e49203c8645a422114490fb19a1abdca1eb9361582
+SHA-256 novo: b28c2807ac8b4f41e05a3baefef2469e3b2e6e1d7649f83589952229d2fbdb63
+
+--- packages/ingestion/tests/test_ressalvas_reconciliacao.py (antes)
++++ packages/ingestion/tests/test_ressalvas_reconciliacao.py (depois)
+@@ -126,22 +126,57 @@
+ 
+ def test_C13_repairs_projection_twice_and_reuses_point_ids(engine,pipeline,tmp_path):
+     result=ingest(engine,pipeline,source(tmp_path))
+-    first=point_for(pipeline.index,result.chunks[0].chunk_id)
+-    assert first is not None and 'decision_revision' not in first.payload
++    chunk_id=result.chunks[0].chunk_id
++    version_id=result.version.document_version_id
++    embedding_key=pipeline.index.settings.embedding_key
++    with engine.connect() as connection:
++        repo=LineageRepository(connection)
++        decision=repo.get_effective_decisions('owner',[chunk_id])[chunk_id]
++        entry=repo.load_embedding_inputs('owner',[chunk_id],embedding_key=embedding_key)[chunk_id]
++    assert decision.allowed and decision.revision>=1
++    expected_identity={'owner_id':'owner','document_version_id':version_id,
++        'chunk_id':chunk_id,'embedding_key':embedding_key}
++    expected_metadata={'decision_event_id':decision.decision_event_id,
++        'decision_revision':decision.revision,'input_sha256':entry.input_sha256}
++    first=point_for(pipeline.index,chunk_id)
++    assert first is not None
++    initial_id=str(first.id)
++    assert initial_id==pipeline.index.point_id(chunk_id)
++
++    def assert_projection(point):
++        assert point is not None and str(point.id)==initial_id
++        assert {key:point.payload[key] for key in expected_identity}==expected_identity
++        assert {key:point.payload[key] for key in expected_metadata}==expected_metadata
++        assert point.payload['decision_revision']>=1
++        assert point.payload['decision_event_id']
++        assert len(point.payload['input_sha256'])==64
++
++    assert_projection(first)
++    # Corrompe somente a projeção da fixture; a decisão autoritativa permanece intacta.
++    pipeline.index.client.delete_payload(collection_name=pipeline.index.collection_name,
++        keys=['decision_revision'],points=[initial_id],wait=True)
++    divergent=point_for(pipeline.index,chunk_id)
++    assert divergent is not None and str(divergent.id)==initial_id
++    assert 'decision_revision' not in divergent.payload
++    assert divergent.payload=={key:value for key,value in first.payload.items()
++        if key!='decision_revision'}
++    assert divergent.vector==first.vector
++
+     reconciler=Reconciler(engine,pipeline)
+-    one=reconciler.reconcile_version('owner',result.version.document_version_id)
++    one=reconciler.reconcile_version('owner',version_id)
+     assert one['state']=='complete'
+-    point=point_for(pipeline.index,result.chunks[0].chunk_id)
+-    assert point.payload['decision_revision']>=1
+-    assert point.payload['decision_event_id']
+-    assert len(point.payload['input_sha256'])==64
++    assert_projection(point_for(pipeline.index,chunk_id))
+     before=pipeline.index.client.count(pipeline.index.collection_name).count
+-    two=reconciler.reconcile_version('owner',result.version.document_version_id)
++    two=reconciler.reconcile_version('owner',version_id)
+     after=pipeline.index.client.count(pipeline.index.collection_name).count
+     assert two['state']=='complete' and before==after==1
+-    pipeline.index.client.delete(pipeline.index.collection_name,[pipeline.index.point_id(result.chunks[0].chunk_id)],wait=True)
+-    reconciler.reconcile_version('owner',result.version.document_version_id)
++    assert_projection(point_for(pipeline.index,chunk_id))
++    pipeline.index.client.delete(pipeline.index.collection_name,[initial_id],wait=True)
++    assert point_for(pipeline.index,chunk_id) is None
++    three=reconciler.reconcile_version('owner',version_id)
++    assert three['state']=='complete'
+     assert pipeline.index.client.count(pipeline.index.collection_name).count==1
++    assert_projection(point_for(pipeline.index,chunk_id))
+ 
+ 
+ def test_C13_upsert_without_ack_is_inaccessible_then_resumes(engine,pipeline,tmp_path,monkeypatch):
+
+Verificação: Passou — execução única de uv run pytest packages/ingestion/tests/test_ressalvas_reconciliacao.py -v -p no:cacheprovider, exit 0, 8 passed.
+Saída integral: pytest-c13-r1.txt; fixtures Postgres/Qdrant descartáveis reais, ExternalModels local restrito ao teste, sem chamadas pagas.
+Validador final: Passou (10 mudanças, 38 tarefas, 48 requisitos). Falha inicial externa T-033 regularizada pelo coordenador antes da alteração.
+Revisão independente da implementação e atualização de estado da tarefa ficam com o coordenador; sem commit e sem alegar fechamento de EVAL-INT-001.
