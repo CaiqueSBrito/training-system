@@ -539,7 +539,7 @@ services:
     profiles: ["langfuse"]
     restart: unless-stopped
     logging: *default-logging
-    mem_limit: 1g
+    mem_limit: 2g
     cap_drop:
       - ALL
     security_opt:
@@ -547,6 +547,8 @@ services:
     networks:
       - observability
     depends_on: *langfuse-depends-on
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=1536"
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3030/api/health\" || exit 1"]
       interval: 10s
@@ -559,7 +561,7 @@ services:
     profiles: ["langfuse"]
     restart: unless-stopped
     logging: *default-logging
-    mem_limit: 1g
+    mem_limit: 3g
     cap_drop:
       - ALL
     security_opt:
@@ -567,6 +569,8 @@ services:
     networks:
       - observability
     depends_on: *langfuse-depends-on
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=2048"
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3000/api/public/health?failIfDatabaseUnavailable=true\" || exit 1"]
       interval: 10s

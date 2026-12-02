@@ -83,7 +83,7 @@ Preencha em `/etc/training-system/.env.production` (o `infra/compose.prod.yaml` 
 | Segurança da API | `API_ATTEMPT_KEY_SECRET`, `API_CSRF_SECRET`, `API_COOKIE_SECURE`, `API_DOCS_ENABLED`, `API_PASSWORD_HASH_CONCURRENCY`, `API_CHAT_TURN_TIMEOUT_SECONDS` | `API_ATTEMPT_KEY_SECRET` e `API_CSRF_SECRET` **distintos** e ≥ 32 bytes; `API_COOKIE_SECURE=true` e `API_DOCS_ENABLED=false` fixados em produção; `API_PASSWORD_HASH_CONCURRENCY=2`. |
 | Worker | `WORKER_CONCURRENCY`, `WORKER_MEMORY_BYTES`, `WORKER_DOCX_*`, `WORKER_CPU_SECONDS`, `WORKER_FILE_BYTES`, `WORKER_WALL_SECONDS`, `WORKER_DOCUMENT_TIMEOUT`, `WORKER_MAX_NUM_PAGES`, `WORKER_MAX_FILE_SIZE` | `WORKER_MEMORY_BYTES` (`4294967296`, 4 GiB) deve permanecer abaixo do `mem_limit` de `5g` do serviço `worker`. |
 | Backup cifrado (`age`) | `BACKUP_HOST_DIR`, `BACKUP_AGE_RECIPIENT`, `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | `BACKUP_AGE_RECIPIENT` recebe **somente a chave pública** (`age1...`); a chave privada fica com o humano fora da VM e entra apenas na restauração (`BACKUP_AGE_IDENTITY_FILE`). Padrões: `/var/backups/training-system`, `7` diários, `4` semanais. |
-| Langfuse (perfil opcional) | `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_NEXTAUTH_SECRET`, `LANGFUSE_SALT`, `LANGFUSE_ENCRYPTION_KEY`, `LANGFUSE_POSTGRES_*`, `LANGFUSE_CLICKHOUSE_*`, `LANGFUSE_REDIS_AUTH`, `LANGFUSE_MINIO_ROOT_*` | Todos os segredos são **obrigatórios** (sem valores padrão) quando o perfil `langfuse` está ativo. |
+| Langfuse (perfil opcional, `DEP-OBS-001`) | `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_NEXTAUTH_SECRET`, `LANGFUSE_SALT`, `LANGFUSE_ENCRYPTION_KEY`, `LANGFUSE_INIT_ORG_ID`, `LANGFUSE_INIT_ORG_NAME`, `LANGFUSE_INIT_PROJECT_ID`, `LANGFUSE_INIT_PROJECT_NAME`, `LANGFUSE_INIT_USER_EMAIL`, `LANGFUSE_INIT_USER_NAME`, `LANGFUSE_INIT_USER_PASSWORD`, `LANGFUSE_POSTGRES_*`, `LANGFUSE_CLICKHOUSE_*`, `LANGFUSE_REDIS_AUTH`, `LANGFUSE_MINIO_ROOT_*` | Todos os segredos e campos de inicialização declarativa são **obrigatórios** (`${VAR:?}`, sem valores padrão) quando o overlay `infra/compose.langfuse.yaml` está ativo. `LANGFUSE_PUBLIC_KEY` e `LANGFUSE_SECRET_KEY` são reutilizados tanto no provisionamento headless (`LANGFUSE_INIT_PROJECT_*_KEY`) quanto no exportador OTel de `api` e `worker`. |
 
 > **Regra de manutenção do Caddy (`infra/Caddyfile`)**: se `API_CHAT_TURN_TIMEOUT_SECONDS` for alterado acima de `180`, aumente `read_timeout` e `write_timeout` em `infra/Caddyfile` no mesmo deploy para manter `>= API_CHAT_TURN_TIMEOUT_SECONDS + 120`.
 
@@ -138,9 +138,9 @@ Para validar a pilha localmente sem domínio público:
    ```
 4. Percorra a jornada completa através de `https://localhost/`: cadastro (`/api/auth/register`), login com cookie `__Host-training_session` (`/api/auth/login`), envio de documento (`/api/documents`), espera do `worker` até `pronto`, turno de chat SSE incremental (`/api/chat`) e consulta à linhagem (`/api/lineage/turns/{id}` e `/api/lineage/items/{id}`).
 
-### 4.5 Observabilidade opcional (`--profile langfuse`)
+### 4.5 Observabilidade opcional (`--profile langfuse`, `DEP-OBS-001`)
 
-Somente em VM com **32 GiB de RAM ou mais** e com todos os segredos `LANGFUSE_*` preenchidos em `/etc/training-system/.env.production` (não há senhas padrão no Compose):
+Somente em VM com **32 GiB de RAM ou mais** e com todos os segredos `LANGFUSE_*` e variáveis de inicialização declarativa (`LANGFUSE_INIT_ORG_*`, `LANGFUSE_INIT_PROJECT_*`, `LANGFUSE_INIT_USER_*`) preenchidos em `/etc/training-system/.env.production` (não há senhas padrão no Compose):
 
 ```bash
 docker compose \
@@ -150,7 +150,9 @@ docker compose \
   --profile langfuse up -d --wait
 ```
 
-O overlay `infra/compose.langfuse.yaml` conecta `api` e `worker` à rede interna `observability`, aguarda `langfuse-web` saudável e injeta `LANGFUSE_HOST=http://langfuse-web:3000`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_TRACING_ENVIRONMENT=production` e `LANGFUSE_RELEASE=${IMAGE_TAG}`. O `langfuse-web` não publica porta no host; acesse a UI administrativamente via túnel SSH na VM apontando para o IP interno de `langfuse-web:3000`.
+- **Provisionamento declarativo (headless)**: na primeira subida sobre volumes vazios, `langfuse-web` cria automaticamente a organização (`LANGFUSE_INIT_ORG_ID`/`NAME`), o projeto (`LANGFUSE_INIT_PROJECT_ID`/`NAME`), o usuário administrador (`LANGFUSE_INIT_USER_EMAIL`/`NAME`/`PASSWORD`) e o par de chaves da API (`LANGFUSE_INIT_PROJECT_PUBLIC_KEY` ← `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_INIT_PROJECT_SECRET_KEY` ← `LANGFUSE_SECRET_KEY`). Nas subidas seguintes, o Langfuse preserva os recursos já existentes de forma idempotente.
+- **Conexão interna**: o overlay `infra/compose.langfuse.yaml` conecta `api` e `worker` à rede interna `observability`, aguarda `langfuse-web` saudável e injeta `LANGFUSE_HOST=http://langfuse-web:3000`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_TRACING_ENVIRONMENT=production` e `LANGFUSE_RELEASE=${IMAGE_TAG}`. O `langfuse-web` não publica porta no host; acesse a UI administrativamente via túnel SSH na VM apontando para o IP interno de `langfuse-web:3000`.
+- **Limites de memória e heap V8 (`NODE_OPTIONS`)**: para evitar OOM do heap V8 na inicialização do `langfuse-web` (observado com `mem_limit: 1g`, onde o V8 limitava o heap a ~503 MB para ~726 MiB ociosos), o perfil define `langfuse-web` em `3g` (`NODE_OPTIONS=--max-old-space-size=2048`), `langfuse-worker` em `2g` (`NODE_OPTIONS=--max-old-space-size=1536`), `clickhouse` em `4g`, `langfuse-postgres` em `1g`, `minio` em `512m` e `redis` em `512m` (soma do perfil: `11,0 GiB`). Somados aos `13,75 GiB` dos serviços contínuos da pilha básica, o total de limites contínuos é **`24,75 GiB`**, cabendo na VM planejada de **32 GiB** (ADR-0019) com **`7,25 GiB`** de folga para SO e cache de páginas no volume baixo previsto. Se o volume de traces crescer e disparar o critério de 85% (ADR-0019 §5) rumo ao dimensionamento oficial de alto volume do Langfuse (`4g` web + `4g` worker + `8g` ClickHouse + `4g` Postgres + `2g` Redis + `0,5g` MinIO = `22,5 GiB`, total `36,25 GiB`), será necessário escalar a VM para **48 GiB ou 64 GiB** (ou mover o Langfuse para VM dedicada).
 
 ### 4.6 Medição de memória na prova local
 

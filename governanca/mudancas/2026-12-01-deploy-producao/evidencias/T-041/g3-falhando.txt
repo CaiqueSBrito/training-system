@@ -1,0 +1,114 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 3 items / 1 deselected / 2 selected
+
+infra/tests/test_dep_obs_langfuse.py::test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web FAILED [ 50%]
+infra/tests/test_dep_obs_langfuse.py::test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019 FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web ___
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-4/test_overlay_langfuse_exige_to0')
+
+    def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tmp_path: Path) -> None:
+        """DEP-OBS-001: compose config com overlay exige todos os segredos/campos LANGFUSE_INIT_* e preserva pilha básica sem eles."""
+        # 1. Pilha básica (sem overlay) continua resolvendo sem LANGFUSE_INIT_*
+        base_env = {k: v for k, v in _sample_langfuse_init_env().items() if not k.startswith("LANGFUSE_")}
+        for var in LANGFUSE_INIT_REQUIRED_VARS:
+            base_env[var] = ""
+        base_env_file = write_env_file(tmp_path, base_env, name=".env.base-sem-langfuse")
+        base_res = run_compose(base_env_file, ["config", "-q"], check=False, timeout=60)
+        assert base_res.returncode == 0, (
+            f"compose.prod.yaml sem overlay falhou com LANGFUSE_INIT_* vazias:\n{base_res.stdout}\n{base_res.stderr}"
+        )
+    
+        # 2. Com o overlay ativo, cada variável LANGFUSE_INIT_* ausente ou vazia deve falhar nomeando a variável
+        for missing in LANGFUSE_INIT_REQUIRED_VARS:
+            for variant_name, value in (("ausente", None), ("vazia", "")):
+                env = _sample_langfuse_init_env(**{missing: value})
+                env_file = write_env_file(tmp_path, env, name=f".env.{missing}.{variant_name}")
+                res = run_compose(
+                    env_file,
+                    ["config", "-q"],
+                    extra_files=(COMPOSE_LANGFUSE,),
+                    profiles=("langfuse",),
+                    check=False,
+                    timeout=60,
+                )
+                combined = f"{res.stdout}\n{res.stderr}"
+>               assert res.returncode != 0, (
+                    f"compose.langfuse.yaml aceitou {missing} {variant_name} no perfil langfuse"
+                )
+E               AssertionError: compose.langfuse.yaml aceitou LANGFUSE_INIT_ORG_ID ausente no perfil langfuse
+E               assert 0 != 0
+E                +  where 0 = CompletedProcess(args=['docker', 'compose', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.langfuse.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-4/test_overlay_langfuse_exige_to0/.env.LANGFUSE_INIT_ORG_ID.ausente', '--profile', 'langfuse', 'config', '-q'], returncode=0, stdout='', stderr='').returncode
+
+infra/tests/test_dep_obs_langfuse.py:116: AssertionError
+_ test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019 __
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-4/test_limites_memoria_e_node_op0')
+
+    def test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019(tmp_path: Path) -> None:
+        """DEP-OBS-001: limites de memória e --max-old-space-size coerentes com o medido (~726 MiB ocioso) e VM de 32 GiB."""
+        env_file = write_env_file(tmp_path, _sample_langfuse_init_env(), name=".env.mem-langfuse")
+        res = run_compose(
+            env_file,
+            ["config"],
+            extra_files=(COMPOSE_LANGFUSE,),
+            profiles=("langfuse",),
+            check=False,
+            timeout=60,
+        )
+        assert res.returncode == 0, f"compose config falhou:\n{res.stdout}\n{res.stderr}"
+        merged = yaml.safe_load(res.stdout)
+        services = merged["services"]
+    
+        # langfuse-web: acima dos ~726 MiB ociosos e do heap OOM de 503 MB; NODE_OPTIONS coerente abaixo do mem_limit
+        web_mem_mib = _service_mem_bytes(services["langfuse-web"]) // (1024**2)
+        web_node_opts = str((services["langfuse-web"].get("environment") or {}).get("NODE_OPTIONS", ""))
+        web_heap_mb = _parse_max_old_space_size_mb(web_node_opts)
+>       assert web_mem_mib >= 2048, f"langfuse-web mem_limit muito baixo ({web_mem_mib} MiB < 2048 MiB)"
+E       AssertionError: langfuse-web mem_limit muito baixo (1024 MiB < 2048 MiB)
+E       assert 1024 >= 2048
+
+infra/tests/test_dep_obs_langfuse.py:187: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cbb8e3f2-b507-47f2-9947-846e1fbe098f'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-e252dfb7-c0da-489d-8c80-aa456a854a97'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_obs_langfuse.py::test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web
+FAILED infra/tests/test_dep_obs_langfuse.py::test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019
+================= 2 failed, 1 deselected, 6 warnings in 0.29s ==================
