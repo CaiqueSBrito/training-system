@@ -1,0 +1,31 @@
+# Overlay de observabilidade opcional para conectar api e worker ao Langfuse (R4, ADR-0019 §4, design.md §3-§4).
+# Uso:
+#   docker compose -f infra/compose.prod.yaml -f infra/compose.langfuse.yaml --env-file /etc/training-system/.env.production --profile langfuse up -d --wait
+# Acesso administrativo à UI do Langfuse (sem porta pública): túnel SSH na VM apontando para o IP interno de langfuse-web:3000.
+
+services:
+  api:
+    networks:
+      - observability
+    depends_on:
+      langfuse-web:
+        condition: service_healthy
+    environment:
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?Defina LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?Defina LANGFUSE_SECRET_KEY}
+      LANGFUSE_TRACING_ENVIRONMENT: production
+      LANGFUSE_RELEASE: ${IMAGE_TAG:?Defina IMAGE_TAG}
+
+  worker:
+    networks:
+      - observability
+    depends_on:
+      langfuse-web:
+        condition: service_healthy
+    environment:
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?Defina LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?Defina LANGFUSE_SECRET_KEY}
+      LANGFUSE_TRACING_ENVIRONMENT: production
+      LANGFUSE_RELEASE: ${IMAGE_TAG:?Defina IMAGE_TAG}

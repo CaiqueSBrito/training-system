@@ -69,4 +69,368 @@ infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_pro
 infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento PASSED [ 94%]
 infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker PASSED [ 96%]
 infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero PASSED [ 98%]
-infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker 
+infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker PASSED [100%]
+
+=================================== FAILURES ===================================
+_____ test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados _____
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-46/test_backup_gera_manifesto_e_r0')
+
+    @pytest.mark.stack
+    def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_path: Path) -> None:
+        """DEP-BKP-001: gera artefatos de backup (Postgres + Qdrant + manifest.json) e restaura numa pilha vazia nova."""
+        ensure_api_image_built(tmp_path)
+        backup_root = tmp_path / "backups"
+        backup_root.mkdir(mode=0o777)
+        os.chmod(backup_root, 0o777)
+    
+        env = sample_prod_env(BACKUP_HOST_DIR=str(backup_root))
+        env_file = write_env_file(tmp_path, env)
+    
+        build_bkp = run_compose(env_file, ["build", "backup"], profiles=("ops",), check=False, timeout=600)
+        assert build_bkp.returncode == 0, f"Build de backup falhou:\n{build_bkp.stdout}\n{build_bkp.stderr}"
+    
+        # Gera par de chaves age efêmero para esta prova (pública no backup; privada só na decifragem/restauração)
+        with disposable_compose_project("dep-bkp-keygen", env_file, profiles=("ops",)) as project_kg:
+            kg = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "--entrypoint", "age-keygen", "backup"],
+                project=project_kg,
+                profiles=("ops",),
+                check=False,
+                timeout=60,
+            )
+        assert kg.returncode == 0, f"age-keygen falhou:\n{kg.stdout}\n{kg.stderr}"
+        age_recipient = ""
+        age_identity = ""
+        for line in f"{kg.stdout}\n{kg.stderr}".splitlines():
+            if line.startswith("# public key: "):
+                age_recipient = line.split(": ", 1)[1].strip()
+            elif line.startswith("AGE-SECRET-KEY-1"):
+                age_identity = line.strip()
+        assert age_recipient.startswith("age1") and age_identity.startswith("AGE-SECRET-KEY-1")
+    
+        env = sample_prod_env(BACKUP_HOST_DIR=str(backup_root), BACKUP_AGE_RECIPIENT=age_recipient)
+        env_file = write_env_file(tmp_path, env)
+    
+        db = env["APP_POSTGRES_DB"]
+        app_user = env["APP_POSTGRES_APP_USER"]
+        app_pass = env["APP_POSTGRES_APP_PASSWORD"]
+        mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
+        mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
+        qdrant_key = env["QDRANT_API_KEY"]
+    
+        # --- Pilha A: popula conta, documento pronto, turno de chat e ponto no Qdrant, depois faz backup ---
+        with disposable_compose_project("dep-bkp-src", env_file, profiles=("ops",)) as project_a:
+            up_a = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres", "qdrant"],
+                project=project_a,
+                check=False,
+                timeout=180,
+            )
+            assert up_a.returncode == 0, f"Subida da pilha A falhou:\n{up_a.stdout}\n{up_a.stderr}"
+    
+            mig_a = run_compose(
+                env_file,
+                ["run", "--rm", "--no-deps", "migrate"],
+                project=project_a,
+                check=False,
+                timeout=180,
+            )
+            assert mig_a.returncode == 0, f"migrate da pilha A falhou:\n{mig_a.stdout}\n{mig_a.stderr}"
+    
+            seed_pg = run_compose(
+                env_file,
+                [
+                    "exec",
+                    "-T",
+                    "-e",
+                    f"PGPASSWORD={app_pass}",
+                    "app-postgres",
+                    "psql",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    "-U",
+                    app_user,
+                    "-d",
+                    db,
+                    "-c",
+                    _SEED_POSTGRES_SQL,
+                ],
+                project=project_a,
+                check=False,
+                timeout=60,
+            )
+            assert seed_pg.returncode == 0, f"Seed Postgres falhou:\n{seed_pg.stdout}\n{seed_pg.stderr}"
+    
+            seed_qd = run_compose(
+                env_file,
+                [
+                    "run",
+                    "--rm",
+                    "--no-deps",
+                    "-e",
+                    f"QDRANT_API_KEY={qdrant_key}",
+                    "--entrypoint",
+                    "python",
+                    "migrate",
+                    "-c",
+                    _SEED_QDRANT_PY,
+                ],
+                project=project_a,
+                check=False,
+                timeout=60,
+            )
+            assert seed_qd.returncode == 0 and "QDRANT_SEEDED" in seed_qd.stdout, (
+                f"Seed Qdrant falhou:\n{seed_qd.stdout}\n{seed_qd.stderr}"
+            )
+    
+            bkp = run_compose(
+                env_file,
+                ["run", "--rm", "-v", f"{backup_root}:/backup", "backup"],
+                project=project_a,
+                profiles=("ops",),
+                check=False,
+                timeout=180,
+            )
+            assert bkp.returncode == 0, f"Serviço backup falhou:\nSTDOUT:\n{bkp.stdout}\nSTDERR:\n{bkp.stderr}"
+    
+        # Pilha A já foi destruída (`down -v`); confere artefatos cifrados, modos 0700/0600, SHA-256 e decifragem sob USER 70:70 (:ro)
+        audit_backup_sh = (
+            "set -euo pipefail; set -f; "
+            "dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); "
+            "test \"$(printf '%s\\n' \"$dirs\" | grep -c .)\" -eq 1; "
+            "d=\"$dirs\"; "
+            "test \"$(stat -c '%a' \"$d\")\" = '700'; "
+            "test ! -e \"$d/app-postgres.dump\"; "
+            "test -s \"$d/app-postgres.dump.age\" && test \"$(stat -c '%a' \"$d/app-postgres.dump.age\")\" = '600'; "
+            "test -s \"$d/manifest.json\" && test \"$(stat -c '%a' \"$d/manifest.json\")\" = '600'; "
+            "jq -e '.encryption == \"age\"' \"$d/manifest.json\" >/dev/null; "
+            "head -c 5 \"$d/app-postgres.dump.age\" | grep -qv '^PGDMP$'; "
+            "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot.age'); "
+            "test -n \"$snaps\"; "
+            "for f in \"$d/app-postgres.dump.age\" $snaps; do "
+            "  test -s \"$f\" && test \"$(stat -c '%a' \"$f\")\" = '600'; "
+            "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
+            "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
+            "done; "
+            "keyfile=$(mktemp /tmp/audit-age-XXXXXX); trap 'rm -f \"$keyfile\"' EXIT; "
+            "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; chmod 0600 \"$keyfile\"; "
+            "age -d -i \"$keyfile\" \"$d/app-postgres.dump.age\" | head -c 5 | grep -q '^PGDMP$'; "
+            "basename \"$d\""
+        )
+        with disposable_compose_project("dep-bkp-audit", env_file, profiles=("ops",)) as project_audit:
+            audit = run_compose(
+                env_file,
+                [
+                    "run",
+                    "--rm",
+                    "--no-deps",
+                    "-e",
+                    f"BACKUP_AGE_IDENTITY={age_identity}",
+                    "-v",
+                    f"{backup_root}:/backup:ro",
+                    "--entrypoint",
+                    "sh",
+                    "backup",
+                    "-c",
+                    audit_backup_sh,
+                ],
+                project=project_audit,
+                profiles=("ops",),
+                check=False,
+                timeout=60,
+            )
+>       assert audit.returncode == 0, f"Auditoria de backup (age + 0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
+E       AssertionError: Auditoria de backup (age + 0700/0600 + SHA-256) falhou:
+E         STDOUT:
+E         
+E         STDERR:
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Creating 
+E          Network ts-t033-dep-bkp-audit-d29bee9f_backend Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Creating 
+E          Network ts-t033-dep-bkp-audit-d29bee9f_backend Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Creating 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Created 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Created 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Created 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Created 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Created 
+E          Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Created 
+E          Network ts-t033-dep-bkp-audit-d29bee9f_backend Created 
+E          Network ts-t033-dep-bkp-audit-d29bee9f_backend Created 
+E          Container ts-t033-dep-bkp-audit-d29bee9f-backup-run-993ba292efae Creating 
+E          Container ts-t033-dep-bkp-audit-d29bee9f-backup-run-993ba292efae Created 
+E         
+E         
+E       assert 141 == 0
+E        +  where 141 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-bkp-audit-d29bee9f', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-46/test_backup_gera_manifesto_e_r0/.env.prod.test', '--profile', 'ops', 'run', '--rm', '--no-deps', '-e', 'BACKUP_AGE_IDENTITY=AGE-SECRET-KEY-1ZHVXGW0K8SMM0V67FVJ2DUU8Y8YZRM2ZZPDQ0FLENE78894NFFGQ9Q4RH4', '-v', '/tmp/pytest-of-caique-brito/pytest-46/test_backup_gera_manifesto_e_r0/backups:/backup:ro', '--entrypoint', 'sh', 'backup', '-c', 'set -euo pipefail; set -f; dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); test "$(printf \'%s\\n\' "$dirs" | grep -c .)" -eq 1; d="$dirs"; test "$(stat -c \'%a\' "$d")" = \'700\'; test ! -e "$d/app-postgres.dump"; test -s "$d/app-postgres.dump.age" && test "$(stat -c \'%a\' "$d/app-postgres.dump.age")" = \'600\'; test -s "$d/manifest.json" && test "$(stat -c \'%a\' "$d/manifest.json")" = \'600\'; jq -e \'.encryption == "age"\' "$d/manifest.json" >/dev/null; head -c 5 "$d/app-postgres.dump.age" | grep -qv \'^PGDMP$\'; snaps=$(find "$d/qdrant" -type f -name \'*.snapshot.age\'); test -n "$snaps"; for f in "$d/app-postgres.dum...e=141, stdout='', stderr=' Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Creating \n Network ts-t033-dep-bkp-audit-d29bee9f_backend Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Creating \n Network ts-t033-dep-bkp-audit-d29bee9f_backend Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Creating \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Created \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_snapshots Created \n Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Created \n Volume ts-t033-dep-bkp-audit-d29bee9f_app_postgres_data Created \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Created \n Volume ts-t033-dep-bkp-audit-d29bee9f_qdrant_data Created \n Network ts-t033-dep-bkp-audit-d29bee9f_backend Created \n Network ts-t033-dep-bkp-audit-d29bee9f_backend Created \n Container ts-t033-dep-bkp-audit-d29bee9f-backup-run-993ba292efae Creating \n Container ts-t033-dep-bkp-audit-d29bee9f-backup-run-993ba292efae Created \n\n').returncode
+
+infra/tests/test_dep_bkp_backup.py:330: AssertionError
+________ test_r3_b8_b9_restaurar_host_preserva_caddy_e_valida_image_tag ________
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-46/test_r3_b8_b9_restaurar_host_p0')
+
+    def test_r3_b8_b9_restaurar_host_preserva_caddy_e_valida_image_tag(tmp_path: Path) -> None:
+        """R3/B8/B9: restaurar-host.sh não usa down -v, remove só os 3 volumes de dados e valida SHA-1 de 40 hex."""
+        script_txt = RESTORE_HOST_SCRIPT.read_text(encoding="utf-8")
+>       assert "down -v" not in script_txt, "restaurar-host.sh não pode usar down -v (R3/B8)"
+E       AssertionError: restaurar-host.sh não pode usar down -v (R3/B8)
+E       assert 'down -v' not in '#!/bin/sh\n... -d --wait\n'
+E         
+E         'down -v' is contained here:
+E           #!/bin/sh
+E           # Orquestração no host da restauração em pilha nova ou volumes limpos (design.md §9, R3, B7, B8, B9, M1).
+E           set -eu
+E           set -f
+E           ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+infra/tests/test_dep_r2_hardening.py:175: AssertionError
+_ test_b6_b7_b12_qdrant_exige_api_key_e_postgres_recusa_admin_tcp_e_bancos_padrao _
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-46/test_b6_b7_b12_qdrant_exige_ap0')
+
+    @pytest.mark.stack
+    def test_b6_b7_b12_qdrant_exige_api_key_e_postgres_recusa_admin_tcp_e_bancos_padrao(tmp_path: Path) -> None:
+        """B6, B7, B12: Qdrant recusa sem api-key; Postgres recusa superusuário via TCP e app_user em postgres/template1."""
+        ensure_api_image_built(tmp_path)
+        env = sample_prod_env()
+        env_file = write_env_file(tmp_path, env)
+    
+        with disposable_compose_project("dep-b6712", env_file) as project:
+            up = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "app-postgres", "qdrant"],
+                project=project,
+                check=False,
+                timeout=180,
+            )
+            assert up.returncode == 0, f"Subida falhou:\n{up.stdout}\n{up.stderr}"
+    
+            probe_py = (
+                "import os, urllib.request, urllib.error, psycopg; "
+                # B6: Qdrant recusa /collections sem api-key (401/403)
+                "try:\n"
+                "  urllib.request.urlopen('http://qdrant:6333/collections', timeout=10)\n"
+                "  raise SystemExit('QDRANT_OPEN_WITHOUT_KEY')\n"
+                "except urllib.error.HTTPError as e:\n"
+                "  assert e.code in (401, 403), f'status inesperado sem chave: {e.code}'\n"
+                # B6: Qdrant aceita com api-key
+                "req = urllib.request.Request('http://qdrant:6333/collections', headers={'api-key': os.environ['QDRANT_API_KEY']})\n"
+                "with urllib.request.urlopen(req, timeout=10) as r:\n"
+                "  assert r.status == 200\n"
+                # B7: superusuário recusado via TCP (pg_hba.conf)
+                "try:\n"
+                "  psycopg.connect(host='app-postgres', port=5432, dbname='postgres', user=os.environ['ADMIN_U'], password=os.environ['ADMIN_P'], connect_timeout=5)\n"
+                "  raise SystemExit('SUPERUSER_ALLOWED_OVER_TCP')\n"
+                "except psycopg.OperationalError as e:\n"
+                "  assert 'pg_hba.conf' in str(e) or 'reject' in str(e).lower(), str(e)\n"
+                # B12: papel de execução recusado nos bancos postgres e template1
+                "for db in ('postgres', 'template1'):\n"
+                "  try:\n"
+                "    psycopg.connect(host='app-postgres', port=5432, dbname=db, user=os.environ['APP_U'], password=os.environ['APP_P'], connect_timeout=5)\n"
+                "    raise SystemExit(f'APP_ALLOWED_ON_{db}')\n"
+                "  except psycopg.OperationalError as e:\n"
+                "    assert 'permission denied' in str(e).lower(), str(e)\n"
+                "print('B6_B7_B12_PROBES_OK')"
+            )
+    
+            probe = run_compose(
+                env_file,
+                [
+                    "run",
+                    "--rm",
+                    "--no-deps",
+                    "-e",
+                    f"QDRANT_API_KEY={env['QDRANT_API_KEY']}",
+                    "-e",
+                    f"ADMIN_U={env['APP_POSTGRES_ADMIN_USER']}",
+                    "-e",
+                    f"ADMIN_P={env['APP_POSTGRES_ADMIN_PASSWORD']}",
+                    "-e",
+                    f"APP_U={env['APP_POSTGRES_APP_USER']}",
+                    "-e",
+                    f"APP_P={env['APP_POSTGRES_APP_PASSWORD']}",
+                    "--entrypoint",
+                    "python",
+                    "migrate",
+                    "-c",
+                    probe_py,
+                ],
+                project=project,
+                check=False,
+                timeout=60,
+            )
+>           assert probe.returncode == 0 and "B6_B7_B12_PROBES_OK" in probe.stdout, (
+                f"Sonda B6/B7/B12 falhou:\nSTDOUT:\n{probe.stdout}\nSTDERR:\n{probe.stderr}"
+            )
+E           AssertionError: Sonda B6/B7/B12 falhou:
+E             STDOUT:
+E             
+E             STDERR:
+E              Container ts-t033-dep-b6712-a8f7ae99-migrate-run-c67cb37d19cf Creating 
+E              Container ts-t033-dep-b6712-a8f7ae99-migrate-run-c67cb37d19cf Created 
+E               File "<string>", line 1
+E                 import os, urllib.request, urllib.error, psycopg; try:
+E                                                                   ^^^
+E             SyntaxError: invalid syntax
+E             
+E             
+E           assert (1 == 0)
+E            +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-b6712-a8f7ae99', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-46/test_b6_b7_b12_qdrant_exige_ap0/.env.prod.test', 'run', '--rm', '--no-deps', '-e', 'QDRANT_API_KEY=test-qdrant-api-key-synthetic-09', '-e', 'ADMIN_U=training_admin', '-e', 'ADMIN_P=test-admin-pass-synthetic-01', '-e', 'APP_U=training_app', '-e', 'APP_P=test-app-pass-synthetic-03', '--entrypoint', 'python', 'migrate', '-c', "import os, urllib.request, urllib.error, psycopg; try:\n  urllib.request.urlopen('http://qdrant:6333/collections', timeout=10)\n  raise SystemExit('QDRANT_OPEN_WITHOUT_KEY')\nexcept urllib.error.HTTPError as e:\n  assert e.code in (401, 403), f'status inesperado sem chave: {e.code}'\nreq = urllib.request.Request('http://qdrant:6333/collections', headers={'api-key': os.environ['QDRANT_API_KEY']})\nwith urllib.request.urlopen(req, timeout=10) as r:\n  assert r.status == 200\ntry:\n  psycopg.connect(host='app-postgres', port=5432, dbname='postgres', user=os.environ['ADMIN_U'], password=os.environ['ADMIN_P'], connect_timeout=5)\n  raise SystemExit('SUPERUSER_ALLOWED_OVER_TCP')\nexcept psycopg.OperationalError as e:\n  assert 'pg_hba.conf' in str(e) or 'reject' in str(e).lower(), str(e)\nfor db in ('postgres', 'template1'):\n  try:\n    psycopg.connect(host='app-postgres', port=5432, dbname=db, user=os.environ['APP_U'], password=os.environ['APP_P'], connect_timeout=5)\n    raise SystemExit(f'APP_ALLOWED_ON_{db}')\n  except psycopg.OperationalError as e:\n    assert 'permission denied' in str(e).lower(), str(e)\nprint('B6_B7_B12_PROBES_OK')"], returncode=1, stdout='', stderr=' Container ts-t033-dep-b6712-a8f7ae99-migrate-run-c67cb37d19cf Creating \n Container ts-t033-dep-b6712-a8f7ae99-migrate-run-c67cb37d19cf Created \n  File "<string>", line 1\n    import os, urllib.request, urllib.error, psycopg; try:\n                                                      ^^^\nSyntaxError: invalid syntax\n\n').returncode
+
+infra/tests/test_dep_r2_hardening.py:404: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5f9fe423-11b3-492c-ba90-d5e15f5e942f'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a1b23dab-98f7-486f-87ad-cbee8260f280'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
+FAILED infra/tests/test_dep_r2_hardening.py::test_r3_b8_b9_restaurar_host_preserva_caddy_e_valida_image_tag
+FAILED infra/tests/test_dep_r2_hardening.py::test_b6_b7_b12_qdrant_exige_api_key_e_postgres_recusa_admin_tcp_e_bancos_padrao
+====== 3 failed, 52 passed, 1 deselected, 8 warnings in 780.26s (0:13:00) ======
+
+# Data UTC fim: 2026-12-02T14:20:52Z
+# Exit code: 1

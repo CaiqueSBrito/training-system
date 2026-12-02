@@ -1,0 +1,211 @@
+# Prova focal única R2 F1/F2/F3 (3 testes)
+# Data UTC início: 2026-12-02T14:23:44Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 3 items
+
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados PASSED [ 33%]
+infra/tests/test_dep_r2_hardening.py::test_r3_b8_b9_restaurar_host_preserva_caddy_e_valida_image_tag PASSED [ 66%]
+infra/tests/test_dep_r2_hardening.py::test_b6_b7_b12_qdrant_exige_api_key_e_postgres_recusa_admin_tcp_e_bancos_padrao PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261201T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261201T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261130T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261130T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261129T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261129T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261128T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261128T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261127T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261127T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261126T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261126T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261125T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261125T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261122T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261122T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261115T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261115T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261108T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261108T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261101T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention/20261101T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0/retention'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c/test_r1_retencao_semanal_prese0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb3ca7c6-5f25-41f5-9faa-b6a2fa5e0c0c'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261201T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261201T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261130T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261130T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261129T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261129T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261128T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261128T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261127T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261127T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261126T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261126T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261125T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261125T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261122T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261122T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261115T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261115T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261108T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261108T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261101T030000Z
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention/20261101T030000Z'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0/retention'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e/test_r1_retencao_semanal_prese0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-5988c49e-2800-462f-ab2b-ab187177d40e'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-bb4b4ffc-0305-4199-a60f-22044d9b4642'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-0704d1cd-5acc-4934-947e-3e8bf399efe8'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 3 passed, 38 warnings in 26.52s ========================
+
+# Data UTC fim: 2026-12-02T14:24:11Z
+# Exit code: 0

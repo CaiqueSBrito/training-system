@@ -1,4 +1,4 @@
-# Borda de produção (ADR-0019, DEP-PRX-001).
+# Borda de produção (ADR-0019, DEP-PRX-001, B1, B2).
 # Em produção, CADDY_TLS fica vazio (usa ACME com ACME_EMAIL).
 # Na prova local sem domínio público, defina SITE_ADDRESS=localhost e CADDY_TLS=internal.
 {
@@ -10,7 +10,7 @@
 			read_body 60s
 			read_header 10s
 			write 0
-			idle 5m
+			idle 2m
 		}
 	}
 }
@@ -26,6 +26,9 @@
 
 	# Regra de manutenção: read_timeout e write_timeout >= API_CHAT_TURN_TIMEOUT_SECONDS + 120 (300s para 180s).
 	handle_path /api/* {
+		@oa path /openapi.json
+		respond @oa 404
+
 		request_body {
 			max_size 21MiB
 		}
@@ -41,6 +44,9 @@
 	}
 
 	handle {
+		request_body {
+			max_size 1MiB
+		}
 		encode zstd gzip
 		reverse_proxy web:3000
 	}

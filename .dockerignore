@@ -1,19 +1,20 @@
-# Exclui segredos, git, ambientes locais, governança, evals e testes do contexto de build (DEP-IMG-001, DEP-SEG-001)
+# Exclui segredos, git, ambientes locais, governança, evals e testes em qualquer subdiretório do contexto (DEP-IMG-001, DEP-SEG-001, M3)
 .git
 .gitignore
-.env
-.env.*
-!.env.example
-!.env.production.example
-.venv
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+!**/.env*.example
+**/.venv
 .pytest_cache
 .mypy_cache
 .ruff_cache
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-node_modules
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/node_modules
 apps/web/.next
 apps/web/test-results
 apps/web/playwright-report

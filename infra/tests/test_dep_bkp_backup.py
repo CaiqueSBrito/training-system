@@ -300,9 +300,12 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
         "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
         "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
         "done; "
-        "keyfile=$(mktemp /tmp/audit-age-XXXXXX); trap 'rm -f \"$keyfile\"' EXIT; "
-        "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; chmod 0600 \"$keyfile\"; "
-        "age -d -i \"$keyfile\" \"$d/app-postgres.dump.age\" | head -c 5 | grep -q '^PGDMP$'; "
+        "keyfile=$(mktemp /tmp/audit-age-XXXXXX); decfile=$(mktemp /tmp/audit-dec-XXXXXX); "
+        "trap 'rm -f \"$keyfile\" \"$decfile\"' EXIT; "
+        "chmod 0600 \"$keyfile\" \"$decfile\"; "
+        "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; "
+        "age -d -i \"$keyfile\" -o \"$decfile\" \"$d/app-postgres.dump.age\"; "
+        "test \"$(head -c 5 \"$decfile\")\" = 'PGDMP'; "
         "basename \"$d\""
     )
     with disposable_compose_project("dep-bkp-audit", env_file, profiles=("ops",)) as project_audit:

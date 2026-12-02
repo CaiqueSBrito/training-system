@@ -1,6 +1,7 @@
 #!/bin/sh
-# Orquestração no host da restauração em pilha nova ou volumes limpos (design.md §9).
+# Orquestração no host da restauração em pilha nova ou volumes limpos (design.md §9, R3, B7, B8, B9, M1).
 set -eu
+set -f
 
 if [ "$#" -ne 1 ]; then
   echo "Uso: restaurar-host.sh <nome_ou_caminho_do_diretorio_de_backup>" >&2
@@ -11,6 +12,16 @@ BACKUP_NAME="$(basename "$1")"
 COMPOSE_FILE="${COMPOSE_FILE:-infra/compose.prod.yaml}"
 ENV_FILE="${ENV_FILE:-/etc/training-system/.env.production}"
 BACKUP_HOST_DIR="${BACKUP_HOST_DIR:-/var/backups/training-system}"
+PROJECT_ARGS=""
+if [ -n "${COMPOSE_PROJECT_NAME:-}" ]; then
+  PROJECT_ARGS="-p ${COMPOSE_PROJECT_NAME}"
+fi
+
+: "${BACKUP_AGE_IDENTITY_FILE:?Defina BACKUP_AGE_IDENTITY_FILE (caminho no host da chave privada age)}"
+if [ ! -f "${BACKUP_AGE_IDENTITY_FILE}" ]; then
+  echo "ERRO: arquivo de chave privada age não encontrado: ${BACKUP_AGE_IDENTITY_FILE}" >&2
+  exit 1
+fi
 
 MANIFEST_HOST="${BACKUP_HOST_DIR%/}/${BACKUP_NAME}/manifest.json"
 if [ ! -f "${MANIFEST_HOST}" ]; then
@@ -19,22 +30,59 @@ if [ ! -f "${MANIFEST_HOST}" ]; then
 fi
 
 compose() {
-  docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" "$@"
+  # shellcheck disable=SC2086
+  docker compose ${PROJECT_ARGS} -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" "$@"
 }
 
+# B9: valida IMAGE_TAG do manifesto antes de derrubar a pilha (SHA-1 de 40 hex, ou tag local documentada se autorizada).
+RESTORE_TAG="$(sed -n 's/.*"image_tag":[[:space:]]*"\([^"]*\)".*/\1/p' "${MANIFEST_HOST}" | head -n1)"
+if ! printf '%s' "${RESTORE_TAG}" | grep -Eq '^[0-9a-f]{40}$'; then
+  if [ "${ALLOW_LOCAL_TEST_IMAGE_TAG:-0}" = "1" ] && [ "${RESTORE_TAG}" = "t033-local-test" ]; then
+    :
+  else
+    echo "ERRO: image_tag inválido no manifesto (${RESTORE_TAG}); esperado SHA completo de 40 caracteres hexadecimais" >&2
+    exit 1
+  fi
+fi
+
 if [ "${CONFIRM_WIPE_VOLUMES:-}" != "SIM" ]; then
-  echo "ATENÇÃO: esta operação derruba a pilha atual e remove os volumes de dados (Postgres e Qdrant)." >&2
+  echo "ATENÇÃO: esta operação derruba a pilha atual e remove somente os volumes de dados (app_postgres_data, qdrant_data e qdrant_snapshots)." >&2
+  echo "Volumes do Caddy (caddy_data, caddy_config) e do Langfuse são preservados." >&2
   echo "Defina CONFIRM_WIPE_VOLUMES=SIM para prosseguir." >&2
   exit 2
 fi
 
-compose down -v --remove-orphans
-compose up -d --wait app-postgres qdrant
-compose --profile ops run --rm backup restaurar.sh "/backup/${BACKUP_NAME}"
-
-RESTORE_TAG="$(sed -n 's/.*"image_tag":[[:space:]]*"\([^"]*\)".*/\1/p' "${MANIFEST_HOST}" | head -n1)"
-if [ -n "${RESTORE_TAG}" ] && [ "${RESTORE_TAG}" != "unknown" ]; then
-  IMAGE_TAG="${RESTORE_TAG}" compose up -d --wait
+# Descobre o nome efetivo do projeto Compose para remover apenas os 3 volumes autorizados (R3/B8).
+if [ -n "${COMPOSE_PROJECT_NAME:-}" ]; then
+  EFFECTIVE_PROJECT="${COMPOSE_PROJECT_NAME}"
 else
-  compose up -d --wait
+  EFFECTIVE_PROJECT="$(compose config --format json | sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
 fi
+if [ -z "${EFFECTIVE_PROJECT}" ]; then
+  echo "ERRO: não foi possível determinar o nome do projeto Compose" >&2
+  exit 1
+fi
+
+# R3/B8: NUNCA usar `down -v`; derruba contêineres/redes e remove apenas os 3 volumes de dados.
+compose down --remove-orphans
+for vol in app_postgres_data qdrant_data qdrant_snapshots; do
+  docker volume rm -f "${EFFECTIVE_PROJECT}_${vol}" >/dev/null 2>&1 || true
+done
+
+# B7: lê credenciais do papel de migração do ENV_FILE para o pg_restore (o serviço backup usa o papel somente leitura por padrão).
+MIG_USER="$(sed -n 's/^APP_POSTGRES_MIGRATOR_USER=//p' "${ENV_FILE}" | head -n1)"
+MIG_PASS="$(sed -n 's/^APP_POSTGRES_MIGRATOR_PASSWORD=//p' "${ENV_FILE}" | head -n1)"
+if [ -z "${MIG_USER}" ] || [ -z "${MIG_PASS}" ]; then
+  echo "ERRO: APP_POSTGRES_MIGRATOR_USER/PASSWORD ausentes em ${ENV_FILE}" >&2
+  exit 1
+fi
+
+compose up -d --wait app-postgres qdrant
+compose --profile ops run --rm \
+  -e "PGUSER=${MIG_USER}" \
+  -e "PGPASSWORD=${MIG_PASS}" \
+  -e "BACKUP_AGE_IDENTITY_FILE=/run/secrets/backup-age.key" \
+  -v "${BACKUP_AGE_IDENTITY_FILE}:/run/secrets/backup-age.key:ro" \
+  backup restaurar.sh "/backup/${BACKUP_NAME}"
+
+IMAGE_TAG="${RESTORE_TAG}" compose up -d --wait

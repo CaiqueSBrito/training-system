@@ -1,0 +1,7 @@
+# Comando: uv run validar-governanca (pós-focal R2 F1/F2/F3)
+# Data UTC: 2026-12-02T14:24:27Z
+
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md: caso aprovado infra/tests/test_dep_bkp_backup.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 1 erro(s)
+
+# Exit code: 1
