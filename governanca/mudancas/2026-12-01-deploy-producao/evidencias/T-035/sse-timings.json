@@ -2,94 +2,94 @@
   "events": [
     {
       "event": "progress",
-      "t_rel_s": 0.0403,
-      "delta_prev_s": 0.0403,
+      "t_rel_s": 0.0331,
+      "delta_prev_s": 0.0331,
       "stage": "E1",
       "sequence": 1
     },
     {
       "event": "progress",
-      "t_rel_s": 17.001,
-      "delta_prev_s": 16.9606,
+      "t_rel_s": 13.3865,
+      "delta_prev_s": 13.3534,
       "stage": "E2",
       "sequence": 2
     },
     {
       "event": "progress",
-      "t_rel_s": 17.001,
-      "delta_prev_s": 0.0,
+      "t_rel_s": 13.3866,
+      "delta_prev_s": 0.0001,
       "stage": "E3",
       "sequence": 3
     },
     {
       "event": "progress",
-      "t_rel_s": 30.0241,
-      "delta_prev_s": 13.0231,
+      "t_rel_s": 22.4499,
+      "delta_prev_s": 9.0633,
       "stage": "E4",
       "sequence": 4
     },
     {
       "event": "progress",
-      "t_rel_s": 46.081,
-      "delta_prev_s": 16.0568,
+      "t_rel_s": 31.8356,
+      "delta_prev_s": 9.3856,
       "stage": "E5",
       "sequence": 5
     },
     {
       "event": "progress",
-      "t_rel_s": 53.233,
-      "delta_prev_s": 7.1521,
+      "t_rel_s": 38.6726,
+      "delta_prev_s": 6.8371,
       "stage": "E6",
       "sequence": 6
     },
     {
       "event": "progress",
-      "t_rel_s": 53.2479,
-      "delta_prev_s": 0.0148,
+      "t_rel_s": 38.6902,
+      "delta_prev_s": 0.0176,
       "stage": "E7",
       "sequence": 7
     },
     {
       "event": "progress",
-      "t_rel_s": 76.7256,
-      "delta_prev_s": 23.4778,
+      "t_rel_s": 67.8516,
+      "delta_prev_s": 29.1614,
       "stage": "E8",
       "sequence": 8
     },
     {
       "event": "progress",
-      "t_rel_s": 76.7257,
-      "delta_prev_s": 0.0001,
+      "t_rel_s": 67.8516,
+      "delta_prev_s": 0.0,
       "stage": "E9",
       "sequence": 9
     },
     {
       "event": "progress",
-      "t_rel_s": 76.7257,
+      "t_rel_s": 67.8516,
       "delta_prev_s": 0.0,
       "stage": "E10",
       "sequence": 10
     },
     {
       "event": "progress",
-      "t_rel_s": 76.7257,
+      "t_rel_s": 67.8516,
       "delta_prev_s": 0.0,
       "stage": "E11",
       "sequence": 11
     },
     {
       "event": "progress",
-      "t_rel_s": 76.7257,
+      "t_rel_s": 67.8516,
       "delta_prev_s": 0.0,
       "stage": "E12",
       "sequence": 12
     },
     {
       "event": "final",
-      "t_rel_s": 76.7258,
+      "t_rel_s": 67.8517,
       "delta_prev_s": 0.0001,
       "status": "ok"
     }
   ],
-  "first_progress_to_final_s": 76.6855
+  "first_progress_to_final_s": 67.8185
 }
