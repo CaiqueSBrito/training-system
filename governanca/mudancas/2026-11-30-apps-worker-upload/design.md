@@ -4,6 +4,8 @@ Tarefa: T-027 (papel `arquiteto`, anthropic; revisor google). Requisitos: DOC-EN
 
 Fontes: proposta e G1 (2026-11-30: 20 MiB; bytes no Postgres apagados ao terminar; 10 envios/h e 2 ingestões simultâneas por usuário; `procrastinate` 3.12.0 aprovada), `delta.md`, ADR-0008, ADR-0010, ADR-0012, ADR-0014, ADR-0017. O código-fonte da Procrastinate 3.12.0 foi lido (wheel oficial do PyPI, só leitura, fora do repositório) para confirmar as APIs citadas abaixo; nada foi instalado.
 
+Atualização documental da T-028: `evidencias/T-028/relatorio-r7.md`, `relatorio-r8.md`, `relatorio-r9.md` e `classificacao-erros.md` registram a Alternativa A implementada e a ordem dos limites. A repetição de transporte do provedor vem da T-039 (`../2026-12-01-deploy-producao/evidencias/T-039/relatorio.md` e `packages/llm/src/training_llm/retry.py`); esta atualização descreve o código, sem conceder aceite ou substituir as limitações das provas.
+
 ## Contexto
 
 - A ingestão (`training_ingestion.ingest_document(path, owner_id, *, engine, document_id=None, env_file='.env')`) recebe um **caminho** e decide o formato pela extensão (`.pdf`, `.docx`, `.md`, `.markdown`). É idempotente por `(owner_id, sha256)` (reserva `ingestion_reservation` com lease de 900 s, ING-REC-001) e já classifica as falhas:
@@ -46,6 +48,7 @@ Duas tabelas, para que listar e consultar estado nunca toque nos bytes e para qu
 | `reason` | `TEXT` | `(state IN ('recusado','falhou')) = (reason IS NOT NULL)`; `state='recusado'` ⇒ `reason` ∈ `MOTIVOS_RECUSADO`; `state='falhou'` ⇒ `reason` ∈ `MOTIVOS_FALHOU` |
 | `document_version_id` | `TEXT` | `REFERENCES document_version`, nulo; `state='pronto'` ⇒ não nulo; `state='pendente'` ⇒ nulo |
 | `job_id` | `BIGINT` | `NOT NULL`; id do job Procrastinate **vigente** (sem FK: a tabela da fila é da Procrastinate e pode ser limpa por ela) |
+| `attempt` | `INTEGER` | `NOT NULL DEFAULT 0`, `>= 0`; tentativa vigente do job, usada no fencing junto com `job_id` |
 | `requeues` | `INTEGER` | `NOT NULL DEFAULT 0`, `BETWEEN 0 AND 3` (reenfileiramentos pela reconciliação) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT clock_timestamp()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT clock_timestamp()`, `>= created_at` |
@@ -75,7 +78,7 @@ Estados e transições:
 | `processando` → `processando` | job | nova tentativa depois de falha transitória (atualiza `updated_at`) |
 | `processando` → `pronto` / `recusado` / `falhou` | job | fim (§5), apagando os bytes na mesma transação |
 | `pendente` → `falhou` (`erro_interno`) | job | passo 1 do §5: tentativas esgotadas antes do `claim` (worker morreu antes de marcar `processando`), apagando os bytes |
-| `pendente` / `processando` → `pendente` | reconciliação | reenfileiramento: novo `job_id`, `requeues + 1` |
+| `pendente` / `processando` → `pendente` | reconciliação | reenfileiramento: novo `job_id`, `attempt=0`, `requeues + 1` |
 | `pendente` / `processando` → `falhou` (`erro_interno`) | reconciliação | `requeues` já em 3 e o pedido de novo sem job ativo |
 
 `processando` não volta para `pendente` por conta própria: a tela mostra "processando" enquanto houver tentativas.
@@ -117,15 +120,17 @@ A contagem vem da própria `document_request` (nada é apagado nesta mudança), 
 - **Argumentos**: só `{"request_id": "<uuid em texto>"}`. Nada de `owner_id`, nome ou bytes no `args` do job: o job lê tudo do pedido, e o `owner_id` usado na ingestão é sempre o do pedido.
 - `lock` e `queueing_lock` = `document_request:<request_id>`: nunca dois jobs do mesmo pedido rodando nem dois esperando.
 - **Função** (`apps/worker`, `pass_context=True`, síncrona, executada em thread pela Procrastinate):
-  1. Se `context.job.attempts >= TENTATIVAS_INGESTAO` (job retomado de worker que morreu repetidamente): encerra `falhou`/`erro_interno` sem processar, por `repo.finish(..., allow_pending=True)`, que aceita `state IN ('pendente','processando')`. O pedido pode ainda estar `pendente` se o worker morreu antes do `claim` (passo 2); sem isso o `finish` não acharia a linha, o job terminaria e o pedido ficaria preso até a reconciliação. O fencing por `job_id = :job` continua.
-  2. Transação curta — `repo.claim(request_id, job_id=context.job.id)`: `SELECT … FOR UPDATE`; se o pedido for terminal ou `job_id` diferente do job corrente (fencing contra job substituído pela reconciliação), retorna `None` e o job termina sem efeito. Senão, passa a `processando` e devolve `PedidoEmProcesso(request_id, owner_id, filename, format, sha256, content)`.
+  1. Se `context.job.attempts >= TENTATIVAS_INGESTAO` (job retomado de worker que morreu repetidamente): encerra `falhou`/`erro_interno` sem processar, por `repo.finish(..., allow_pending=True)`, que aceita `state IN ('pendente','processando')`. O pedido pode ainda estar `pendente` se o worker morreu antes do `claim` (passo 2); sem isso o `finish` não acharia a linha, o job terminaria e o pedido ficaria preso até a reconciliação. Antes do encerramento também faz `claim`; o fencing por `(job_id, attempt)` continua.
+  2. Transação curta — `repo.claim(request_id, job_id=context.job.id, attempt=context.job.attempts)`: `SELECT … FOR UPDATE`; se o pedido for terminal, `job_id` diferente do job corrente ou a tentativa gravada for maior que a recebida, retorna `None` e o job termina sem efeito. Senão, grava a tentativa corrente, passa a `processando` e devolve `PedidoEmProcesso(request_id, owner_id, filename, format, sha256, content)`.
   3. Fora de transação: `detectar_formato(content, filename, limites=…, verificar_descompressao=True)`; `FormatoRecusado(motivo)` → `recusado`/`motivo`. Confere também que o formato detectado é o gravado.
-  4. Grava os bytes num diretório temporário privado (`tempfile.TemporaryDirectory`, modo 0700; arquivo 0600) com nome `<stem do nome normalizado><FormatoDocumento.extensao>` (o stem vira título de fallback na ingestão; nunca o caminho enviado). Chama `ingest_document(path, pedido.owner_id, engine=engine, document_id=str(request_id), env_file=…)`. O diretório é removido no `finally`. Nenhum byte do arquivo vai para log.
-  5. Classifica (tabela abaixo) e, se terminal, `repo.finish(request_id, job_id, state, reason, document_version_id)`: numa transação, atualiza o estado **e** apaga `document_request_content`, condicionado a `job_id = :job AND state = 'processando'` (0 linhas → job obsoleto, só registra). Só o encerramento do passo 1 usa `allow_pending=True` (`state IN ('pendente','processando')`).
-  6. Se transitória com tentativas restantes: `repo.touch(request_id, job_id)` e levanta `IngestaoTransitoria(categoria)`; os bytes continuam (cenário 2 de DOC-ARM-001).
-- **Instância da ingestão**: o job chama a função pública `ingest_document` a cada pedido (ela abre e fecha os clientes do Qdrant e do modelo). Reaproveitar uma `Ingestor` entre jobs fica como otimização futura, medida antes.
+  4. Grava os bytes num diretório temporário privado (`tempfile.TemporaryDirectory`, modo 0700; arquivo 0600) com nome fixo `documento<FormatoDocumento.extensao>`; o nome enviado pelo usuário não vira caminho. Chama `run_bounded` com o alvo `training_worker.isolation:ingest_child`, que cria seus clientes e executa `Ingestor.ingest` completo no filho `spawn`, usando o dono do pedido e `document_id=str(request_id)`. O diretório é removido no `finally`. Nenhum byte do arquivo vai para log.
+  5. Classifica (tabela abaixo) e, se terminal, `repo.finish(request_id, job_id=job_id, attempt=attempt, state=state, reason=reason, document_version_id=version)`: numa transação, atualiza o estado **e** apaga `document_request_content`, condicionado a `job_id = :job AND attempt = :attempt AND state = 'processando'` (0 linhas → execução obsoleta, retorna sem apagar bytes ou pedir retry). Só o encerramento do passo 1 usa `allow_pending=True` (`state IN ('pendente','processando')`).
+  6. Se transitória com tentativas restantes: `repo.touch(request_id, job_id=job_id, attempt=attempt)`; se retornar `False`, encerra sem retry. Se confirmar a tentativa vigente, levanta `IngestaoTransitoria(categoria)`; os bytes continuam (cenário 2 de DOC-ARM-001).
+- **Instância e contenção integrais (Alternativa A, R7–R9)**: cada filho abre e fecha clientes de modelo, Postgres e Qdrant e executa parse/adaptação, chunking, juiz de injeção, embeddings, persistência e indexação. O pai supervisiona o processo inteiro, não somente o parse, com `RLIMIT_DATA` (4 GiB), `RLIMIT_AS` (16 GiB), `RLIMIT_CPU` (300 s), `RLIMIT_FSIZE` (20 MiB) e prazo de relógio de 600 s. Ao vencer o prazo, mata e recolhe o filho. A resposta do filho é JSON limitado a 16 KiB, com códigos/categorias conhecidos ou versão/contagem; não transporta documento, mensagem de exceção ou traceback.
+- **Ordem dos limites (R8)**: `WorkerSettings` exige `cpu_seconds < wall_seconds < LEASE_SECONDS`, usando a constante da ingestão, de 900 s; igualdade e inversão são recusadas tanto por construtor quanto pela configuração de ambiente/arquivo. Defaults: 300 < 600 < 900. CPU é consumo de CPU, prazo inclui esperas de rede; a desigualdade configura os tetos e não torna as duas medidas equivalentes. O timeout interno da Docling é separado (300 s, até 1000 páginas e arquivo de 20 MiB).
+- **Limitações**: orçamento excedido não prova conteúdo inválido nem indisponibilidade de fornecedor. O filho possui credenciais e acesso aos serviços; `spawn`/RLIMIT não constituem sandbox de rede ou credenciais nem limite agregado de memória do host. A calibração e as provas R7–R9 não garantem suporte ao máximo de páginas; cgroup/container permanece necessário para contenção agregada.
 
-Classificação (a ingestão não muda):
+Classificação atual (tabela detalhada em `evidencias/T-028/classificacao-erros.md`):
 
 | Resultado da ingestão | Classe | Estado / motivo |
 | --- | --- | --- |
@@ -138,12 +143,16 @@ Classificação (a ingestão não muda):
 | `IngestionError`: `documento_sem_texto` | fim | `recusado` / `documento_sem_texto` |
 | `IngestionError`: `tabela_excede_teto`, `teto_menor_que_codepoint` | fim | `recusado` / `conteudo_nao_suportado` |
 | `IngestionError`: outro código (`dono_invalido`, `tamanho_excedido`, desconhecido) | fim | `falhou` / `erro_interno` |
+| `WallTimeExceeded`: prazo integral confirmado pelo supervisor | transitória (`timeout`) | mantém `processando` e bytes; esgotado, `falhou` / `indisponibilidade_temporaria` |
+| `ResourceRejected`: CPU, memória, FSIZE, morte indeterminada ou falha de supervisão/IPC | fim (`internal`) | `falhou` / `erro_interno`; sem retry automático |
 | `IngestionBusy`, `IngestionLeaseLost` | transitória | — |
-| `IngestionStageError` com `retryable is True`, ou `retryable is None` e `category` ∈ {`provider`, `timeout`, `storage`} | transitória | — |
+| `IngestionStageError` com categoria reconhecida diferente de `internal` e `retryable is True`, ou `retryable is None` e `category` ∈ {`provider`, `timeout`, `storage`} | transitória | — |
 | `IngestionStageError` restante (`configuration`, `invalid_output` sem `retryable`, `conflict`, `legacy_insufficient`, …) | fim | `falhou` / `erro_interno` |
 | `sqlalchemy.exc.OperationalError`, `psycopg.OperationalError`, `TimeoutError` | transitória | — |
 | qualquer outra exceção | fim | `falhou` / `erro_interno` (categoria e tipo no log; nunca mensagem nem traceback com conteúdo) |
 | transitória na última tentativa (`context.job.attempts + 1 >= TENTATIVAS_INGESTAO`) | fim | `falhou` / `indisponibilidade_temporaria` |
+
+`WallTimeExceeded` é classificado antes de `ResourceRejected`, de que deriva. Não se deduz OOM/CPU de SIGKILL. `recusado/arquivo_invalido` depende de evidência específica de conteúdo/parse ou validação, nunca apenas de exceder o orçamento integral. Limitação adjacente mantida: a Docling ainda encapsula exceções amplamente como `falha_no_parse` e conserva `PARTIAL_SUCCESS` nessa categoria; a R7 não separou todos os erros ambientais internos do parser.
 
 O "chunks vazio" é desambiguado por `repo.motivo_sem_trechos(owner_id, document_version_id) -> MotivoPedido` (lê `effective_chunk_decision` + `ingestion_audit_event.reason_code` da versão).
 
@@ -153,6 +162,8 @@ Limitação aceita: reenviar o mesmo arquivo depois de `falhou`/`indisponibilida
 
 - `TENTATIVAS_INGESTAO = 8` execuções no total (a primeira + 7 novas).
 - Estratégia (`BaseRetryStrategy` própria em `apps/worker`): só `IngestaoTransitoria` é repetida; espera `min(30 · 2^attempts, 600)` s → 30, 60, 120, 240, 480, 600, 600 (≈ 35 min acumulados). Isso cobre o lease de 900 s da reserva (`IngestionBusy` depois de worker morto) com folga de duas tentativas, e quedas curtas do provedor.
+- Um kill pode deixar a reserva ativa até a lease vencer; `IngestionBusy` consome tentativas normais, sem liberação forçada, reinício de contadores ou alteração do fencing. Não se garantem oito timeouts integrais consecutivos: parte das tentativas pode apenas encontrar a reserva ocupada.
+- **Repetição do provedor (T-039)**: é por chamada lógica de transporte, separada das oito tentativas do job. `RetryPolicy` usa por padrão três tentativas totais (configuráveis de 1 a 10), espera exponencial inicial de 1 s, teto de 8 s e jitter de até 1 s. Repete HTTP 408/429/500/502/503/504 e falhas reconhecidas de conexão/timeout; demais HTTP 4xx, inclusive 400/402/403, não são repetidos, inclusive depois de um 503. Gemini/embedding usam retry nativo do SDK; juízes LiteLLM usam laço próprio com retry interno desativado. As configurações são `LLM_RETRY_ATTEMPTS`, `LLM_RETRY_INITIAL_DELAY`, `LLM_RETRY_MAX_DELAY` e `LLM_RETRY_JITTER`; attempts=1 desliga repetição. Esperas e chamadas durante a ingestão continuam dentro do prazo integral do filho; esse mecanismo não renova a lease, não reinicia tentativas do job e não aumenta o orçamento de reparo de conteúdo. Esgotado o transporte, a classificação vigente da ingestão determina o resultado ou a repetição do job. A existência dessa política não comprova disponibilidade geral nem transforma a falha histórica Gemini 503 da prova R9 em sucesso.
 - Qualquer outra exceção que escape da função (bug ou banco fora do ar no `finish`) deixa o job `failed` na Procrastinate e o pedido não terminal; a reconciliação (§7) o recupera, limitada por `requeues ≤ 3`. Pior caso: `(3 + 1) × 8 = 32` execuções por pedido.
 
 ### 7. Reconciliação (WRK-REC-001)
@@ -172,7 +183,7 @@ FOR UPDATE OF r SKIP LOCKED
 LIMIT 100
 ```
 
-   Para cada um: `requeues < 3` → `enqueue_ingestion` dentro de um `SAVEPOINT` (`AlreadyEnqueued` = já existe job esperando: desfaz o savepoint e não cria outro), grava o novo `job_id`, `requeues + 1`, `state='pendente'`. `requeues = 3` → `falhou`/`erro_interno` apagando os bytes.
+   Para cada um: `requeues < 3` → `enqueue_ingestion` dentro de um `SAVEPOINT` (`AlreadyEnqueued` = já existe job esperando: desfaz o savepoint e não cria outro), grava o novo `job_id`, `attempt=0`, `requeues + 1`, `state='pendente'`. `requeues = 3` → `falhou`/`erro_interno` apagando os bytes.
 
 Pedido com job `todo`/`doing` nunca recebe job novo (cenário 2 de WRK-REC-001). Pedido cujo job foi apagado da fila tem `job_id` apontando para nada e é reenfileirado (cenário 1). A comparação é pela PK de `procrastinate_jobs`, sem índice novo no esquema da Procrastinate. O worker é o único que roda a reconciliação; ela não tem efeito na API.
 
@@ -217,7 +228,7 @@ Pedido (`DocumentoPedido.motivo`, gravado em `document_request.reason`):
 | `conteudo_nao_suportado` | recusado | estrutura que o chunker recusa (tabela acima do teto) |
 | `injecao_detectada` | recusado | nenhum trecho autorizado, bloqueio por regra ou juiz |
 | `indisponibilidade_temporaria` | falhou | transitória esgotada; juiz indisponível para todos os trechos |
-| `erro_interno` | falhou | configuração, bug, reconciliação esgotada |
+| `erro_interno` | falhou | configuração, bug, reconciliação esgotada; CPU/memória/FSIZE ou morte/falha de supervisão sem diagnóstico |
 
 Envio recusado (`RecusaEnvio.motivo`, corpo de 400/413/415/429): `tamanho_excedido` (413), `nome_arquivo_invalido` (400), `formato_nao_suportado`, `arquivo_vazio`, `pacote_excede_limites` (415), `limite_de_envios`, `ingestoes_simultaneas` (429).
 
@@ -248,12 +259,12 @@ A API chama no modo declarado (barato: não descomprime); o worker chama com `ve
 | Limite | Padrão | Por quê |
 | --- | --- | --- |
 | `max_parte_xml` | 32 MiB | um `document.xml` de ~1000 páginas de texto fica entre 10 e 30 MiB; 32 MiB × 5–10 ≈ 160–320 MiB de árvore |
-| `max_total_xml` | 48 MiB | documento + estilos/numeração/cabeçalhos; ≈ 240–480 MiB no pior caso, dentro do teto de memória do processo filho do parse (S1) |
+| `max_total_xml` | 48 MiB | documento + estilos/numeração/cabeçalhos; ≈ 240–480 MiB no pior caso, parte do orçamento de memória do filho da ingestão inteira (S1; estimativa, não garantia) |
 | `max_total_descomprimido` | 128 MiB (mantido) | o excedente sobre o XML é mídia (imagens já comprimidas, razão ~1), que não vira árvore e custa ~os próprios bytes; o valor está congelado no caso `test_limites_docx_padrao` |
 | `max_razao` | 100 (mantido) | XML comum comprime 5–20×; bombas passam de 1000× |
 | `max_entradas` | 1000 (mantido) | DOCX real tem dezenas de partes; também limita o diretório central a ~1 MiB pelo EOCD |
 
-O limite de memória e de tempo do processo filho do parse (correção do S1 na T-028) continua sendo a barreira final: estes limites recusam cedo e com motivo categórico o que certamente não caberia.
+Os limites DOCX recusam antecipadamente pacotes acima dos tetos com motivo categórico. O processo filho limita memória, CPU, arquivo e tempo da ingestão inteira (§5); excedê-los é falha de execução pela Alternativa A, não prova de arquivo inválido.
 
 `normalizar_nome_arquivo(nome) -> str`: último componente depois de `/` ou `\`, NFC, remove caracteres das categorias Unicode `Cc`, `Cf`, `Cs`, `Co`, `Zl`, `Zp` (inclui controles bidi e de largura zero), apara espaços e pontos à esquerda, corta em 255 caracteres preservando a extensão; vazio → `ValueError`. É idempotente; o contrato só aceita nomes já normalizados.
 
@@ -305,10 +316,10 @@ class DocumentRequestRepository:
     def create(self, *, request_id, owner_id, filename, format, data: bytes, job_id) -> DocumentoPedido
     def get(self, owner_id: str, request_id: UUID) -> DocumentoPedido | None       # None p/ outro dono e inexistente
     def list(self, owner_id: str, *, limit: int = 100) -> list[DocumentoPedido]
-    def claim(self, request_id: UUID, *, job_id: int) -> PedidoEmProcesso | None
-    def touch(self, request_id: UUID, *, job_id: int) -> bool
+    def claim(self, request_id: UUID, *, job_id: int, attempt: int = 0) -> PedidoEmProcesso | None
+    def touch(self, request_id: UUID, *, job_id: int, attempt: int = 0) -> bool
     def finish(self, request_id: UUID, *, job_id: int, state: EstadoPedido, reason: MotivoPedido | None,
-               document_version_id: str | None, allow_pending: bool = False) -> bool  # apaga os bytes
+               document_version_id: str | None, allow_pending: bool = False, attempt: int = 0) -> bool  # apaga os bytes
     def motivo_sem_trechos(self, owner_id: str, document_version_id: str) -> MotivoPedido
 def reconciliar_pedidos(connection, *, max_requeues: int = 3, limit: int = 100) -> ResultadoReconciliacao
 ```
