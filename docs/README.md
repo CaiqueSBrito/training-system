@@ -13,7 +13,7 @@
 | [0002](adr/0002-embeddings-qdrant-hibrido.md) | `gemini-embedding-2` @ 3072 + Qdrant híbrido | Aceita |
 | [0003](adr/0003-reranker-cross-encoder-local.md) | Reranker `bge-reranker-v2-m3` local | Aceita |
 | [0004](adr/0004-guardrails-e-juizes.md) | Guardrails e modelos juízes | Aceita (juiz de saída a calibrar; escape do E11 substituído pela 0018) |
-| [0005](adr/0005-observabilidade-langfuse-otel.md) | Langfuse via OpenTelemetry | Aceita |
+| [0005](adr/0005-observabilidade-langfuse-otel.md) | Langfuse via OpenTelemetry | Aceita (emendada em 2026-12-02: conteúdo de entrada e saída do ADK oculto nos traces em produção) |
 | [0006](adr/0006-avaliacao-ragas-litellm.md) | RAGAS + juízes via LiteLLM | Aceita |
 | [0007](adr/0007-monorepo-python-uv.md) | uv workspace, Python 3.13, carência de 7 dias | Aceita |
 | [0008](adr/0008-linhagem-postgres.md) | Linhagem num Postgres da aplicação, separado do Langfuse | Aceita |

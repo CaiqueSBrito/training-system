@@ -1,6 +1,6 @@
 # ADR-0005 — Observabilidade com Langfuse via OpenTelemetry
 
-Estado: **Aceita** (humano, 2026-11-24)
+Estado: **Aceita** (humano, 2026-11-24). Emendada em 2026-12-02 (mascaramento de conteúdo nos traces em produção; por delegação do humano, T-040).
 
 ## Decisão
 
@@ -15,3 +15,4 @@ Estado: **Aceita** (humano, 2026-11-24)
 - A exportação OTel é assíncrona: o Langfuse fora do ar não derruba o chat.
 - A linhagem de negócio (item → chunk → documento) **não** depende do Langfuse; ela é gravada pela aplicação (arquitetura §7), e o trace só a referencia pelo `trace_id`.
 - O mascaramento de conteúdo nos traces em produção está em aberto.
+  > **Emenda de 2026-12-02** (por delegação do humano, registrada em `governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-040.md`). **Motivo**: com a configuração padrão, o `GoogleADKInstrumentor` grava o pedido completo em `input.value` e o texto gerado em `output.value`, o que leva ao Langfuse trechos dos documentos do usuário; isso não é necessário para a finalidade da observabilidade e contraria a minimização de dados (LGPD, art. 6º, III). **O que muda**: em produção, o instrumentor do ADK é configurado com `TraceConfig(hide_inputs=True, hide_outputs=True)` do OpenInference, e o conteúdo de entrada e saída deixa de ir para os spans. **O que continua**: spans, hierarquia, tempos, versões de prompt e atributos de etapa seguem registrados; fora da produção vale o padrão atual, sem mascaramento. Sem dependência nova: o `TraceConfig` vem de `openinference-instrumentation`, já instalado como dependência de `openinference-instrumentation-google-adk`. O item fica fechado; o texto acima fica como registro da decisão original.
