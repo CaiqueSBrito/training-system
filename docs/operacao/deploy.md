@@ -156,20 +156,21 @@ O overlay `infra/compose.langfuse.yaml` conecta `api` e `worker` à rede interna
 
 Medições obtidas via `docker stats --no-stream` (amostragem a cada 2 s) nas provas locais da T-035 em 2026-12-02 (`T035_IMAGE_TAG=t033-local-test`):
 
-- **R1** (`evidencias/T-035/r1-docker-stats.jsonl`): cobriu subida completa, cadastro, login, upload, ingestão real até `pronto` e chat SSE até E4 (interrompido por HTTP `503` externo do Gemini antes do reranker E7).
-- **R2 com PyTorch CPU** (`evidencias/T-035/r2-docker-stats.jsonl`, commit `89bea71`): cobriu subida completa (com 4 papéis Postgres e `QDRANT_API_KEY`), cadastro, login, upload e tentativa de ingestão pelo `worker` (interrompida em ~5,5 s por `estado='falhou', motivo='erro_interno'`).
-- **R3 completa até linhagem** (`evidencias/T-035/docker-stats.jsonl`, commit `393f536`, `api` com estágio de modelos separado e `worker` com `opentelemetry-api`): cobriu subida completa, cadastro, login, upload, ingestão real até `pronto`, **turno completo de chat SSE E1–E12 + `final` (`status='ok'`, `76.6855s`, incluindo reranker BGE em E7)** e consulta à linhagem, interrompida no passo de backup (seção 7.5).
+- **R1** (`evidencias/T-035/r1-docker-stats.jsonl`): subida, ingestão até `pronto` e chat SSE até E4 (interrompido por HTTP `503` externo do Gemini).
+- **R2** (`evidencias/T-035/r2-docker-stats.jsonl`, commit `89bea71`): subida e tentativa de ingestão (interrompida em ~5,5 s por `erro_interno` no `worker`).
+- **R3** (`evidencias/T-035/r3-docker-stats.jsonl`, commit `393f536`): jornada de aplicação completa até chat SSE E1–E12 (`status='ok'`, reranker BGE em E7) e linhagem; interrompida no backup pela validação de `@` na coleção do Qdrant.
+- **R4 — jornada completa aprovada** (`evidencias/T-035/docker-stats.jsonl`, commit `003855a`, 177 amostras cobrindo pilha A e pilha B): jornada completa pelo Caddy, ingestão, chat SSE E1–E12 (`status='ok'`), linhagem, backup cifrado `age`, auditoria e restauração em pilha nova com verificação pós-restauração.
 
-| Serviço | Pico R1 | Pico R2 | Pico R3 (com E7/reranker) | Limite (`compose.prod.yaml`) | Maior % do limite |
-| --- | --- | --- | --- | --- | --- |
-| `api` | `390.7 MiB` | `215.5 MiB` | `2.35 GiB` (`2406.4 MiB`) | `4 GiB` | `58.75%` |
-| `worker` | `785.1 MiB` | `618.6 MiB` | `589.7 MiB` | `5 GiB` | `15.33%` |
-| `web` | `36.23 MiB` | `94.99 MiB` | `107.5 MiB` | `512 MiB` | `20.99%` |
-| `caddy` | `17.66 MiB` | `49.49 MiB` | `51.68 MiB` | `256 MiB` | `20.19%` |
-| `app-postgres` | `48.93 MiB` | `54.41 MiB` | `69.02 MiB` | `2 GiB` | `3.37%` |
-| `qdrant` | `72.61 MiB` | `98.13 MiB` | `98.64 MiB` | `2 GiB` | `4.82%` |
+| Serviço | Pico R3 (pilha A) | Pico R4 (pilha A + restauração pilha B) | Limite (`compose.prod.yaml`) | Maior % do limite (R1–R4) |
+| --- | --- | --- | --- | --- |
+| `api` (com reranker BGE em E7) | `2.35 GiB` (`2406.4 MiB`) | `1.98 GiB` (`2024.5 MiB`) | `4 GiB` | `58.75%` |
+| `worker` | `589.7 MiB` | `483.2 MiB` | `5 GiB` | `15.33%` (R1: `785.1 MiB`) |
+| `web` | `107.5 MiB` | `94.82 MiB` | `512 MiB` | `20.99%` |
+| `caddy` | `51.68 MiB` | `53.14 MiB` | `256 MiB` | `20.76%` |
+| `app-postgres` | `69.02 MiB` | `70.37 MiB` | `2 GiB` | `3.44%` |
+| `qdrant` (incl. restauração de snapshot) | `98.64 MiB` | `254.9 MiB` | `2 GiB` | `12.45%` |
 
-Todos os serviços permaneceram bem abaixo do limite de alerta de 85% do `mem_limit` definido na ADR-0019 — inclusive a `api` com o reranker BGE carregado em E7 (`58.75%` de `4 GiB`). A soma dos picos da R3 foi de ~`3.25 GiB` frente aos `16 GiB` da VM mínima.
+Todos os serviços permaneceram bem abaixo do limite de alerta de 85% do `mem_limit` definido na ADR-0019 — inclusive a `api` com o reranker BGE carregado em E7 (`58.75%` de `4 GiB`) e o `qdrant` durante o upload de snapshot na restauração (`12.45%` de `2 GiB`). A soma dos picos da R4 foi de ~`2.91 GiB` (pior caso composto R1–R4: ~`3.67 GiB`) frente aos `16 GiB` da VM mínima.
 
 ---
 
@@ -294,12 +295,18 @@ Após a restauração, confirme através do Caddy: login de um usuário existent
 
 ### 7.5 RTO medido
 
-> **Bloqueado nas provas da jornada T-035 (2026-12-02):**
-> - **R1** (`evidencias/T-035/r1-jornada-pytest.txt`): interrompida no chat (E4) por HTTP `503` externo do Gemini.
-> - **R2** (`evidencias/T-035/r2-jornada-pytest.txt`, commit `89bea71`): interrompida na ingestão do `worker` em ~5,5 s com `estado='falhou', motivo='erro_interno'` (corrigido em `6e8aede`).
-> - **R3** (`evidencias/T-035/jornada-pytest.txt`, commit `393f536`): concluiu toda a jornada de aplicação pelo Caddy (HTTP→HTTPS, HSTS, cadastro, login com `__Host-training_session`, upload, ingestão até `pronto`, chat SSE incremental `E1`–`E12` + `final` `status='ok'` em `76.6855s`, e linhagem), mas foi interrompida na etapa 7 (`backup`) porque `infra/backup/backup.sh` (linha 77; mesma validação em `infra/backup/restaurar.sh`, linha 79) valida nomes de coleção do Qdrant com `^[A-Za-z0-9_-]+$` e recusou a coleção real criada pela aplicação (`ERRO: nome de coleção inválido no Qdrant: gemini-embedding-2@3072@fmt-v1`).
->
-> Sem retry manual nem dublê, o RTO completo da jornada permanece sem valor cronometrado até que `backup.sh` e `restaurar.sh` aceitem `@` (e `.`, se aplicável) no nome das coleções do Qdrant e a restauração em pilha nova conclua fim a fim.
+Medição real obtida na prova completa R4 da T-035 em 2026-12-02 (commit `003855a`, `T035_IMAGE_TAG=t033-local-test`, evidências em `evidencias/T-035/jornada-pytest.txt` e `evidencias/T-035/docker-events.jsonl`), cronometrada pelos eventos do Docker na pilha de destino (`jornada-dst`, volumes limpos) com massa de prova de 1 documento ingerido (`gemini-embedding-2@3072@fmt-v1`) e 1 turno de chat completo:
+
+| Etapa da recuperação (pilha limpa) | Duração medida |
+| --- | --- |
+| Subida de `app-postgres` + `qdrant` até `healthy` | `5.03 s` |
+| Restauração cifrada (`restaurar.sh`: SHA-256 + decifra `age` + snapshot Qdrant + `pg_restore`) | `0.38 s` |
+| Migração e conferência de privilégios (`migrate` / `migrar.py`) | `0.80 s` |
+| Subida de `api`, `worker`, `web` e `caddy` até `caddy` `healthy` (após `restaurar.sh`) | `18.04 s` |
+| **RTO total medido (início de `app-postgres`/`qdrant` → `caddy` `healthy` atendendo login, `/api/documents` e `/api/lineage/turns/{id}`)** | **`24.26 s`** |
+
+- O backup cifrado `age` na pilha de origem (`backup.sh`, parando e religando o `worker`) durou `0.34 s` para a mesma massa de prova.
+- **Nota operacional**: em produção, o tempo fixo de orquestração e saúde da pilha é da ordem de ~`24 s`, ao qual se soma o tempo proporcional ao volume real de dados do Postgres e dos snapshots do Qdrant (download do backup externo, decifra `age`, upload de snapshots e `pg_restore`). Reavalie o RTO periodicamente em ensaios de restauração conforme o banco crescer (seção 10).
 
 ---
 

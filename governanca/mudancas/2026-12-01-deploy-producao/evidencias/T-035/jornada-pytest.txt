@@ -6,4 +6,17 @@ configfile: pyproject.toml
 plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
 collecting ... collected 3 items / 2 deselected / 1 selected
 
-infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao 
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao PASSED [100%]
+
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========== 1 passed, 2 deselected, 3 warnings in 140.81s (0:02:20) ============
