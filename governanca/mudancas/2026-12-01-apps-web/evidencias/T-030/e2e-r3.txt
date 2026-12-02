@@ -1,0 +1,1 @@
+[WebServer] Chat indisponível categoria=ValueError
