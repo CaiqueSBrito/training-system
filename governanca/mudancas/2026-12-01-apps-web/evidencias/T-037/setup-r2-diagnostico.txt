@@ -1,0 +1,21 @@
+Status: Bloqueado (diagnóstico da causa; testes anteriores permanecem Falhou).
+
+A reavaliação R2 executou uma vez a suíte apps/api: 217 passed, 2 errors, exit=1, em 220.10s.
+Casos: test_R3_drain_beyond_deadline_logs_and_N5_clears_loop e test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort, ambos em test_api_chat_review_r5.py.
+
+Recuperação do histórico original pelo coordenador, sem executar testes:
+- worker-read --dispatch ctx_16883a57274b --source transcript: página inicial recuperada; o resultado original da ferramenta contém só o resumo abaixo, não o traceback.
+- continuação pelo cursor: source_changed; leitura nova estruturada: transcript_required/session_not_reported.
+- source terminal: returnedLineCount=0, tail=[], sem linhas preservadas.
+- worker de diagnóstico ctx_968d0f5a1775 atingiu o limite de uso do provedor e foi parado.
+
+Saída recuperada:
+------------------------------ Captured log setup ------------------------------
+WARNING training_api.app:app.py:68 Chat indisponível categoria=ValueError
+=========================== short test summary info ============================
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R3_drain_beyond_deadline_logs_and_N5_clears_loop
+ERROR apps/api/tests/test_api_chat_review_r5.py::test_R4_cancelled_turn_uses_timestamp_instant_not_iso_sort
+217 passed, 2 errors in 220.10s (0:03:40)
+exit=1
+
+Não há evidência suficiente para atribuir os erros à disputa de Docker, ao ValueError registrado ou ao produto. Nenhuma nova execução, alteração de caso ou aceite foi feito para tornar a prova verde.

@@ -84,7 +84,7 @@ Todas vêm do ambiente do servidor (arquivo `.env.production` fora do repositór
 | interpolação do compose (não é variável de contêiner, salvo no `backup`) | `IMAGE_TAG` (obrigatória, SHA completo do commit; usada em `…/api:${IMAGE_TAG}`, `…/worker:${IMAGE_TAG}`, `…/web:${IMAGE_TAG}`, `…/backup:${IMAGE_TAG}`) | não |
 | perfil `langfuse` | as `LANGFUSE_*` da `infra/compose.yaml` | as da `infra/compose.yaml` |
 
-- `API_CSRF_SECRET`: a `api` hoje só recusa valor ausente ou vazio (`training_api.config.csrf_secret`). O mínimo de 32 bytes e a diferença em relação a `API_ATTEMPT_KEY_SECRET` são exigência de operação. O runbook (T-035) gera os dois com um gerador aleatório de pelo menos 32 bytes, e a verificação de segredos da T-033 confere ambos os pontos sem imprimir valores. Se o código passar a validá-los, a mudança é do papel `rag-backend`.
+- `API_CSRF_SECRET`: a aplicação já exige o segredo, valida o mínimo de 32 bytes na codificação UTF-8 e recusa valor igual a `API_ATTEMPT_KEY_SECRET`. O runbook (T-035) gera os dois de forma independente com um gerador aleatório de pelo menos 32 bytes, e a verificação de segredos da T-033 confere comprimento e distinção sem imprimir valores.
 - `WORKER_MEMORY_BYTES` (padrão 4 GiB, limite do subprocesso de parse) precisa ficar abaixo do `mem_limit` do `worker` (5 GiB); a T-033 confere.
 - `API_PASSWORD_HASH_CONCURRENCY` não fica no padrão (núcleos da VM): valor explícito pequeno (2) para o Argon2 caber nos 4 GiB da `api` junto com o reranker.
 - Os modelos (`*_MODEL`, `EMBEDDING_*`) recebem os mesmos valores do `.env` de desenvolvimento validados até aqui; trocar modelo continua exigindo o humano (AGENTS.md, regra 4).
