@@ -1,0 +1,26 @@
+# Alteração autorizada em caso congelado (T-033 -> T-041)
+# Autorização: coordenador msg_75627eb698c1 (por delegação do humano de 2026-12-01/02)
+# Motivo: acrescentar apenas campos sintéticos LANGFUSE_INIT_* em sample_prod_env() sem alterar asserções
+# Arquivo: infra/tests/conftest.py
+
+SHA256_ANTIGO=4a4a44c2e6fe0dd7b7165130d974b0a22708407af6f8926d0ddd882417151d72
+SHA256_NOVO=5c2f28e1f6218cd10781c7e8ad8f23d1fb361784cd6d2fe5782c11ad8683a58e
+
+diff --git a/infra/tests/conftest.py b/infra/tests/conftest.py
+index 16780f4..5804a6e 100644
+--- a/infra/tests/conftest.py
++++ b/infra/tests/conftest.py
+@@ -107,6 +107,13 @@ def sample_prod_env(**overrides: str | None) -> dict[str, str]:
+         "LANGFUSE_NEXTAUTH_SECRET": "test-lf-nextauth-synthetic",
+         "LANGFUSE_SALT": "test-lf-salt-synthetic",
+         "LANGFUSE_ENCRYPTION_KEY": "0" * 64,
++        "LANGFUSE_INIT_ORG_ID": "ts-org-synthetic-test",
++        "LANGFUSE_INIT_ORG_NAME": "Training System Synthetic",
++        "LANGFUSE_INIT_PROJECT_ID": "ts-proj-synthetic-test",
++        "LANGFUSE_INIT_PROJECT_NAME": "Training System Project Synthetic",
++        "LANGFUSE_INIT_USER_EMAIL": "admin-synthetic@example.invalid",
++        "LANGFUSE_INIT_USER_NAME": "Admin Synthetic",
++        "LANGFUSE_INIT_USER_PASSWORD": "Test-Lf-Init-Pass-Synthetic-2026!",
+         "LANGFUSE_POSTGRES_DB": "langfuse",
+         "LANGFUSE_POSTGRES_USER": "langfuse",
+         "LANGFUSE_POSTGRES_PASSWORD": "test-lf-pg-synthetic",
