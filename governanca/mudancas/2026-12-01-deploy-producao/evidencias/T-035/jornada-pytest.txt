@@ -11,7 +11,7 @@ infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_l
 =================================== FAILURES ===================================
 ____ test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao ____
 
-tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-3/test_jornada_completa_producao0')
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-1/test_jornada_completa_producao0')
 
     @pytest.mark.jornada_prod
     def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
@@ -189,13 +189,167 @@ tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-3/test_jornada_completa
                     estado = doc_status["estado"]
                     if estado == "pronto":
                         break
->                   assert estado not in ("recusado", "falhou"), (
+                    assert estado not in ("recusado", "falhou"), (
                         f"Ingestão terminou em estado inesperado: {doc_status}"
                     )
-E                   AssertionError: Ingestão terminou em estado inesperado: {'pedido_id': '04edfebe-89bc-4416-bd82-83473ddd8fe3', 'nome_arquivo': 'mitocondrias-respiracao.md', 'formato': 'markdown', 'tamanho_bytes': 636, 'estado': 'falhou', 'motivo': 'erro_interno', 'document_version_id': None, 'criado_em': '2026-12-02T17:14:51.816730Z', 'atualizado_em': '2026-12-02T17:14:57.378686Z'}
-E                   assert 'falhou' not in ('recusado', 'falhou')
+                    time.sleep(2.0)
+    
+                assert doc_status["estado"] == "pronto", (
+                    f"Documento não ficou pronto no prazo: ultimo estado={doc_status}"
+                )
+                document_version_id = str(doc_status["document_version_id"])
+                assert document_version_id, "Documento pronto deve informar document_version_id"
+    
+                # 5. Chat SSE pelo Caddy: mede chegada incremental dos eventos (DEP-PRX-001, DEP-RUN-001)
+                t_chat_start = time.monotonic()
+                with client_a.stream(
+                    "POST",
+                    f"{origin_a}/api/chat",
+                    json={
+                        "session_id": session_id,
+                        "mensagem": (
+                            "Crie 2 flashcards sobre a funcao das mitocondrias e a sintese de ATP "
+                            "com base no documento enviado."
+                        ),
+                    },
+                    headers={
+                        "X-CSRF-Token": csrf_token,
+                        "Accept": "text/event-stream",
+                    },
+                    timeout=240.0,
+                ) as sse_resp:
+                    if sse_resp.status_code != 200:
+                        body_preview = sse_resp.read().decode("utf-8", errors="replace")[:1000]
+                        api_logs = _recent_api_logs_sanitized(env_file, project_a, override_a)
+                        raise AssertionError(
+                            f"POST /api/chat falhou com HTTP {sse_resp.status_code}: {body_preview}\n"
+                            f"Logs recentes da api:\n{api_logs}"
+                        )
+                    assert "text/event-stream" in sse_resp.headers.get("content-type", "")
+                    assert "content-encoding" not in {k.lower() for k in sse_resp.headers.keys()}, (
+                        "Stream SSE em /api/chat não deve ser comprimido pelo proxy"
+                    )
+                    sse_events = _parse_sse_stream(sse_resp)
+    
+                # Registra tempos relativos e deltas de cada evento SSE para auditoria de streaming sem buffer
+                sse_timings: list[dict[str, Any]] = []
+                prev_ts = t_chat_start
+                for name, payload, ts in sse_events:
+                    entry: dict[str, Any] = {
+                        "event": name,
+                        "t_rel_s": round(ts - t_chat_start, 4),
+                        "delta_prev_s": round(ts - prev_ts, 4),
+                    }
+                    if name == "progress":
+                        entry["stage"] = payload.get("stage")
+                        entry["sequence"] = payload.get("sequence")
+                    elif name == "final":
+                        entry["status"] = payload.get("status")
+                    sse_timings.append(entry)
+                    prev_ts = ts
+    
+                timings_record = {
+                    "events": sse_timings,
+                    "first_progress_to_final_s": None,
+                }
+    
+                progress_events = [(payload, ts) for name, payload, ts in sse_events if name == "progress"]
+                final_events = [(payload, ts) for name, payload, ts in sse_events if name == "final"]
+                assert progress_events, f"Nenhum evento SSE 'progress' recebido no chat. Tempos: {sse_timings}"
+                assert len(final_events) == 1, f"Esperado exatamente 1 evento 'final', recebidos {len(final_events)}"
+    
+                sequences = [int(ev["sequence"]) for ev, _ in progress_events]
+                assert sequences == sorted(sequences) and len(set(sequences)) == len(sequences), (
+                    f"Sequência de eventos progress fora de ordem: {sequences}"
+                )
+    
+                first_progress_ts = progress_events[0][1]
+                final_payload, final_ts = final_events[0]
+                sse_span = final_ts - first_progress_ts
+                timings_record["first_progress_to_final_s"] = round(sse_span, 4)
+    
+                timings_json = json.dumps(timings_record, indent=2, ensure_ascii=False) + "\n"
+                (tmp_path / "sse-timings.json").write_text(timings_json, encoding="utf-8")
+                timings_out_env = os.environ.get("T035_SSE_TIMINGS_OUT", "").strip()
+                if timings_out_env:
+                    Path(timings_out_env).write_text(timings_json, encoding="utf-8")
+    
+                # Falha real explícita (nunca skip silencioso) em caso de erro de provedor/402/crédito ou recusa
+                if final_payload.get("status") != "ok":
+                    api_logs = _recent_api_logs_sanitized(env_file, project_a, override_a)
+                    raise AssertionError(
+                        f"Turno de chat não concluiu com status='ok' (causa real preservada): {final_payload}\n"
+                        f"Tempos SSE: {sse_timings}\n"
+                        f"Logs recentes da api:\n{api_logs}"
+                    )
+    
+                assert sse_span >= _MIN_SSE_INCREMENTAL_SPAN_SECONDS, (
+                    f"Primeiro evento progress não chegou antes do final por margem clara "
+                    f"(esperado >= {_MIN_SSE_INCREMENTAL_SPAN_SECONDS:.2f}s, medido={sse_span:.4f}s; "
+                    f"possível buffer no proxy). Tempos SSE: {sse_timings}"
+                )
+                chat_turn_id = str(final_payload["chat_turn_id"])
+                assert chat_turn_id
+                assert final_payload["itens"], "Turno de chat deve devolver ao menos um item gerado"
+                assert final_payload["fontes"], "Turno de chat deve devolver fontes citadas"
+                assert document_version_id in _extract_document_version_ids(final_payload["fontes"]), (
+                    f"Fontes do chat não referenciam document_version_id={document_version_id}"
+                )
+                first_item_id = str(final_payload["itens"][0]["item_id"])
+    
+                # 6. Fontes pela linhagem através do Caddy (DEP-RUN-001)
+                turn_lin = client_a.get(f"{origin_a}/api/lineage/turns/{chat_turn_id}")
+                assert turn_lin.status_code == 200, f"GET /api/lineage/turns falhou ({turn_lin.status_code})"
+                turn_lin_data = turn_lin.json()
+                assert turn_lin_data["turn"]["chat_turn_id"] == chat_turn_id
+                assert turn_lin_data["items"], "Linhagem do turno deve incluir os itens gerados"
+    
+                item_lin = client_a.get(f"{origin_a}/api/lineage/items/{first_item_id}")
+                assert item_lin.status_code == 200, f"GET /api/lineage/items falhou ({item_lin.status_code})"
+                assert document_version_id in _extract_document_version_ids(item_lin.json()), (
+                    f"Linhagem do item {first_item_id} não referencia document_version_id={document_version_id}"
+                )
+    
+            # 7. Backup consistente (parar worker -> backup -> religar worker) (DEP-BKP-001)
+            stop_w = run_compose(
+                env_file,
+                ["stop", "worker"],
+                project=project_a,
+                extra_files=(override_a,),
+                check=False,
+                timeout=120,
+            )
+            assert stop_w.returncode == 0, f"Falha ao parar worker antes do backup:\n{stop_w.stderr}"
+            try:
+                bkp = run_compose(
+                    env_file,
+                    ["run", "--rm", "-v", f"{backup_root}:/backup", "backup"],
+                    project=project_a,
+                    extra_files=(override_a,),
+                    profiles=("ops",),
+                    check=False,
+                    timeout=180,
+                )
+>               assert bkp.returncode == 0, f"Backup falhou:\nSTDOUT:\n{bkp.stdout}\nSTDERR:\n{bkp.stderr}"
+E               AssertionError: Backup falhou:
+E                 STDOUT:
+E                 
+E                 STDERR:
+E                  Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Running 
+E                  Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Running 
+E                  Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Waiting 
+E                  Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Waiting 
+E                  Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Healthy 
+E                  Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Healthy 
+E                  Container ts-t033-jornada-src-c53aa9d7-backup-run-f96deb867d3f Creating 
+E                  Container ts-t033-jornada-src-c53aa9d7-backup-run-f96deb867d3f Created 
+E                 ERRO: nome de coleção inválido no Qdrant: gemini-embedding-2@3072@fmt-v1
+E                 
+E                 
+E               assert 1 == 0
+E                +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-jornada-src-c53aa9d7', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '-f', '/tmp/pytest-of-caique-brito/pytest-1/test_jornada_completa_producao0/override-jornada-a.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-1/test_jornada_completa_producao0/.env.prod.jornada', '--profile', 'ops', 'run', '--rm', '-v', '/tmp/pytest-of-caique-brito/pytest-1/test_jornada_completa_producao0/backups:/backup', 'backup'], returncode=1, stdout='', stderr=' Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Running \n Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Running \n Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Waiting \n Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Waiting \n Container ts-t033-jornada-src-c53aa9d7-qdrant-1 Healthy \n Container ts-t033-jornada-src-c53aa9d7-app-postgres-1 Healthy \n Container ts-t033-jornada-src-c53aa9d7-backup-run-f96deb867d3f Creating \n Container ts-t033-jornada-src-c53aa9d7-backup-run-f96deb867d3f Created \nERRO: nome de cole\xe7\xe3o inv\xe1lido no Qdrant: gemini-embedding-2@3072@fmt-v1\n\n').returncode
 
-infra/tests/test_dep_jornada_prod.py:474: AssertionError
+infra/tests/test_dep_jornada_prod.py:615: AssertionError
 =============================== warnings summary ===============================
 infra/tests/test_dep_jornada_prod.py:298
   /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
@@ -206,4 +360,4 @@ infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_l
     warnings.warn(message, DeprecationWarning)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 1 failed, 2 deselected, 2 warnings in 31.17s =================
+=========== 1 failed, 2 deselected, 2 warnings in 123.87s (0:02:03) ============

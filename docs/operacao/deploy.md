@@ -157,18 +157,19 @@ O overlay `infra/compose.langfuse.yaml` conecta `api` e `worker` à rede interna
 Medições obtidas via `docker stats --no-stream` (amostragem a cada 2 s) nas provas locais da T-035 em 2026-12-02 (`T035_IMAGE_TAG=t033-local-test`):
 
 - **R1** (`evidencias/T-035/r1-docker-stats.jsonl`): cobriu subida completa, cadastro, login, upload, ingestão real até `pronto` e chat SSE até E4 (interrompido por HTTP `503` externo do Gemini antes do reranker E7).
-- **R2 com PyTorch CPU** (`evidencias/T-035/docker-stats.jsonl`, imagens do commit `89bea71`): cobriu subida completa (com 4 papéis Postgres e `QDRANT_API_KEY`), cadastro, login, upload e tentativa de ingestão pelo `worker` (interrompida em ~5,5 s por `estado='falhou', motivo='erro_interno'`).
+- **R2 com PyTorch CPU** (`evidencias/T-035/r2-docker-stats.jsonl`, commit `89bea71`): cobriu subida completa (com 4 papéis Postgres e `QDRANT_API_KEY`), cadastro, login, upload e tentativa de ingestão pelo `worker` (interrompida em ~5,5 s por `estado='falhou', motivo='erro_interno'`).
+- **R3 completa até linhagem** (`evidencias/T-035/docker-stats.jsonl`, commit `393f536`, `api` com estágio de modelos separado e `worker` com `opentelemetry-api`): cobriu subida completa, cadastro, login, upload, ingestão real até `pronto`, **turno completo de chat SSE E1–E12 + `final` (`status='ok'`, `76.6855s`, incluindo reranker BGE em E7)** e consulta à linhagem, interrompida no passo de backup (seção 7.5).
 
-| Serviço | Pico R1 | Pico R2 (PyTorch CPU) | Limite (`compose.prod.yaml`) | Maior % do limite |
-| --- | --- | --- | --- | --- |
-| `api` | `390.7 MiB` | `215.5 MiB` | `4 GiB` | `9.54%` |
-| `worker` | `785.1 MiB` | `618.6 MiB` | `5 GiB` | `15.33%` |
-| `web` | `36.23 MiB` | `94.99 MiB` | `512 MiB` | `18.55%` |
-| `caddy` | `17.66 MiB` | `49.49 MiB` | `256 MiB` | `19.33%` |
-| `app-postgres` | `48.93 MiB` | `54.41 MiB` | `2 GiB` | `2.66%` |
-| `qdrant` | `72.61 MiB` | `98.13 MiB` | `2 GiB` | `4.79%` |
+| Serviço | Pico R1 | Pico R2 | Pico R3 (com E7/reranker) | Limite (`compose.prod.yaml`) | Maior % do limite |
+| --- | --- | --- | --- | --- | --- |
+| `api` | `390.7 MiB` | `215.5 MiB` | `2.35 GiB` (`2406.4 MiB`) | `4 GiB` | `58.75%` |
+| `worker` | `785.1 MiB` | `618.6 MiB` | `589.7 MiB` | `5 GiB` | `15.33%` |
+| `web` | `36.23 MiB` | `94.99 MiB` | `107.5 MiB` | `512 MiB` | `20.99%` |
+| `caddy` | `17.66 MiB` | `49.49 MiB` | `51.68 MiB` | `256 MiB` | `20.19%` |
+| `app-postgres` | `48.93 MiB` | `54.41 MiB` | `69.02 MiB` | `2 GiB` | `3.37%` |
+| `qdrant` | `72.61 MiB` | `98.13 MiB` | `98.64 MiB` | `2 GiB` | `4.82%` |
 
-Nenhum serviço ultrapassou 20% do seu `mem_limit` nas fases executadas (soma dos picos R2: ~1,13 GiB frente aos 16 GiB da VM mínima). O pico da `api` com o reranker BGE ativo em E7 deve ser reconfirmado quando a jornada concluir um turno completo até E12.
+Todos os serviços permaneceram bem abaixo do limite de alerta de 85% do `mem_limit` definido na ADR-0019 — inclusive a `api` com o reranker BGE carregado em E7 (`58.75%` de `4 GiB`). A soma dos picos da R3 foi de ~`3.25 GiB` frente aos `16 GiB` da VM mínima.
 
 ---
 
@@ -293,7 +294,12 @@ Após a restauração, confirme através do Caddy: login de um usuário existent
 
 ### 7.5 RTO medido
 
-> **Bloqueado nas provas da jornada T-035 (2026-12-02):** na R1, a jornada foi interrompida na etapa de chat (E4) por HTTP `503` externo do provedor Gemini (`evidencias/T-035/r1-jornada-pytest.txt`); na R2 (`89bea71`, PyTorch CPU + `QDRANT_API_KEY` + backup `age`), a jornada foi interrompida na ingestão do `worker` em ~5,5 s com `estado='falhou', motivo='erro_interno'` (`evidencias/T-035/jornada-pytest.txt`), antes de atingir o backup cifrado e a restauração em pilha nova. Sem retry manual nem dublê, o RTO completo da jornada permanece sem valor cronometrado até que a falha do `worker` na R2 seja diagnosticada e uma execução limpa conclua a restauração fim a fim (o mecanismo de backup cifrado `age` e restauração isolado foi validado na T-033 R2).
+> **Bloqueado nas provas da jornada T-035 (2026-12-02):**
+> - **R1** (`evidencias/T-035/r1-jornada-pytest.txt`): interrompida no chat (E4) por HTTP `503` externo do Gemini.
+> - **R2** (`evidencias/T-035/r2-jornada-pytest.txt`, commit `89bea71`): interrompida na ingestão do `worker` em ~5,5 s com `estado='falhou', motivo='erro_interno'` (corrigido em `6e8aede`).
+> - **R3** (`evidencias/T-035/jornada-pytest.txt`, commit `393f536`): concluiu toda a jornada de aplicação pelo Caddy (HTTP→HTTPS, HSTS, cadastro, login com `__Host-training_session`, upload, ingestão até `pronto`, chat SSE incremental `E1`–`E12` + `final` `status='ok'` em `76.6855s`, e linhagem), mas foi interrompida na etapa 7 (`backup`) porque `infra/backup/backup.sh` (linha 77; mesma validação em `infra/backup/restaurar.sh`, linha 79) valida nomes de coleção do Qdrant com `^[A-Za-z0-9_-]+$` e recusou a coleção real criada pela aplicação (`ERRO: nome de coleção inválido no Qdrant: gemini-embedding-2@3072@fmt-v1`).
+>
+> Sem retry manual nem dublê, o RTO completo da jornada permanece sem valor cronometrado até que `backup.sh` e `restaurar.sh` aceitem `@` (e `.`, se aplicável) no nome das coleções do Qdrant e a restauração em pilha nova conclua fim a fim.
 
 ---
 

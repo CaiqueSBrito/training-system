@@ -1,42 +1,57 @@
-# Resumo da prova da jornada de produção — T-035 R2 (2026-12-02)
+# Resumo da prova da jornada de produção — T-035 (R3)
 
-## Contexto da execução R2 (`89bea71`)
+Data: 2026-12-02
+Commit base: `393f536` (`build(infra): estágio de modelos separado nas imagens de api e worker`, incluindo `6e8aede` com `opentelemetry-api` no `worker`)
+Etiqueta de imagens: `T035_IMAGE_TAG=t033-local-test`
+- `api:t033-local-test`: `60334af0e796` (`6.95GB`)
+- `worker:t033-local-test`: `89aa21899505` (`4.61GB`)
+- `web:t033-local-test`: `39e683e3cad9` (`422MB`)
+- `backup:t033-local-test`: `7b70cc336c3d` (`451MB`)
 
-- **Imagens locais (`t033-local-test`, R2 PyTorch CPU)**:
-  - `api`: `e5461dea76e5` (`6.95GB`)
-  - `worker`: `a330cf6ebca3` (`4.58GB`)
-  - `web`: `39e683e3cad9` (`422MB`)
-  - `backup`: `7b70cc336c3d` (`451MB`)
-- **Ajuste autorizado no caso congelado** (`msg_7b25e94b51bf`): alinhamento do harness de backup/auditoria/restauração em `infra/tests/test_dep_jornada_prod.py` ao contrato R2 (`age-keygen` efêmero, artefatos `.age` `0700`/`0600`, decifragem sem pipe, `restaurar.sh` com `BACKUP_AGE_IDENTITY` e `PGUSER`/`PGPASSWORD` do migrator; nenhuma asserção removida). Diff e hashes registrados em `alteracao-caso-r2.txt` (`sha256` novo: `d12cfd7b0b00abd1c404ea94e6fbb50de9642780bf212d91765075a162848440`).
-- **Execução única pós-ajuste**: `T035_IMAGE_TAG=t033-local-test T035_SSE_TIMINGS_OUT=... uv run pytest infra/tests/test_dep_jornada_prod.py -k test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao -vv -rs` (saída em `jornada-pytest.txt`; execução R1 preservada em `r1-*` e execução pré-ajuste em `r2-pre-ajuste-jornada-pytest.txt`). Sem retry manual nem dublê.
+Integridade do teste congelado G3:
+- `infra/tests/test_dep_jornada_prod.py` — `sha256`: `d12cfd7b0b00abd1c404ea94e6fbb50de9642780bf212d91765075a162848440` (inalterado).
 
-## Resultado observado na R2
+## 1. Status por requisito nesta execução (R3)
 
-| Etapa | Resultado | Evidência |
+| Requisito | Status | Observação |
 | --- | --- | --- |
-| `age-keygen` efêmero no contêiner `backup` | **Passou** | `jornada-pytest.txt` |
-| Subida ordenada R2 (`app-postgres` 4 papéis, `qdrant` com `QDRANT_API_KEY`, `migrate`, `api`, `worker`, `web`, `caddy`) | **Passou** | `jornada-pytest.txt`, `docker-events.jsonl` |
-| Redirecionamento HTTP → HTTPS e `GET /` HTTPS com CA interna + HSTS `max-age=31536000` | **Passou** | `jornada-pytest.txt` |
-| Cadastro (`201`), Login (`200`, cookie `__Host-training_session` + `csrf_token`), `GET /api/users/me` (`200`) | **Passou** | `jornada-pytest.txt` |
-| Upload de documento real (`POST /api/documents` = `202 Accepted`) | **Passou** | `jornada-pytest.txt` |
-| Ingestão pelo `worker` R2 até `estado == "pronto"` | **Falhou** em ~5,5 s com `estado='falhou', motivo='erro_interno'` (`pedido_id=04edfebe-89bc-4416-bd82-83473ddd8fe3`; reproduzido também na tentativa pré-ajuste em 6,2 s) | `jornada-pytest.txt` (linhas 192–198), `r2-pre-ajuste-jornada-pytest.txt` |
-| Chat SSE sem buffer, linhagem, backup cifrado `age` e restauração com cronometragem de RTO | **Não alcançado / Bloqueado** pela falha `erro_interno` do `worker` R2 (na R1, o SSE sem buffer já havia sido comprovado com `first_progress_to_final_s = 16.0379s` em `r1-sse-timings.json`) | `jornada-pytest.txt`, `r1-sse-timings.json` |
+| `DEP-PRX-001` | **Passou** | Caddy com CA interna (`CADDY_TLS=internal`), redirecionamento HTTP→HTTPS (`301`/`308`), HSTS (`max-age=31536000`), roteamento `/api/*` e `/`, SSE em `/api/chat` entregue incrementalmente sem compressão (`first_progress_to_final_s = 76.6855s`, E1 em `0.0403s` → final em `76.7258s`). |
+| `DEP-RUN-001` | **Bloqueado** (RTO pendente) | Runbook `docs/operacao/deploy.md` aprovado nos testes estáticos (`pytest-runbook.txt`) e toda a jornada de aplicação pelo Caddy passou (cadastro, login `__Host-training_session`, upload, ingestão `worker` até `pronto`, chat SSE E1–E12 `status='ok'`, linhagem de turno e item); apenas o RTO da seção 7.5 ficou bloqueado pela falha do `backup.sh`. |
+| `DEP-BKP-001` | **Falhou** | Passo 7 (`backup`) falhou com código `1`: `ERRO: nome de coleção inválido no Qdrant: gemini-embedding-2@3072@fmt-v1`. |
 
-> **Nota diagnóstica**: o coletor externo de logs usou dois `--filter name=` no Docker CLI (semântica OR), capturando logs do `caddy` (renomeado para `caddy-logs-r2.txt`). A falha `erro_interno` no `worker` R2 (que não ocorria na R1) aponta para regressão ou incompatibilidade na imagem R2 do `worker` (ex.: ambiente PyTorch CPU / Docling / `QDRANT_API_KEY` / permissão `read_only` no contêiner) e exige diagnóstico dedicado antes de repetir a jornada.
+## 2. Causa raiz da falha no passo 7 (`backup`)
 
-## Picos reais de memória (`docker-stats.jsonl`, R2 PyTorch CPU)
+- Em `infra/backup/backup.sh` (linha 77) e `infra/backup/restaurar.sh` (linha 79), a validação de nome de coleção do Qdrant exige `^[A-Za-z0-9_-]+$`.
+- A coleção real criada pela aplicação (`EMBEDDING_MODEL=gemini-embedding-2`, `EMBEDDING_DIM=3072`, `EMBEDDING_FORMAT_VERSION=fmt-v1`) tem o nome `gemini-embedding-2@3072@fmt-v1`, contendo `@`.
+- O contêiner `backup` abortou imediatamente (`exit=1`) antes de gerar o snapshot cifrado `age`, impedindo a execução da auditoria `.age` e da restauração na pilha B (`jornada-dst`) para medição do RTO.
+- Nenhum retry manual, contorno ou dublê foi aplicado; `infra/` não foi alterado por esta tarefa.
 
-| Serviço | Pico R2 (PyTorch CPU) | Limite (`compose.prod.yaml`) | % do limite | Amostras |
-| --- | --- | --- | --- | --- |
-| `api` | `215.5 MiB` | `4 GiB` | `5.26%` | 5 |
-| `worker` | `618.6 MiB` | `5 GiB` | `12.08%` | 5 |
-| `web` | `94.99 MiB` | `512 MiB` | `18.55%` | 4 |
-| `caddy` | `49.49 MiB` | `256 MiB` | `19.33%` | 2 |
-| `app-postgres` | `54.41 MiB` | `2 GiB` | `2.66%` | 7 |
-| `qdrant` | `98.13 MiB` | `2 GiB` | `4.79%` | 7 |
+## 3. Evidência de streaming SSE incremental (`sse-timings.json`)
 
-## Status por requisito da T-035
+- `E1` (seq 1): `t_rel_s = 0.0403s`
+- `E2`/`E3` (seq 2–3): `t_rel_s = 17.0010s` (`+16.9606s`)
+- `E4` (seq 4): `t_rel_s = 30.0241s` (`+13.0231s`)
+- `E5` (seq 5): `t_rel_s = 46.0810s` (`+16.0568s`)
+- `E6` (seq 6): `t_rel_s = 53.2330s` (`+7.1521s`)
+- `E7` (seq 7, reranker BGE): `t_rel_s = 53.2479s` (`+0.0148s`)
+- `E8`–`E12` + `final` (`status="ok"`): `t_rel_s = 76.7258s` (`+23.4778s`)
+- **`first_progress_to_final_s`**: `76.6855s` (limite mínimo do teste: `0.50s`).
 
-- **DEP-PRX-001**: **Passou** (HTTP→HTTPS, TLS interno, HSTS `max-age=31536000` em R1 e R2; SSE incremental sem buffer comprovado por `16.0379s` em `r1-sse-timings.json`).
-- **DEP-RUN-001**: **Falhou** na prova R2 (`worker` devolveu `estado='falhou', motivo='erro_interno'` na ingestão; runbook `docs/operacao/deploy.md` atualizado integralmente para os artefatos R2 e com medições reais de memória, mas RTO segue bloqueado sem cronometragem).
-- **DEP-BKP-001** (na jornada T-035): **Não executado / Bloqueado** pela falha anterior do `worker` R2 (backup cifrado `age` e restauração isolados permanecem provados na T-033 R2).
+## 4. Picos de memória observados na R3 (`docker-stats.jsonl`, 168 amostras)
+
+| Serviço | Pico R3 | Limite (`compose.prod.yaml`) | % do limite |
+| --- | --- | --- | --- |
+| `api` (com reranker BGE em E7) | `2.35 GiB` (`2406.40 MiB`) | `4 GiB` | `58.75%` |
+| `worker` (ingestão completa) | `589.70 MiB` | `5 GiB` | `11.52%` |
+| `web` | `107.50 MiB` | `512 MiB` | `20.99%` |
+| `caddy` | `51.68 MiB` | `256 MiB` | `20.19%` |
+| `app-postgres` | `69.02 MiB` | `2 GiB` | `3.37%` |
+| `qdrant` | `98.64 MiB` | `2 GiB` | `4.82%` |
+
+Soma dos picos R3: ~`3.25 GiB` frente aos `16 GiB` da VM mínima (todos abaixo do alerta de 85% da ADR-0019).
+
+## 5. Arquivos de evidência preservados
+
+- **R3 (atual)**: `jornada-pytest.txt`, `sse-timings.json`, `docker-stats.jsonl`, `docker-events.jsonl`, `pytest-runbook.txt`, `resumo-prova-jornada.md`.
+- **R2 (preservada, `erro_interno` no `worker`)**: `r2-jornada-pytest.txt`, `r2-docker-stats.jsonl`, `r2-docker-events.jsonl`, `r2-pytest-runbook.txt`, `r2-resumo-prova-jornada.md`, `caddy-logs-r2.txt`, `r2-pre-ajuste-jornada-pytest.txt`.
+- **R1 (preservada, Gemini `503` em E4)**: `r1-jornada-pytest.txt`, `r1-sse-timings.json`, `r1-docker-stats.jsonl`, `r1-docker-events.jsonl`, `r1-pytest-runbook.txt`, `r1-resumo-prova-jornada.md`.
