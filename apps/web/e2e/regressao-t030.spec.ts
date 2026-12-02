@@ -67,7 +67,7 @@ test.describe("T-030 R2 — Regressões de segurança e sessão contra API real"
     }
   });
 
-  test("F6/S3: proximo=/\\example.org não redireciona para origem externa após login", async ({
+  test("F6/S3: proximo=/\\example.org e /a/..//example.org não redirecionam para origem externa após login", async ({
     page,
   }) => {
     const email = emailUnico("redirect");
@@ -78,7 +78,7 @@ test.describe("T-030 R2 — Regressões de segurança e sessão contra API real"
     await page.getByRole("button", { name: /criar conta/i }).click();
     await expect(page).toHaveURL(/\/entrar/);
 
-    await page.goto("/entrar?proximo=%2F%5Cexample.org");
+    await page.goto("/entrar?proximo=%2Fa%2F..%2F%2Fexample.org");
     await page.getByLabel(/e-mail/i).fill(email);
     await page.getByLabel(/senha/i).fill(SENHA_INICIAL);
     await page.getByRole("button", { name: /entrar/i }).click();

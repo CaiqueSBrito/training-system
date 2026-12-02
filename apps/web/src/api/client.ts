@@ -116,6 +116,14 @@ export function readErrorDetail(error: unknown): { code?: string; reason?: strin
   return {};
 }
 
+const ALLOWED_NEXT_PREFIXES = ["/documentos", "/chat", "/conta"] as const;
+
+function isAllowedInternalPath(pathname: string): boolean {
+  return ALLOWED_NEXT_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export function sanitizeNextPath(nextPath: string | null, publicOrigin?: string): string {
   if (!nextPath) {
     return "/documentos";
@@ -139,10 +147,48 @@ export function sanitizeNextPath(nextPath: string | null, publicOrigin?: string)
     if (resolved.origin !== base.origin) {
       return "/documentos";
     }
-    if (CONTROL_CHARS_RE.test(resolved.pathname) || resolved.pathname.includes("\\")) {
+    const pathname = resolved.pathname;
+    if (
+      !pathname.startsWith("/") ||
+      pathname.startsWith("//") ||
+      pathname.startsWith("/\\") ||
+      pathname.includes("\\") ||
+      CONTROL_CHARS_RE.test(pathname) ||
+      !isAllowedInternalPath(pathname)
+    ) {
       return "/documentos";
     }
-    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    try {
+      const decoded = decodeURIComponent(pathname);
+      if (
+        decoded.startsWith("//") ||
+        decoded.startsWith("/\\") ||
+        decoded.includes("\\") ||
+        CONTROL_CHARS_RE.test(decoded) ||
+        !isAllowedInternalPath(decoded)
+      ) {
+        return "/documentos";
+      }
+    } catch {
+      return "/documentos";
+    }
+
+    const candidate = `${pathname}${resolved.search}${resolved.hash}`;
+    if (CONTROL_CHARS_RE.test(candidate) || candidate.includes("\\")) {
+      return "/documentos";
+    }
+    // Segunda resolução equivalente à do roteador Next para garantir preservação de origem.
+    const reparsed = new URL(candidate, base);
+    if (
+      reparsed.origin !== base.origin ||
+      !reparsed.pathname.startsWith("/") ||
+      reparsed.pathname.startsWith("//") ||
+      reparsed.pathname.startsWith("/\\") ||
+      !isAllowedInternalPath(reparsed.pathname)
+    ) {
+      return "/documentos";
+    }
+    return candidate;
   } catch {
     return "/documentos";
   }

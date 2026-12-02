@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const apiOrigin = (process.env.TRAINING_API_ORIGIN ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
-
 const isDev = process.env.NODE_ENV !== "production";
 
 const cspDirectives = [
@@ -32,16 +30,6 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
-  },
-  async rewrites() {
-    return {
-      fallback: [
-        {
-          source: "/api/:path*",
-          destination: `${apiOrigin}/:path*`,
-        },
-      ],
-    };
   },
 };
 

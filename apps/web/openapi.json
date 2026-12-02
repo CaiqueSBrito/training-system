@@ -1253,6 +1253,7 @@
             "name": "pedido_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Pedido Id",
               "type": "string"
             }

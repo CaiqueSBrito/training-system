@@ -42,7 +42,7 @@ function dumpCurrentApiOpenApi() {
     encoding: "utf-8",
     env: {
       ...process.env,
-      API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi",
+      API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi-com-32-bytes-minimo",
     },
   });
   return stdout.endsWith("\n") ? stdout : `${stdout}\n`;

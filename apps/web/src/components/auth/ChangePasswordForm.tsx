@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { apiClient, readErrorDetail } from "@/api/client";
+import { apiClient, readErrorDetail, refreshCsrfToken } from "@/api/client";
 import { clearCsrfToken } from "@/api/csrf";
 
 const MIN_PASSWORD_LENGTH = 12;
@@ -51,9 +51,15 @@ export function ChangePasswordForm() {
         return;
       }
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         clearCsrfToken();
         router.replace("/entrar?sessao_expirada=1");
+        return;
+      }
+
+      if (response.status === 403) {
+        await refreshCsrfToken();
+        setError("Não foi possível validar a solicitação. Tente novamente.");
         return;
       }
 

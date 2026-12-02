@@ -1,0 +1,30 @@
+# Relatório R3 — T-030 (F6 + observações da reavaliação seguranca-llm R2)
+
+Data: 2026-12-02
+Tarefa: T-030 (`2026-12-01-apps-web`)
+Papel: `frontend` (google)
+Dispatch: `ctx_2e159bd64dcb`
+
+## Correções aplicadas
+
+1. **F6 / S3 (`apps/web/src/api/client.ts`)**: `sanitizeNextPath` agora valida a representação **final** normalizada por `new URL(valor, origem)`: exige igualdade de origem, rejeita `//`, `/\`, `\` e controles tanto antes quanto depois da normalização e de `decodeURIComponent`, aplica lista branca de prefixos internos permitidos (`/documentos`, `/chat`, `/conta`), e faz uma segunda resolução `new URL(candidate, base)` equivalente à do roteador Next para garantir que a saída normalizada mantém a mesma origem e prefixo permitido.
+2. **Remoção do rewrite fallback (`apps/web/next.config.ts`)**: removida a regra `fallback /api/:path*`; a rota proxy `src/app/api/[...path]/route.ts` cobre integralmente `/api/*`.
+3. **Backpressure seguro (`apps/web/src/app/api/[...path]/route.ts`)**: espera por `drain` agora também resolve em `close` ou `error` do `upstreamReq` (removendo listeners ao encerrar).
+4. **Tratamento de `403` na troca de senha (`apps/web/src/components/auth/ChangePasswordForm.tsx`)**: `403` não limpa a sessão nem redireciona como sessão expirada; chama `refreshCsrfToken()` e exibe alerta claro para o usuário tentar novamente (`401` segue encerrando estado local e indo para `/entrar?sessao_expirada=1`).
+5. **Sincronização OpenAPI e `API_CSRF_SECRET` >= 32 bytes**: atualizado valor descartável de `API_CSRF_SECRET` (49 bytes) nos scripts/configs de teste (`scripts/export-openapi.mjs`, `scripts/check-openapi.mjs`, `vitest.config.ts`, `playwright.config.ts`) e sincronizados `openapi.json` e `src/api/schema.d.ts` com a `apps/api` atual.
+
+## Regressões adicionadas
+
+- `apps/web/tests/regressao-t030.test.tsx`: ampliada a bateria F6/S3 com `/a/..//example.org`, `/.//example.org`, `/..//example.org`, `/a/%2e%2e//example.org`, `/./\example.org`, `%2F%2Fexample.org`, `/%2F%2Fexample.org`, `%5Cexample.org`, `/%5Cexample.org`, `/a/b/../../..//example.org`, `/externo`, `/documentos2`; regressão de `ChangePasswordForm` em `403`; verificação de ausência de `rewrites` em `next.config.ts` (11 casos no arquivo).
+- `apps/web/e2e/regressao-t030.spec.ts`: caso E2E de login com `?proximo=%2Fa%2F..%2F%2Fexample.org` confirmando redirecionamento para `/documentos` na mesma origem.
+
+## Prova única R3
+
+| Verificação | Status | Evidência | Detalhes |
+| --- | --- | --- | --- |
+| ESLint (`npm run lint`) | Passou | `evidencias/T-030/lint-r3.txt` | 0 erros, 0 avisos |
+| Vitest T-030 (`openapi-tipos`, `texto-puro`, `conta-componentes`, `regressao-t030`) | Passou | `evidencias/T-030/vitest-r3.txt` | 4 arquivos, 25/25 casos (arquivos da T-031 não editados) |
+| Build (`npm run build`) | Passou | `evidencias/T-030/build-r3.txt` | `prebuild` (`check-openapi.mjs`) + Next 16 + TS estrito |
+| Playwright regressão (`e2e/regressao-t030.spec.ts`) | Passou | `evidencias/T-030/e2e-r3.txt` | 4/4 contra `next start` + API real + Postgres descartável limpo (`DBs e2e restantes: []`) |
+| Casos congelados T-030 | Passou | `evidencias/T-030/casos-intactos-r3.txt` | 7/7 SHA-256 idênticos a `casos-intactos-r2.txt` |
+| Validador (`uv run validar-governanca`) | Passou | `evidencias/T-030/validador-r3.txt` | `governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva` |

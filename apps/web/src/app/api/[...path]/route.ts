@@ -251,7 +251,17 @@ async function proxyRequest(
           }
           const canContinue = upstreamReq.write(value);
           if (!canContinue) {
-            await new Promise<void>((res) => upstreamReq.once("drain", res));
+            await new Promise<void>((res) => {
+              const done = () => {
+                upstreamReq.off("drain", done);
+                upstreamReq.off("close", done);
+                upstreamReq.off("error", done);
+                res();
+              };
+              upstreamReq.once("drain", done);
+              upstreamReq.once("close", done);
+              upstreamReq.once("error", done);
+            });
           }
         }
         if (!upstreamReq.destroyed) {

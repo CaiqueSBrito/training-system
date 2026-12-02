@@ -18,6 +18,7 @@ import { sanitizeNextPath } from "../src/api/client";
 import { clearCsrfToken, getCsrfToken, setCsrfToken } from "../src/api/csrf";
 import { GET as proxyGet, POST as proxyPost } from "../src/app/api/[...path]/route";
 import { AccountHeader } from "../src/components/auth/AccountHeader";
+import { ChangePasswordForm } from "../src/components/auth/ChangePasswordForm";
 import { PublicOnlyShell } from "../src/components/auth/PublicOnlyShell";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -71,19 +72,43 @@ function closeServer(server: http.Server): Promise<void> {
 }
 
 describe("F6/S3 — Sanitização de retorno pós-login (sanitizeNextPath)", () => {
-  it("rejeita barra invertida, URL externa, protocol-relative e caracteres de controle", () => {
-    expect(sanitizeNextPath("/\\example.org")).toBe("/documentos");
-    expect(sanitizeNextPath("//example.org")).toBe("/documentos");
-    expect(sanitizeNextPath("https://example.org/conta")).toBe("/documentos");
-    expect(sanitizeNextPath("javascript:alert(1)")).toBe("/documentos");
-    expect(sanitizeNextPath("/documentos\r\nSet-Cookie: a=1")).toBe("/documentos");
-    expect(sanitizeNextPath("/documentos\u0000/x")).toBe("/documentos");
-    expect(sanitizeNextPath("/\t/example.org")).toBe("/documentos");
+  it("rejeita barra invertida, URL externa, protocol-relative, controles e normalização de segmentos", () => {
+    const origem = "https://training.example";
+    const maliciosos = [
+      "/\\example.org",
+      "//example.org",
+      "https://example.org/conta",
+      "javascript:alert(1)",
+      "/documentos\r\nSet-Cookie: a=1",
+      "/documentos\u0000/x",
+      "/\t/example.org",
+      "/a/..//example.org",
+      "/.//example.org",
+      "/..//example.org",
+      "/a/%2e%2e//example.org",
+      "/./\\example.org",
+      "%2F%2Fexample.org",
+      "/%2F%2Fexample.org",
+      "%5Cexample.org",
+      "/%5Cexample.org",
+      "/a/b/../../..//example.org",
+      "/externo",
+      "/documentos2",
+    ];
+
+    for (const entrada of maliciosos) {
+      const saida = sanitizeNextPath(entrada, origem);
+      expect(saida, `entrada=${JSON.stringify(entrada)}`).toBe("/documentos");
+      expect(new URL(saida, origem).origin).toBe(origem);
+    }
   });
 
-  it("preserva caminhos relativos internos seguros normalizados", () => {
-    expect(sanitizeNextPath("/documentos")).toBe("/documentos");
-    expect(sanitizeNextPath("/conta/senha?aba=1#form")).toBe("/conta/senha?aba=1#form");
+  it("preserva caminhos relativos internos seguros normalizados mantendo a origem", () => {
+    const origem = "https://training.example";
+    expect(sanitizeNextPath("/documentos", origem)).toBe("/documentos");
+    expect(sanitizeNextPath("/chat", origem)).toBe("/chat");
+    expect(sanitizeNextPath("/conta/senha?aba=1#form", origem)).toBe("/conta/senha?aba=1#form");
+    expect(sanitizeNextPath("/a/../documentos?ok=1", origem)).toBe("/documentos?ok=1");
   });
 });
 
@@ -252,6 +277,38 @@ describe("F2/S4 — Recuperação de CSRF, Sair seguro e sem loop em PublicOnlyS
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
+  it("ChangePasswordForm em 403 recupera CSRF e exibe erro sem encerrar a sessão", async () => {
+    setCsrfToken("csrf-antigo-403");
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: "CSRF token inválido" }), {
+          status: 403,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrf_token: "csrf-renovado-403" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+    const user = userEvent.setup();
+    render(<ChangePasswordForm />);
+
+    await user.type(screen.getByLabelText(/senha atual/i), "senha-atual-12345");
+    await user.type(screen.getByLabelText(/^nova senha$/i), "nova-senha-muito-segura-123");
+    await user.type(screen.getByLabelText(/confirmar nova senha/i), "nova-senha-muito-segura-123");
+    await user.click(screen.getByRole("button", { name: /alterar senha/i }));
+
+    const alerta = await screen.findByRole("alert");
+    expect(alerta.textContent).toMatch(/validar|tente novamente/i);
+    expect(replaceMock).not.toHaveBeenCalled();
+    expect(getCsrfToken()).toBe("csrf-renovado-403");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("PublicOnlyShell não redireciona em loop quando ?sessao_expirada=1 está presente", async () => {
     currentSearchParams = new URLSearchParams("sessao_expirada=1");
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -300,7 +357,8 @@ describe("F5 — Guarda de OpenAPI no build (prebuild)", () => {
 });
 
 describe("Cabeçalhos de segurança em next.config.ts", () => {
-  it("define CSP, X-Frame-Options, Referrer-Policy e X-Content-Type-Options", async () => {
+  it("define CSP, X-Frame-Options, Referrer-Policy e X-Content-Type-Options e não usa rewrite fallback /api/*", async () => {
+    expect(nextConfig.rewrites).toBeUndefined();
     expect(typeof nextConfig.headers).toBe("function");
     const rules = await nextConfig.headers!();
     const allHeaders = rules.flatMap((r) => r.headers);

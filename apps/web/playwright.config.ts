@@ -38,7 +38,7 @@ export default defineConfig({
       env: {
         ...process.env,
         E2E_API_PORT: apiPort,
-        API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-csrf-e2e-descartavel-t030",
+        API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-csrf-e2e-descartavel-t030-com-32-bytes",
       },
     },
     {

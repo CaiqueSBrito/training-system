@@ -28,7 +28,7 @@ const stdout = execFileSync("uv", ["run", "--package", "training-api", "python",
   encoding: "utf-8",
   env: {
     ...process.env,
-    API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi",
+    API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi-com-32-bytes-minimo",
   },
 });
 

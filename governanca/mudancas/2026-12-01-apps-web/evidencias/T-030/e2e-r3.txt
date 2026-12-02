@@ -1,1 +1,10 @@
 [WebServer] Chat indisponível categoria=ValueError
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/regressao-t030.spec.ts:30:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F2/S4: após reload da aba, Sair recupera CSRF via GET /api/auth/csrf e revoga a sessão (884ms)
+  ✓  2 [chromium] › e2e/regressao-t030.spec.ts:47:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F2/S4: em nova aba sem CSRF em memória, troca de senha recupera CSRF e funciona (783ms)
+  ✓  3 [chromium] › e2e/regressao-t030.spec.ts:70:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F6/S3: proximo=/\example.org e /a/..//example.org não redirecionam para origem externa após login (449ms)
+  ✓  4 [chromium] › e2e/regressao-t030.spec.ts:89:3 › T-030 R2 — Regressões de segurança e sessão contra API real › Cabeçalhos de segurança presentes nas respostas das páginas (91ms)
+
+  4 passed (5.6s)
