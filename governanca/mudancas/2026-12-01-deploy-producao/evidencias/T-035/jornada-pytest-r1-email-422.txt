@@ -1,0 +1,185 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 3 items / 2 deselected / 1 selected
+
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao ____
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-38/test_jornada_completa_producao0')
+
+    @pytest.mark.jornada_prod
+    def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+        tmp_path: Path,
+    ) -> None:
+        """DEP-RUN-001, DEP-PRX-001, DEP-BKP-001: jornada real completa através do Caddy + backup e restauração em pilha nova."""
+        require_compose_prod()
+    
+        llm_env = _resolve_real_llm_env()
+        gemini_key = llm_env.get("GEMINI_API_KEY", "")
+        if not gemini_key or gemini_key.startswith("test-"):
+            pytest.skip(
+                "GEMINI_API_KEY ausente no .env/ambiente: chamada real ao Gemini não executada (sem dublê no produto)."
+            )
+    
+        if _needs_openrouter(llm_env):
+            openrouter_key = llm_env.get("OPENROUTER_API_KEY", "")
+            if not openrouter_key or openrouter_key.startswith("test-"):
+                pytest.skip(
+                    "OPENROUTER_API_KEY ausente no .env/ambiente para o modelo OpenRouter configurado "
+                    "(ex.: OUTPUT_JUDGE_MODEL): chamada real não executada (sem dublê no produto)."
+                )
+    
+        image_tag = os.environ.get("T035_IMAGE_TAG", "").strip()
+        if not image_tag:
+            pytest.skip(
+                "T035_IMAGE_TAG não definido: informe a etiqueta das imagens da pilha de produção para executar a jornada completa."
+            )
+    
+        backup_root = tmp_path / "backups"
+        backup_root.mkdir(mode=0o777)
+        os.chmod(backup_root, 0o777)
+    
+        # Segredos distintos e válidos (>= 32 bytes) para a pilha descartável
+        attempt_secret = secrets.token_hex(32)
+        csrf_secret = secrets.token_hex(32)
+    
+        env_overrides: dict[str, str | None] = {
+            "IMAGE_TAG": image_tag,
+            "SITE_ADDRESS": "localhost",
+            "CADDY_TLS": "internal",
+            "API_COOKIE_SECURE": "true",
+            "API_DOCS_ENABLED": "false",
+            "API_ATTEMPT_KEY_SECRET": attempt_secret,
+            "API_CSRF_SECRET": csrf_secret,
+            "BACKUP_HOST_DIR": str(backup_root),
+            **llm_env,
+        }
+        env = sample_prod_env(**env_overrides)
+        env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
+    
+        user_email = f"jornada.{uuid4().hex[:10]}@example.invalid"
+        user_password = f"JornadaProd#{uuid4().hex[:12]}!9"
+        session_id = f"sess-jornada-{uuid4().hex[:10]}"
+    
+        pedido_id: str
+        document_version_id: str
+        chat_turn_id: str
+        first_item_id: str
+        backup_name: str
+    
+        # =========================================================================
+        # PILHA A: subida completa, jornada pelo Caddy (HTTP->HTTPS, cadastro,
+        # login com __Host-, upload, worker até pronto, chat SSE incremental,
+        # linhagem) e backup (parando worker -> backup -> religando worker).
+        # =========================================================================
+        http_port_a = find_free_port()
+        https_port_a = find_free_port()
+        override_a = _write_caddy_ports_override(tmp_path, "override-jornada-a.yaml", http_port_a, https_port_a)
+    
+        with disposable_compose_project(
+            "jornada-src",
+            env_file,
+            extra_files=(override_a,),
+            profiles=("ops",),
+        ) as project_a:
+            up_a = run_compose(
+                env_file,
+                ["up", "-d", "--wait"],
+                project=project_a,
+                extra_files=(override_a,),
+                check=False,
+                timeout=480,
+            )
+            assert up_a.returncode == 0, f"Subida da pilha A falhou:\nSTDOUT:\n{up_a.stdout}\nSTDERR:\n{up_a.stderr}"
+    
+            ca_cert_a = _extract_caddy_internal_ca(env_file, project_a, override_a, tmp_path / "caddy-root-a.crt")
+    
+            # 1. Redirecionamento HTTP -> HTTPS (DEP-PRX-001)
+            with httpx.Client(follow_redirects=False, timeout=15.0) as plain:
+                resp_http = plain.get(f"http://127.0.0.1:{http_port_a}/", headers={"Host": "localhost"})
+                assert resp_http.status_code in (301, 308), (
+                    f"Esperado redirecionamento HTTP->HTTPS, obtido {resp_http.status_code}"
+                )
+                assert resp_http.headers.get("location", "").startswith("https://localhost")
+    
+            origin_a = f"https://localhost:{https_port_a}"
+            with httpx.Client(verify=str(ca_cert_a), timeout=60.0) as client_a:
+                # 2. Front-end web servido via HTTPS com HSTS (DEP-PRX-001)
+                resp_web = client_a.get(f"{origin_a}/")
+                assert resp_web.status_code == 200, f"Web retornou {resp_web.status_code}"
+                assert "max-age=31536000" in resp_web.headers.get("strict-transport-security", "")
+    
+                # 3. Cadastro e login com cookie __Host-training_session (DEP-RUN-001)
+                resp_reg = client_a.post(
+                    f"{origin_a}/api/auth/register",
+                    json={"email": user_email, "password": user_password},
+                    headers={"Origin": origin_a},
+                )
+>               assert resp_reg.status_code == 201, f"Cadastro falhou ({resp_reg.status_code}): {resp_reg.text}"
+E               AssertionError: Cadastro falhou (422): {"detail":[{"type":"value_error","loc":["body","email"],"msg":"value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email.","input":"jornada.ff609785c0@example.invalid","ctx":{"reason":"The part after the @-sign is a special-use or reserved name that cannot be used with email."}}]}
+E               assert 422 == 201
+E                +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+infra/tests/test_dep_jornada_prod.py:406: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-cfb36167-1440-4387-95a9-005ec200fbd0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7d8de160-17e8-4748-87fc-a00d669024ec'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-123f5a8c-be2f-4db2-8d21-1cf3c6273585'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 1 failed, 2 deselected, 11 warnings in 25.09s =================

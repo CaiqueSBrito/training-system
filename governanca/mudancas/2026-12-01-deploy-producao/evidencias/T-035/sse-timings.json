@@ -1,0 +1,46 @@
+{
+  "events": [
+    {
+      "event": "progress",
+      "t_rel_s": 0.0417,
+      "delta_prev_s": 0.0417,
+      "stage": "E1",
+      "sequence": 1
+    },
+    {
+      "event": "progress",
+      "t_rel_s": 3.2296,
+      "delta_prev_s": 3.1879,
+      "stage": "E2",
+      "sequence": 2
+    },
+    {
+      "event": "progress",
+      "t_rel_s": 7.7686,
+      "delta_prev_s": 4.539,
+      "stage": "E3",
+      "sequence": 3
+    },
+    {
+      "event": "progress",
+      "t_rel_s": 16.0712,
+      "delta_prev_s": 8.3026,
+      "stage": "E4",
+      "sequence": 4
+    },
+    {
+      "event": "progress",
+      "t_rel_s": 16.0796,
+      "delta_prev_s": 0.0084,
+      "stage": "E12",
+      "sequence": 5
+    },
+    {
+      "event": "final",
+      "t_rel_s": 16.0797,
+      "delta_prev_s": 0.0001,
+      "status": "erro"
+    }
+  ],
+  "first_progress_to_final_s": 16.0379
+}

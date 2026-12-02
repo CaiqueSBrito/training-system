@@ -1,0 +1,20 @@
+Autorização: coordenador por delegação do humano (msg_cca76fbb8096, 2026-12-02)
+Arquivo: infra/tests/test_dep_jornada_prod.py
+Motivo: email-validator do Pydantic recusa TLD reservado '@example.invalid' com HTTP 422 no POST /api/auth/register (evidência preservada em jornada-pytest-r1-email-422.txt).
+sha256_antigo: 7d267694850c95b409bf6f8572bd155ba8cf59b3be2d2b71e9af4db3f75cf3cf
+sha256_novo:   96fb811531ab14b4589a8ecd2a70a12c0f6d365c7c1c9c7bde2a467ce4a1784e
+
+=== git diff ===
+diff --git a/infra/tests/test_dep_jornada_prod.py b/infra/tests/test_dep_jornada_prod.py
+index 0ee111e..3e161f2 100644
+--- a/infra/tests/test_dep_jornada_prod.py
++++ b/infra/tests/test_dep_jornada_prod.py
+@@ -345,7 +345,7 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+     env = sample_prod_env(**env_overrides)
+     env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
+ 
+-    user_email = f"jornada.{uuid4().hex[:10]}@example.invalid"
++    user_email = f"jornada.{uuid4().hex[:10]}@example.com"
+     user_password = f"JornadaProd#{uuid4().hex[:12]}!9"
+     session_id = f"sess-jornada-{uuid4().hex[:10]}"
+ 
