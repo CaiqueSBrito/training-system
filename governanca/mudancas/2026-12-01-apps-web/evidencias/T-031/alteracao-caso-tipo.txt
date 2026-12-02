@@ -1,0 +1,21 @@
+Autorização: msg_c1e242419ed7 (por delegação do humano, 2026-12-02)
+Arquivo: apps/web/tests/chat-componentes.test.tsx
+Motivo: estreitamento de tipo na linha 357 (TS18048: req is possibly undefined) sem alteração de asserção funcional.
+sha256_antigo: 09e3be7165e3d80933186eeeb2c7bd265b14bcac5b428c5a0e54b942a30596c0
+sha256_novo:   1d9699efdea4e025e9fdc5409eabd046f3cf44c561b4c48043f0dc051a276f98
+
+=== git diff ===
+diff --git a/apps/web/tests/chat-componentes.test.tsx b/apps/web/tests/chat-componentes.test.tsx
+index e3b7a55..637f8c6 100644
+--- a/apps/web/tests/chat-componentes.test.tsx
++++ b/apps/web/tests/chat-componentes.test.tsx
+@@ -354,7 +354,8 @@ describe("WEB-ITM-001 — Flashcards, questionários e fontes", () => {
+ 
+     expect(fetchMock).toHaveBeenCalledTimes(1);
+     const req = fetchMock.mock.calls[0]?.[0];
+-    const url = typeof req === "string" ? req : req instanceof URL ? req.toString() : req.url;
++    expect(req).toBeDefined();
++    const url = typeof req === "string" ? req : req instanceof URL ? req.toString() : req!.url;
+     expect(url).toContain(`/api/lineage/items/${item.item_id}`);
+   });
+ });

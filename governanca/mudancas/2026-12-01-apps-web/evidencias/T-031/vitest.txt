@@ -1,0 +1,33 @@
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ✓ tests/documentos-componentes.test.tsx (6 tests) 265ms
+ ✓ tests/chat-componentes.test.tsx (10 tests) 1019ms
+   ✓ WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel) (6)
+     ✓ envia POST /api/chat com fetch, X-CSRF-Token e session_id, exibe rótulos de progresso em ordem e substitui pelo resultado final 433ms
+ ✓ tests/conta-componentes.test.tsx (8 tests) 1332ms
+   ✓ WEB-CTA-001 — Formulário de entrada (LoginForm) (3)
+     ✓ envia credenciais, guarda CSRF em memória e redireciona para /documentos 369ms
+     ✓ mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 370ms
+ ✓ tests/texto-puro.test.tsx (2 tests) 1692ms
+   ✓ WEB-TXT-001 — Conteúdo gerado só como texto (2)
+     ✓ ESLint proíbe dangerouslySetInnerHTML no código JSX 1267ms
+     ✓ renderiza mensagem com HTML/XSS vinda da API literalmente como texto, sem criar elementos 423ms
+ ✓ tests/regressao-t030.test.tsx (10 tests) 1581ms
+   ✓ F5 — Guarda de OpenAPI no build (prebuild) (1)
+     ✓ package.json define prebuild conferindo OpenAPI e script falha quando openapi.json diverge 1332ms
+ ✓ tests/openapi-tipos.test.ts (4 tests) 4565ms
+   ✓ WEB-TIP-001 — Tipos gerados do OpenAPI (4)
+     ✓ openapi.json versionado coincide com o OpenAPI atual da apps/api 1320ms
+     ✓ src/api/schema.d.ts coincide com o gerado pelo openapi-typescript a partir de openapi.json 651ms
+     ✓ falha a compilação TypeScript quando um campo de ChatResponse é removido do OpenAPI 2582ms
+
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+   Start at  01:44:38
+   Duration  5.47s (tests 67%, environment 24%, setup 6%, import 2%)
+

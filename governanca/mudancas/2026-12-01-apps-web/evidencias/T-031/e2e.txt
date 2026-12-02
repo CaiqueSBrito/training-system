@@ -1,0 +1,6 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e-estudo/acessibilidade-estudo.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade de /documentos e /chat › /documentos (com envio e lista) e /chat sem violações axe A/AA e sem rolagem horizontal em 360 px (3.3s)
+  ✓  2 [chromium] › e2e-estudo/documentos-chat.spec.ts:50:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › recusa no cliente arquivo acima de 20 MiB e extensão inválida sem chamar a API (2.6s)
+  ✓  3 [chromium] › e2e-estudo/documentos-chat.spec.ts:86:3 › WEB-DOC-001 — Documentos (ponta a ponta contra API e worker reais) › envia Markdown válido, acompanha transição pendente -> pronto pelo worker e exibe motivo simples em pedido recusado (16.7s)

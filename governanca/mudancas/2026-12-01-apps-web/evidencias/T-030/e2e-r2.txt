@@ -1,0 +1,23 @@
+
+> training-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] Chat indisponível categoria=ValueError
+
+Running 13 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/acessibilidade-conta.spec.ts:28:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /entrar sem violações axe A/AA e sem rolagem horizontal em 360 px (665ms)
+  ✓   2 [chromium] › e2e/acessibilidade-conta.spec.ts:35:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /cadastro sem violações axe A/AA e sem rolagem horizontal em 360 px (504ms)
+  ✓   3 [chromium] › e2e/acessibilidade-conta.spec.ts:42:3 › WEB-ACS-001 — Acessibilidade e responsividade das telas de conta › /documentos e /conta/senha (autenticado) sem violações axe A/AA e sem rolagem horizontal em 360 px (1.2s)
+  ✓   4 [chromium] › e2e/conta.spec.ts:35:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › cadastro e entrada levam à tela de documentos com sessão válida e CSRF só em memória (515ms)
+  ✓   5 [chromium] › e2e/conta.spec.ts:60:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › saída volta à tela de entrada e bloqueia rotas protegidas (709ms)
+  ✓   6 [chromium] › e2e/conta.spec.ts:74:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › falha de entrada mostra exatamente a mesma mensagem para e-mail inexistente e senha errada (602ms)
+  ✓   7 [chromium] › e2e/conta.spec.ts:100:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › 429 da API na entrada informa para tentar mais tarde sem revelar se a conta existe (519ms)
+  ✓   8 [chromium] › e2e/conta.spec.ts:124:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › troca de senha exige CSRF, revoga a sessão atual e exige login com a nova senha (1.0s)
+  ✓   9 [chromium] › e2e/conta.spec.ts:156:3 › WEB-CTA-001 — Conta (ponta a ponta contra API real) › rotas protegidas redirecionam para /entrar quando sem sessão (201ms)
+  ✓  10 [chromium] › e2e/regressao-t030.spec.ts:30:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F2/S4: após reload da aba, Sair recupera CSRF via GET /api/auth/csrf e revoga a sessão (627ms)
+  ✓  11 [chromium] › e2e/regressao-t030.spec.ts:47:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F2/S4: em nova aba sem CSRF em memória, troca de senha recupera CSRF e funciona (911ms)
+  ✓  12 [chromium] › e2e/regressao-t030.spec.ts:70:3 › T-030 R2 — Regressões de segurança e sessão contra API real › F6/S3: proximo=/\example.org não redireciona para origem externa após login (429ms)
+  ✓  13 [chromium] › e2e/regressao-t030.spec.ts:89:3 › T-030 R2 — Regressões de segurança e sessão contra API real › Cabeçalhos de segurança presentes nas respostas das páginas (94ms)
+
+  13 passed (11.7s)
