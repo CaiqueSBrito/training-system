@@ -6,7 +6,7 @@ Entrada mais recente no topo. Cada entrada: data, o que foi feito, estado do val
 
 - Instrução literal do humano: "continue as implementações em loop, como anteriormente, de forma autônoma, após o deploy estar pronto, faça uma revisão de segurança com base na OWASP".
 - Efeito: a delegação de 2026-12-01 continua valendo. Quando T-033 a T-035 estiverem concluídas, o orquestrador abre uma tarefa de revisão de segurança somente leitura cobrindo OWASP Top 10 (2025), OWASP ASVS 5.0 nível 2 e OWASP Top 10 para aplicações LLM (2025), executada por revisor que não construiu o código, com achados corrigidos pelos papéis donos antes do aceite final.
-- Em andamento: T-028 R4, T-030 correções (reprovada por openai e `seguranca-llm`), T-031 telas, T-032 em revisão google, T-037 (`GET /auth/csrf`), T-038 (vizinhos da subseção, depois da T-036 Falhou em context_recall).
+- Estado atualizado: implementação e revisões técnicas da web T-030/T-031 aprovadas, sem antecipar G4; T-032 concluída; T-033 em construção; T-034 corrigida por inspeção, prova operacional de CI bloqueada. T-028: contratos DOCX R6 aprovados por google e segurança; classificação de transporte Qdrant em andamento. T-037: código aprovado, dois erros de setup da revisão sem causa confirmada. T-017: diagnóstico offline C13 em revisão google; avaliações pagas continuam bloqueadas pelo limite da chave OpenRouter. T-038 revisada tecnicamente, dependente da comparação T-036.
 
 ## 2026-12-01 — consolidação da governança: quatro mudanças arquivadas, duas bloqueadas
 
