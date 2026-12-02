@@ -1,0 +1,174 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 11 items
+
+infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido FAILED [  9%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main FAILED [ 18%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency FAILED [ 27%]
+infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca FAILED [ 36%]
+infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant FAILED [ 45%]
+infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia FAILED [ 54%]
+infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps FAILED [ 63%]
+infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes FAILED [ 72%]
+infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres FAILED [ 81%]
+infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job FAILED [ 90%]
+infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_workflow_existe_e_e_valido ________________________
+infra/tests/test_dep_ci_workflow.py:189: in test_workflow_existe_e_e_valido
+    workflows = _load_workflows()
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+____________ test_workflow_dispara_em_push_e_pull_request_para_main ____________
+infra/tests/test_dep_ci_workflow.py:213: in test_workflow_dispara_em_push_e_pull_request_para_main
+    workflows = _load_workflows()
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_____________________ test_workflow_configura_concurrency ______________________
+infra/tests/test_dep_ci_workflow.py:236: in test_workflow_configura_concurrency
+    workflows = _load_workflows()
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+________________________ test_job_validador_governanca _________________________
+infra/tests/test_dep_ci_workflow.py:250: in test_job_validador_governanca
+    jobs = _all_jobs(_load_workflows())
+                     ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+______________ test_job_pytest_com_servicos_postgres_17_e_qdrant _______________
+infra/tests/test_dep_ci_workflow.py:264: in test_job_pytest_com_servicos_postgres_17_e_qdrant
+    jobs = _all_jobs(_load_workflows())
+                     ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+______________ test_job_web_lint_test_build_com_npm_ci_e_carencia ______________
+infra/tests/test_dep_ci_workflow.py:316: in test_job_web_lint_test_build_com_npm_ci_e_carencia
+    jobs = _all_jobs(_load_workflows())
+                     ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_________________ test_jobs_constroem_as_tres_imagens_das_apps _________________
+infra/tests/test_dep_ci_workflow.py:339: in test_jobs_constroem_as_tres_imagens_das_apps
+    jobs = _all_jobs(_load_workflows())
+                     ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_________ test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes __________
+infra/tests/test_dep_ci_workflow.py:358: in test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes
+    workflows = _load_workflows()
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_______________ test_todas_actions_fixadas_por_sha_40_caracteres _______________
+infra/tests/test_dep_ci_workflow.py:414: in test_todas_actions_fixadas_por_sha_40_caracteres
+    jobs = _all_jobs(_load_workflows())
+                     ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_______________________ test_permissions_minimas_por_job _______________________
+infra/tests/test_dep_ci_workflow.py:437: in test_permissions_minimas_por_job
+    workflows = _load_workflows()
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:43: in _load_workflows
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+_____________ test_workflows_sem_segredos_em_claro_nem_chaves_llm ______________
+infra/tests/test_dep_ci_workflow.py:484: in test_workflows_sem_segredos_em_claro_nem_chaves_llm
+    for path in _workflow_files():
+                ^^^^^^^^^^^^^^^^^
+infra/tests/test_dep_ci_workflow.py:31: in _workflow_files
+    assert WORKFLOWS_DIR.is_dir(), (
+E   AssertionError: Diretório de workflows ausente: .github/workflows (DEP-CI-001)
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.github/workflows').is_dir
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido
+FAILED infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main
+FAILED infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency
+FAILED infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca - A...
+FAILED infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant
+FAILED infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia
+FAILED infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps
+FAILED infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes
+FAILED infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres
+FAILED infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job
+FAILED infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm
+============================== 11 failed in 0.12s ==============================
