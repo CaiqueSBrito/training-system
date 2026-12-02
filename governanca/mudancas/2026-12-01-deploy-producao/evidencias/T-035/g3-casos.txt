@@ -1,0 +1,1 @@
+7d267694850c95b409bf6f8572bd155ba8cf59b3be2d2b71e9af4db3f75cf3cf  infra/tests/test_dep_jornada_prod.py

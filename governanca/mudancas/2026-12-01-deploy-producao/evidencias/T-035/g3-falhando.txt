@@ -1,0 +1,45 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 3 items
+
+infra/tests/test_dep_jornada_prod.py::test_runbook_deploy_existe_e_cobre_secoes_obrigatorias PASSED [ 33%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local FAILED [ 66%]
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao SKIPPED [100%]
+
+=================================== FAILURES ===================================
+___________ test_runbook_registra_medicoes_empiricas_da_prova_local ____________
+
+    def test_runbook_registra_medicoes_empiricas_da_prova_local() -> None:
+        """DEP-RUN-001 (design §11, ADR-0019): runbook deve registrar pico de memória por serviço e RTO medidos."""
+        assert RUNBOOK_DEPLOY.is_file(), f"Runbook ausente: {RUNBOOK_DEPLOY.relative_to(REPO_ROOT)}"
+        text = RUNBOOK_DEPLOY.read_text(encoding="utf-8")
+    
+>       assert "[A preencher" not in text, (
+            "Runbook ainda contém placeholders pendentes da Fase 2 (medições empíricas de memória e RTO)"
+        )
+E       AssertionError: Runbook ainda contém placeholders pendentes da Fase 2 (medições empíricas de memória e RTO)
+E       assert '[A preencher' not in '# Runbook d...do backup.\n'
+E         
+E         '[A preencher' is contained here:
+E           # Runbook de deploy e operação — Training System
+E           
+E           Este documento é o runbook operacional da pilha de produção do Training System (requisito `DEP-RUN-001`, [ADR-0019](../adr/0019-topologia-producao.md) e [ADR-0020](../adr/0020-papeis-banco.md)).
+E           
+E           > **Estado (Fase 1 / G3 da T-035):** esqueleto estrutural com os comandos e caminhos reais da pilha de produção (`infra/compose.prod.yaml`, `infra/Caddyfile`, `infra/backup/`). As medições empíricas da prova local (pico de memória por serviço e RTO da restauração) serão preenchidas na Fase 2 da T-035 apó...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+infra/tests/test_dep_jornada_prod.py:246: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] infra/tests/test_dep_jornada_prod.py:322: T035_IMAGE_TAG não definido: informe a etiqueta das imagens da pilha de produção para executar a jornada completa.
+============== 1 failed, 1 passed, 1 skipped, 1 warning in 0.10s ===============
