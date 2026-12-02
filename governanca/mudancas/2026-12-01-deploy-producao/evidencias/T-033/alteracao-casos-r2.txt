@@ -1,0 +1,278 @@
+# Alteração autorizada de casos congelados R2 (T-033 — B1, B4, M1, B6, B7)
+# Data UTC: 2026-12-02T13:39:13Z
+# Autorização: delegação do humano registrada em governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md (msg_10013397d3d1)
+
+## SHA-256 anteriores (pré-R2)
+75a91a9819d8d1c2058e9d98f3c2012b7677fc02740ab1512064b8d79e9fe710  infra/tests/conftest.py
+3710d85f992dbc8163844b61994f381be5f7d830d4a7d398efd6132cb794b918  infra/tests/test_dep_bkp_backup.py
+909d0098a601e359e421d79da13a055269703becc91ef9c7fcb13580a63f3307  infra/tests/test_dep_prx_caddy.py
+ab8596f5b568696153787912183142505ad6d1c7859def2c9f846ebb19f313c9  infra/tests/test_dep_top_compose.py
+
+## SHA-256 novos (pós-R2)
+e64805a8223e2f67c0fb16ab973eaf354df0f990b457a960acd279b6e0d72bbb  infra/tests/conftest.py
+686853244f7963c74d75bc4a48828aedd1260b3377d7f9a70adea90cf485ff15  infra/tests/test_dep_bkp_backup.py
+9046cd17d8647ad8482909ed752906c709e452b407c129da3c4230c1a2adf7e6  infra/tests/test_dep_prx_caddy.py
+90b41247a9ab5f173e8d9b66e3cf8ccd3be4bf9f991a6fedddff8df323501cdb  infra/tests/test_dep_top_compose.py
+
+## Diff exato aplicado
+diff --git a/infra/tests/conftest.py b/infra/tests/conftest.py
+index ded8ccc..b2e6a0c 100644
+--- a/infra/tests/conftest.py
++++ b/infra/tests/conftest.py
+@@ -34,6 +34,8 @@ REQUIRED_SECRETS = (
+     "APP_POSTGRES_ADMIN_PASSWORD",
+     "APP_POSTGRES_MIGRATOR_PASSWORD",
+     "APP_POSTGRES_APP_PASSWORD",
++    "APP_POSTGRES_BACKUP_PASSWORD",
++    "QDRANT_API_KEY",
+     "GEMINI_API_KEY",
+     "OPENROUTER_API_KEY",
+     "API_ATTEMPT_KEY_SECRET",
+@@ -62,6 +64,10 @@ def sample_prod_env(**overrides: str | None) -> dict[str, str]:
+         "APP_POSTGRES_MIGRATOR_PASSWORD": "test-migrator-pass-synthetic-02",
+         "APP_POSTGRES_APP_USER": "training_app",
+         "APP_POSTGRES_APP_PASSWORD": "test-app-pass-synthetic-03",
++        "APP_POSTGRES_BACKUP_USER": "training_backup",
++        "APP_POSTGRES_BACKUP_PASSWORD": "test-backup-pass-synthetic-08",
++        "QDRANT_API_KEY": "test-qdrant-api-key-synthetic-09",
++        "BACKUP_AGE_RECIPIENT": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+         "GEMINI_API_KEY": "test-gemini-key-synthetic-04",
+         "OPENROUTER_API_KEY": "test-openrouter-key-synthetic-05",
+         "GENERATION_MODEL": "gemini-3.1-flash-lite",
+diff --git a/infra/tests/test_dep_bkp_backup.py b/infra/tests/test_dep_bkp_backup.py
+index aec2369..bc15a7c 100644
+--- a/infra/tests/test_dep_bkp_backup.py
++++ b/infra/tests/test_dep_bkp_backup.py
+@@ -98,15 +98,20 @@ COMMIT;
+ """
+ 
+ _SEED_QDRANT_PY = r"""
+-import json, urllib.request
++import json, os, urllib.request
++
++API_KEY = os.environ["QDRANT_API_KEY"]
+ 
+ def req(method, path, payload=None):
+     data = json.dumps(payload).encode() if payload is not None else None
++    headers = {"api-key": API_KEY}
++    if data:
++        headers["Content-Type"] = "application/json"
+     r = urllib.request.Request(
+         f"http://qdrant:6333{path}",
+         data=data,
+         method=method,
+-        headers={"Content-Type": "application/json"} if data else {},
++        headers=headers,
+     )
+     with urllib.request.urlopen(r, timeout=15) as resp:
+         assert resp.status in (200, 201), resp.status
+@@ -122,9 +127,13 @@ print("QDRANT_SEEDED")
+ """
+ 
+ _CHECK_QDRANT_PY = r"""
+-import json, urllib.request
++import json, os, urllib.request
+ 
+-with urllib.request.urlopen("http://qdrant:6333/collections/bkp_probe/points/1", timeout=15) as resp:
++req = urllib.request.Request(
++    "http://qdrant:6333/collections/bkp_probe/points/1",
++    headers={"api-key": os.environ["QDRANT_API_KEY"]},
++)
++with urllib.request.urlopen(req, timeout=15) as resp:
+     assert resp.status == 200, resp.status
+     body = json.loads(resp.read().decode())
+     assert body["result"]["payload"]["chunk_id"] == "chk-bkp-001", body
+@@ -166,9 +175,35 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+     build_bkp = run_compose(env_file, ["build", "backup"], profiles=("ops",), check=False, timeout=600)
+     assert build_bkp.returncode == 0, f"Build de backup falhou:\n{build_bkp.stdout}\n{build_bkp.stderr}"
+ 
++    # Gera par de chaves age efêmero para esta prova (pública no backup; privada só na decifragem/restauração)
++    with disposable_compose_project("dep-bkp-keygen", env_file, profiles=("ops",)) as project_kg:
++        kg = run_compose(
++            env_file,
++            ["run", "--rm", "--no-deps", "--entrypoint", "age-keygen", "backup"],
++            project=project_kg,
++            profiles=("ops",),
++            check=False,
++            timeout=60,
++        )
++    assert kg.returncode == 0, f"age-keygen falhou:\n{kg.stdout}\n{kg.stderr}"
++    age_recipient = ""
++    age_identity = ""
++    for line in f"{kg.stdout}\n{kg.stderr}".splitlines():
++        if line.startswith("# public key: "):
++            age_recipient = line.split(": ", 1)[1].strip()
++        elif line.startswith("AGE-SECRET-KEY-1"):
++            age_identity = line.strip()
++    assert age_recipient.startswith("age1") and age_identity.startswith("AGE-SECRET-KEY-1")
++
++    env = sample_prod_env(BACKUP_HOST_DIR=str(backup_root), BACKUP_AGE_RECIPIENT=age_recipient)
++    env_file = write_env_file(tmp_path, env)
++
+     db = env["APP_POSTGRES_DB"]
+     app_user = env["APP_POSTGRES_APP_USER"]
+     app_pass = env["APP_POSTGRES_APP_PASSWORD"]
++    mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
++    mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
++    qdrant_key = env["QDRANT_API_KEY"]
+ 
+     # --- Pilha A: popula conta, documento pronto, turno de chat e ponto no Qdrant, depois faz backup ---
+     with disposable_compose_project("dep-bkp-src", env_file, profiles=("ops",)) as project_a:
+@@ -216,7 +251,18 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+ 
+         seed_qd = run_compose(
+             env_file,
+-            ["run", "--rm", "--no-deps", "--entrypoint", "python", "migrate", "-c", _SEED_QDRANT_PY],
++            [
++                "run",
++                "--rm",
++                "--no-deps",
++                "-e",
++                f"QDRANT_API_KEY={qdrant_key}",
++                "--entrypoint",
++                "python",
++                "migrate",
++                "-c",
++                _SEED_QDRANT_PY,
++            ],
+             project=project_a,
+             check=False,
+             timeout=60,
+@@ -235,22 +281,28 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+         )
+         assert bkp.returncode == 0, f"Serviço backup falhou:\nSTDOUT:\n{bkp.stdout}\nSTDERR:\n{bkp.stderr}"
+ 
+-    # Pilha A já foi destruída (`down -v`); confere os artefatos e permissões 0700/0600 sob USER 70:70 (:ro)
++    # Pilha A já foi destruída (`down -v`); confere artefatos cifrados, modos 0700/0600, SHA-256 e decifragem sob USER 70:70 (:ro)
+     audit_backup_sh = (
+-        "set -eu; "
++        "set -euo pipefail; set -f; "
+         "dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); "
+         "test \"$(printf '%s\\n' \"$dirs\" | grep -c .)\" -eq 1; "
+         "d=\"$dirs\"; "
+         "test \"$(stat -c '%a' \"$d\")\" = '700'; "
+-        "test -s \"$d/app-postgres.dump\" && test \"$(stat -c '%a' \"$d/app-postgres.dump\")\" = '600'; "
++        "test ! -e \"$d/app-postgres.dump\"; "
++        "test -s \"$d/app-postgres.dump.age\" && test \"$(stat -c '%a' \"$d/app-postgres.dump.age\")\" = '600'; "
+         "test -s \"$d/manifest.json\" && test \"$(stat -c '%a' \"$d/manifest.json\")\" = '600'; "
+-        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot'); "
++        "jq -e '.encryption == \"age\"' \"$d/manifest.json\" >/dev/null; "
++        "head -c 5 \"$d/app-postgres.dump.age\" | grep -qv '^PGDMP$'; "
++        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot.age'); "
+         "test -n \"$snaps\"; "
+-        "for f in \"$d/app-postgres.dump\" $snaps; do "
++        "for f in \"$d/app-postgres.dump.age\" $snaps; do "
+         "  test -s \"$f\" && test \"$(stat -c '%a' \"$f\")\" = '600'; "
+         "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
+         "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
+         "done; "
++        "keyfile=$(mktemp /tmp/audit-age-XXXXXX); trap 'rm -f \"$keyfile\"' EXIT; "
++        "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; chmod 0600 \"$keyfile\"; "
++        "age -d -i \"$keyfile\" \"$d/app-postgres.dump.age\" | head -c 5 | grep -q '^PGDMP$'; "
+         "basename \"$d\""
+     )
+     with disposable_compose_project("dep-bkp-audit", env_file, profiles=("ops",)) as project_audit:
+@@ -260,6 +312,8 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+                 "run",
+                 "--rm",
+                 "--no-deps",
++                "-e",
++                f"BACKUP_AGE_IDENTITY={age_identity}",
+                 "-v",
+                 f"{backup_root}:/backup:ro",
+                 "--entrypoint",
+@@ -273,7 +327,7 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+             check=False,
+             timeout=60,
+         )
+-    assert audit.returncode == 0, f"Auditoria de backup (0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
++    assert audit.returncode == 0, f"Auditoria de backup (age + 0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
+     backup_dir_name = audit.stdout.strip().splitlines()[-1]
+ 
+     # --- Pilha B: nova e vazia; restaura via serviço backup (`restaurar.sh`) + `migrate` e confere os dados ---
+@@ -292,6 +346,12 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+             [
+                 "run",
+                 "--rm",
++                "-e",
++                f"PGUSER={mig_user}",
++                "-e",
++                f"PGPASSWORD={mig_pass}",
++                "-e",
++                f"BACKUP_AGE_IDENTITY={age_identity}",
+                 "-v",
+                 f"{backup_root}:/backup:ro",
+                 "backup",
+@@ -349,7 +409,18 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
+         # Confere Qdrant restaurado
+         verify_qd = run_compose(
+             env_file,
+-            ["run", "--rm", "--no-deps", "--entrypoint", "python", "migrate", "-c", _CHECK_QDRANT_PY],
++            [
++                "run",
++                "--rm",
++                "--no-deps",
++                "-e",
++                f"QDRANT_API_KEY={qdrant_key}",
++                "--entrypoint",
++                "python",
++                "migrate",
++                "-c",
++                _CHECK_QDRANT_PY,
++            ],
+             project=project_b,
+             check=False,
+             timeout=60,
+diff --git a/infra/tests/test_dep_prx_caddy.py b/infra/tests/test_dep_prx_caddy.py
+index b1ac297..8399051 100644
+--- a/infra/tests/test_dep_prx_caddy.py
++++ b/infra/tests/test_dep_prx_caddy.py
+@@ -34,7 +34,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
+         pass
+ 
+     def do_GET(self):
+-        if self.path == "/openapi.json":
++        if self.path in ("/openapi.json", "/probe"):
+             body = b'{"openapi":"3.1.0","probe":"api"}'
+             self.send_response(200)
+             self.send_header("Content-Type", "application/json")
+@@ -220,7 +220,12 @@ def test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental(
+             assert "max-age=31536000" in hsts, f"Cabeçalho HSTS ausente/inválido: {hsts!r}"
+             assert resp_web.headers.get("x-content-type-options", "").lower() == "nosniff"
+ 
+-            resp_api = tls_client.get(f"https://localhost:{https_port}/api/openapi.json")
++            resp_oa = tls_client.get(f"https://localhost:{https_port}/api/openapi.json")
++            assert resp_oa.status_code == 404, (
++                f"/api/openapi.json deve ser bloqueado com 404 na borda (B1), obtido {resp_oa.status_code}"
++            )
++
++            resp_api = tls_client.get(f"https://localhost:{https_port}/api/probe")
+             assert resp_api.status_code == 200
+             assert resp_api.json().get("probe") == "api", "Prefixo /api não foi removido antes de encaminhar à api"
+ 
+diff --git a/infra/tests/test_dep_top_compose.py b/infra/tests/test_dep_top_compose.py
+index e1548b5..0d51cc3 100644
+--- a/infra/tests/test_dep_top_compose.py
++++ b/infra/tests/test_dep_top_compose.py
+@@ -81,13 +81,19 @@ def test_redes_isolamento_backend_interno_e_proxy_confiavel(tmp_path: Path) -> N
+     assert "backend" in networks and networks["backend"].get("internal") is True, (
+         "Rede backend deve ser internal: true"
+     )
+-    assert "edge" in networks and "egress" in networks
++    assert "edge" in networks and networks["edge"].get("internal") is True, (
++        "Rede edge deve ser internal: true (B4)"
++    )
++    assert "public" in networks and not networks["public"].get("internal"), (
++        "Rede public deve ser externa apenas para o caddy (B4)"
++    )
++    assert "egress" in networks
+ 
+     services = resolved["services"]
+     assert set(services["app-postgres"]["networks"].keys()) == {"backend"}
+     assert set(services["qdrant"]["networks"].keys()) == {"backend"}
+     assert set(services["web"]["networks"].keys()) == {"edge"}
+-    assert set(services["caddy"]["networks"].keys()) == {"edge"}
++    assert set(services["caddy"]["networks"].keys()) == {"edge", "public"}
+ 
+     caddy_edge = services["caddy"]["networks"]["edge"] or {}
+     caddy_ip = caddy_edge.get("ipv4_address")

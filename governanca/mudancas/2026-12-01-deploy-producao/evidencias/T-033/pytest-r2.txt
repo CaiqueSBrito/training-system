@@ -1,0 +1,72 @@
+# Prova final única R2 (T-033, PyTorch CPU): uv run pytest infra/tests -v -m "not jornada_prod"
+# Data UTC início: 2026-12-02T14:07:46Z
+
+Downloading torch (199.8MiB)
+Downloading torchvision (1.6MiB)
+ Downloaded torchvision
+ Downloaded torch
+Uninstalled 2 packages in 126ms
+Installed 2 packages in 94ms
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 56 items / 1 deselected / 55 selected
+
+infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem PASSED [  1%]
+infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo PASSED [  3%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock PASSED [  5%]
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados FAILED [  7%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido PASSED [  9%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main PASSED [ 10%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency PASSED [ 12%]
+infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca PASSED [ 14%]
+infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant PASSED [ 16%]
+infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia PASSED [ 18%]
+infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps PASSED [ 20%]
+infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes PASSED [ 21%]
+infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres PASSED [ 23%]
+infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job PASSED [ 25%]
+infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm PASSED [ 27%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] PASSED [ 29%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] PASSED [ 30%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2] PASSED [ 32%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker PASSED [ 34%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] PASSED [ 36%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] PASSED [ 38%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web] PASSED [ 40%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa PASSED [ 41%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_deploy_existe_e_cobre_secoes_obrigatorias PASSED [ 43%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local PASSED [ 45%]
+infra/tests/test_dep_prx_caddy.py::test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts PASSED [ 47%]
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental PASSED [ 49%]
+infra/tests/test_dep_r2_hardening.py::test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli PASSED [ 50%]
+infra/tests/test_dep_r2_hardening.py::test_r4_overlay_langfuse_conecta_api_e_worker_e_base_segue_isolada PASSED [ 52%]
+infra/tests/test_dep_r2_hardening.py::test_r5_b10_backup_dockerfile_fixa_versoes_curl_jq_age PASSED [ 54%]
+infra/tests/test_dep_r2_hardening.py::test_m3_m4_m5_b1_b2_b3_b4_b5_b6_b7_b12_endurecimento_estatico PASSED [ 56%]
+infra/tests/test_dep_r2_hardening.py::test_r3_b8_b9_restaurar_host_preserva_caddy_e_valida_image_tag FAILED [ 58%]
+infra/tests/test_dep_r2_hardening.py::test_r1_retencao_semanal_preserva_4_domingos_no_alpine PASSED [ 60%]
+infra/tests/test_dep_r2_hardening.py::test_m1_restaurar_recusa_manifesto_sem_files_e_colecao_traversal PASSED [ 61%]
+infra/tests/test_dep_r2_hardening.py::test_b6_b7_b12_qdrant_exige_api_key_e_postgres_recusa_admin_tcp_e_bancos_padrao FAILED [ 63%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 65%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 67%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 69%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 70%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_BACKUP_PASSWORD] PASSED [ 72%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[QDRANT_API_KEY] PASSED [ 74%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 76%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 78%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 80%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 81%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 83%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false PASSED [ 85%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [ 87%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios PASSED [ 89%]
+infra/tests/test_dep_top_compose.py::test_apenas_caddy_publica_portas_80_e_443 PASSED [ 90%]
+infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_proxy_confiavel PASSED [ 92%]
+infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento PASSED [ 94%]
+infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker PASSED [ 96%]
+infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero PASSED [ 98%]
+infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker 
