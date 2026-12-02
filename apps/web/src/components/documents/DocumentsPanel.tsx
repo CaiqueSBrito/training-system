@@ -112,32 +112,51 @@ export function DocumentsPanel() {
       return;
     }
     let active = true;
+    let timeoutId: number | null = null;
     let pollController: AbortController | null = null;
 
-    const timer = window.setInterval(() => {
-      pollController?.abort();
-      const controller = new AbortController();
-      pollController = controller;
-      void (async () => {
-        try {
-          const { data, response } = await apiClient.GET("/documents", {
-            cache: "no-store",
-            signal: controller.signal,
-          });
-          if (active && !controller.signal.aborted) {
-            applyDocumentsResponse(data, response);
-          }
-        } catch {
-          if (active && !controller.signal.aborted) {
-            setListError("Falha de conexão ao carregar a lista de documentos.");
-          }
+    const scheduleNext = () => {
+      if (!active) {
+        return;
+      }
+      timeoutId = window.setTimeout(() => {
+        if (!active) {
+          return;
         }
-      })();
-    }, POLL_INTERVAL_MS);
+        const controller = new AbortController();
+        pollController = controller;
+        void (async () => {
+          try {
+            const { data, response } = await apiClient.GET("/documents", {
+              cache: "no-store",
+              signal: controller.signal,
+            });
+            if (active && !controller.signal.aborted) {
+              applyDocumentsResponse(data, response);
+            }
+          } catch {
+            if (active && !controller.signal.aborted) {
+              setListError("Falha de conexão ao carregar a lista de documentos.");
+            }
+          } finally {
+            if (pollController === controller) {
+              pollController = null;
+            }
+            if (active) {
+              scheduleNext();
+            }
+          }
+        })();
+      }, POLL_INTERVAL_MS);
+    };
+
+    scheduleNext();
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
       pollController?.abort();
     };
   }, [hasActive, applyDocumentsResponse]);
