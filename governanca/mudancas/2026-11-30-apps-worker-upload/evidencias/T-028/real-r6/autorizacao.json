@@ -1,0 +1,10 @@
+[
+  {
+    "chunk_id": "67a012c7645344d50ca51c979268bd9dc8c23200651fbcc5d5d42db9f0e8a02d",
+    "revision": 2,
+    "allowed": true,
+    "ack_revision": 2,
+    "ack_event": "e4b52511-f0d0-4dd5-9350-e0ade75be947",
+    "phase": "ready"
+  }
+]

@@ -1,0 +1,109 @@
+{
+  "status": "Passou",
+  "resumo": {
+    "status": "Passou",
+    "git_head": "6fb4910b258480e9e0185491af257d1e35e70e61",
+    "pedido": {
+      "state": "pronto",
+      "reason": null,
+      "document_version_id": "10e3e410-5877-4e30-874d-ec2706900365",
+      "requeues": 0
+    },
+    "job": {
+      "status": "succeeded",
+      "attempts": 1
+    },
+    "chat_status": "ok",
+    "fontes_da_versao": true,
+    "citacoes": 1,
+    "provider_attempts": [
+      {
+        "stage": "E3",
+        "attempts": 2
+      },
+      {
+        "stage": "E2",
+        "attempts": 2
+      },
+      {
+        "stage": "E4",
+        "attempts": 1
+      },
+      {
+        "stage": "E8",
+        "attempts": 1
+      },
+      {
+        "stage": "E8",
+        "attempts": 1
+      },
+      {
+        "stage": "E10",
+        "attempts": 1
+      }
+    ],
+    "openrouter_402": false,
+    "limpeza": {
+      "api_parada": true,
+      "tls_tmpdir_removidos": true,
+      "database_removido": true,
+      "container_removido": true
+    }
+  },
+  "preservacao_r4_r5": {
+    "status": "Passou",
+    "hashes_antes_e_depois": {
+      "real-r4/api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "real-r4/autorizacao.json": "1994f16ebcf73cf4400ff5c19054f0ac1bf5f501fb988bfbbe2af705ea764e35",
+      "real-r4/chat-diagnostico.json": "a931383493b08cea707573b27be285b068ce6dde18e3d9ff14529d834b5ec3e7",
+      "real-r4/chat-registros.json": "5243a5ff6c5831aed69164bb290e9e9a0fde631b124b3ccde95b0cefc3faa737",
+      "real-r4/chat.stderr.txt": "33b385d3ca4f55efc0f0da6e79e8408282eddcb83b132e9a48c72984f326bdc1",
+      "real-r4/chat.stdout.txt": "7578245e8ad76d849cc446c4d38feb8b017fe405ea2b07f6f262a4e9e02e1db8",
+      "real-r4/citacoes.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "real-r4/consultas.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "real-r4/detail.json": "dc193d70024bc886ef9478a9b9763d6af813f0e43a83c7fe780bb4b64ef21469",
+      "real-r4/manifest.json": "338f0091cb4ef26503200d9e032792e151839822f56e143fb9cf387e10b33fe1",
+      "real-r4/source.md": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+      "real-r4/upload.json": "cef4e75490f8de2b3fe68241d7712c2af676e91c3d6ddc45df23ad9834bb656f",
+      "real-r4/verificacao.json": "663f636d0196981d20c7ed67aa3967665436559e7a3dbe4faad2acce8b09452c",
+      "real-r4/worker.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "real-r4/worker.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "real-r5/api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "real-r5/autorizacao.json": "769eab117035f0dc79ae44018b98c258df33129bbf5c85162496781dc792fa77",
+      "real-r5/chat-diagnostico.json": "286d9db8633393d4aca4f8766814ea2ead952c16fc2e3a680b4c2c0d82b15cbb",
+      "real-r5/chat-registros.json": "6c124e70edef6a12917670a09ce3b46a3267c476486ac8948d09496934f5042c",
+      "real-r5/chat.stderr.txt": "217bdb058b04d9b952cc5d06ef667455a4cb9df163ebc16c9e694064bab8f1f3",
+      "real-r5/chat.stdout.txt": "ca334fa5a2bfa37345b0c3be6a2d0231d1aea740c9775e68d0d65b20019cb91d",
+      "real-r5/citacoes.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "real-r5/consultas.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "real-r5/detail.json": "e63feff32ab8af3e491d9e2d936d2e433ce31e7c94bfdf0d33a743967c6cb2e1",
+      "real-r5/manifest.json": "1aaadc19336b82486d98a17b9c51338c7867379a2b0753a65e39f97b1062a96b",
+      "real-r5/relatorio.md": "182fd61d1f9b0b43bc6d1b207bff3d916d28a4c52f014e3677512484808848a5",
+      "real-r5/source.md": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+      "real-r5/upload.json": "fbf58d8b60cb33c2e2dc74b9404492a0b42e65855afd58ceddd81a42dc5467e9",
+      "real-r5/verificacao.json": "8b2b7e323a3f0db305a867490cada5b280aae35a42ba18795446ca79053b6d61",
+      "real-r5/worker.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "real-r5/worker.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sigilo": {
+    "status": "Passou",
+    "motivo": "Nenhum valor sensível do .env encontrado nos artefatos"
+  },
+  "artefatos_sha256": {
+    "api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "autorizacao.json": "b72c0f3d748a747e0380c594c62bd1469a9294cbecbe255ab44eaf05238cc082",
+    "chat-diagnostico.json": "f30201ec268d533c432230d4a06a697fc6aeeb97ef908a23a023e03fa2c7182e",
+    "chat-registros.json": "523ddbd6b1ceaad7a214e0651444873f92b068c12fd3d395ba322f5df626a06c",
+    "chat.stderr.txt": "5d8e90b92c1263edcfa58016443f39434f101c5bfe912ead22ff2ce14a881764",
+    "chat.stdout.txt": "4c3d1c2d238efcd726d931b58d9b409808cc63de68e747b3372cce0043d8b7df",
+    "citacoes.json": "e9752812a73e0d8ba646b91a41d916605307bbfa09b72e1ed0424d67e44cf249",
+    "consultas.json": "ecbcd9ff1aa8f38e1573e9e5f8fcc1d6ef08792b198a687a63c196a38cb10f60",
+    "detail.json": "6834a0591c1b34bb224226538770330de4e9c3c23866a2d4d51ab3bf577c3a5c",
+    "manifest.json": "21ae76b8cedffd9d4e43c2ba4c7f4b3fa7eb433372784d69fb9e3d0ef8a685f0",
+    "source.md": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+    "upload.json": "246729ef151248480b3ec0efcd977aa3b9ad495a10b0b5f9efd061932dd46e27",
+    "worker.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

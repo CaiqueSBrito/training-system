@@ -1,0 +1,66 @@
+{
+  "inicio": "2026-12-02T13:57:10.456302+00:00",
+  "run_id": "f41e609f17d044feaa05636fd92efcdc",
+  "status": "Passou",
+  "owner": "761a8794-3c68-4d99-9f61-b49f8ef8f221",
+  "database": "test_t028_r4_f41e609f17d044feaa05636fd92efcdc",
+  "container": "test-t028-r4-qdrant-f41e609f17d044feaa05636fd92efcdc",
+  "sha256": "fc8824e484ae871c80f2432d16d34f315fff96aadb5e4e73ccc7c0a1b8fc50aa",
+  "worker_execucoes": 1,
+  "chat_execucoes": 1,
+  "langfuse": false,
+  "repeticao_para_obter_sucesso": false,
+  "script_sha256": "fdb4b0a2bd5f0dc1928d11324a5bc8e76d2aac74e99dc7f20c3fb5c4480bd528",
+  "git_head": "6fb4910b258480e9e0185491af257d1e35e70e61",
+  "prompt_source": "offline (ADR-0016; explícito só no subprocesso)",
+  "mensagem_chat": "Gere 1 flashcard em modo cobertura, cobrindo o documento inteiro fornecido sobre membrana celular.",
+  "limites_padrao": {
+    "memory_bytes": 4294967296,
+    "address_space_bytes": 17179869184,
+    "cpu_seconds": 300,
+    "file_bytes": 20971520,
+    "wall_seconds": 600,
+    "document_timeout": 300,
+    "max_num_pages": 1000,
+    "max_file_size": 20971520
+  },
+  "worker_spawn": true,
+  "upload_execucoes": 1,
+  "transporte_api": "HTTPS loopback; certificado efêmero verificado; cookie Secure e CSRF reais",
+  "register_http": 201,
+  "login_http": 200,
+  "upload_http": 202,
+  "request_id": "a87b8ec8-49d7-428a-9741-f9f500fea11b",
+  "job_id": 1,
+  "worker_exit": 0,
+  "pedido": {
+    "state": "pronto",
+    "reason": null,
+    "document_version_id": "10e3e410-5877-4e30-874d-ec2706900365",
+    "requeues": 0
+  },
+  "job": {
+    "status": "succeeded",
+    "attempts": 1
+  },
+  "bytes_presentes": false,
+  "escopo_mesmo_dono": [
+    "10e3e410-5877-4e30-874d-ec2706900365"
+  ],
+  "chunks": 1,
+  "pontos": 1,
+  "chat_exit": 0,
+  "chat_status": "ok",
+  "autorizacoes_validas": true,
+  "citacoes": 1,
+  "turnos": 1,
+  "fontes_da_versao": true,
+  "openrouter_402": false,
+  "limpeza": {
+    "api_parada": true,
+    "tls_tmpdir_removidos": true,
+    "database_removido": true,
+    "container_removido": true
+  },
+  "fim": "2026-12-02T13:58:20.462606+00:00"
+}
