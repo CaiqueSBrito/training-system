@@ -94,7 +94,7 @@ def test_AUT_CSR_002_recuperacao_cross_site_recusada(api, alice, headers):
 
 def test_AUT_CSR_002_hmac_separado_do_segredo_de_tentativas(api, alice, app):
     session = api.login('alice@example.com')
-    expected = hmac.new(app.state.settings.csrf_secret.encode(), session.token.encode(), 'sha256').hexdigest()
+    expected = hmac.new(app.state.settings.csrf_secret.encode(), b'csrf-v1:' + session.token.encode(), 'sha256').hexdigest()
     assert recover(api, session) == expected
 
 
@@ -120,10 +120,10 @@ def test_AUT_CSR_002_segredo_obrigatorio(monkeypatch, tmp_path):
         ApiSettings(database_url='postgresql+psycopg://localhost/test')
     with pytest.raises(ValueError, match='API_CSRF_SECRET'):
         ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='  ')
-    settings = ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='valor-privado')
-    assert 'valor-privado' not in repr(settings)
+    settings = ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='valor-privado' * 3)
+    assert 'valor-privado' * 3 not in repr(settings)
     for name in ('APP_POSTGRES_DB', 'APP_POSTGRES_USER', 'APP_POSTGRES_PASSWORD'):
         monkeypatch.setenv(name, 'test')
     env = tmp_path / 'api.env'
-    env.write_text('API_CSRF_SECRET=segredo-do-arquivo\n')
-    assert ApiSettings.from_env(env).csrf_secret == 'segredo-do-arquivo'
+    env.write_text('API_CSRF_SECRET=' + 'segredo-do-arquivo' * 2 + '\n')
+    assert ApiSettings.from_env(env).csrf_secret == 'segredo-do-arquivo' * 2

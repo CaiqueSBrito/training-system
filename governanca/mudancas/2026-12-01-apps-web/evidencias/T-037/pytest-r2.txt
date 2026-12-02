@@ -1,0 +1,10 @@
+Comando: uv run pytest apps/api -q
+Execução única R2; segredos independentes e efêmeros API_ATTEMPT_KEY_SECRET e API_CSRF_SECRET, valores não registrados.
+........................................................................ [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+...                                                                      [100%]
+219 passed in 116.11s (0:01:56)
+
+Exit: 0
+Status: Passou

@@ -16,14 +16,13 @@ uv run --package training-api uvicorn training_api.app:app_from_env --factory
 ```
 
 O cookie `__Host-training_session` usa HttpOnly, Secure, SameSite=Lax, Path=/ e nenhum Domain. HTTPS é necessário
-com a configuração padrão; `API_COOKIE_SECURE=false` destina-se apenas ao ambiente
-local HTTP. Login recebe formulário OAuth2 (`username`, `password`) e devolve
+com esta política; `API_COOKIE_SECURE=false` é recusado. Login recebe formulário OAuth2 (`username`, `password`) e devolve
 `csrf_token`; logout e troca de senha exigem esse valor em `X-CSRF-Token` junto ao
 cookie. A troca de senha revoga todas as sessões da conta, inclusive a atual.
 
 O engine assíncrono da autenticação tem pool próprio (5 conexões, até 5 adicionais),
 separado dos engines síncronos da linhagem. Tentativas ficam no Postgres com chaves
-SHA-256; a aplicação usa o endereço ASGI de origem. Atrás de proxy, configure no
+HMAC-SHA256; a aplicação usa o endereço ASGI de origem. Atrás de proxy, configure no
 Uvicorn os proxies confiáveis com `--proxy-headers --forwarded-allow-ips`; cabeçalhos
 encaminhados não são interpretados pela aplicação.
 
@@ -245,3 +244,36 @@ Configurações positivas (prefixo `API_`, valores padrão):
 
 400/413/415/429 retornam `RecusaEnvio` diretamente, com `motivo` categórico. Falha
 no enfileiramento aborta a transação e retorna 503 sem mensagem do driver.
+
+### CSRF e recepção de documentos (T-037 R2)
+
+`API_CSRF_SECRET` é obrigatório, sem padrão, com pelo menos **32 bytes UTF-8** e
+valor diferente de `API_ATTEMPT_KEY_SECRET`. Gere cada segredo aleatoriamente e
+configure no `.env` ou ambiente; não use frases previsíveis nem envie segredos
+ao frontend. Todas as réplicas precisam do mesmo segredo CSRF. A API falha ao
+iniciar com segredo ausente, curto ou reutilizado.
+
+Após reload ou nova aba, use `GET /auth/csrf` na mesma origem com o cookie da
+sessão: 200 `{"csrf_token":"<64 caracteres hexadecimais>"}`, `Cache-Control:
+no-store`, sem novo cookie. Sem sessão válida recebe 401; origem externa recebe
+403; POST nessa rota recebe 405. Guarde o token apenas em memória e envie em
+`X-CSRF-Token` nas mutações autenticadas. Login publica o mesmo formato JSON.
+O HMAC-SHA256 usa o domínio `csrf-v1:` antes do token bruto da sessão.
+
+O digest do token já emitido continua aceito pela própria sessão, inclusive
+depois da introdução do rótulo ou da rotação do segredo. Recuperar devolve o novo
+token sem invalidar outras abas. Rotacionar o segredo não revoga sessões abertas;
+logout/troca de senha e expiração mantêm suas regras de revogação.
+
+`API_DOCUMENTS_BODY_TIMEOUT_SECONDS` é a configuração canônica do prazo total
+de leitura do corpo, inteiro positivo, padrão **60 segundos**. O alias antigo
+`DOCUMENTS_BODY_TIMEOUT_SECONDS` continua aceito para compatibilidade; a forma
+`API_` tem prioridade quando ambas estão definidas. Só um upload em andamento
+por dono/processo é admitido; outro do mesmo dono recebe 429 antes de ler o corpo
+ou ocupar vaga global. Exceder o prazo retorna 408 sem gravar pedido, conteúdo
+ou job; erro, desconexão e cancelamento também liberam as vagas.
+
+Risco residual aceito pelo coordenador nesta rodada: **408 não gasta a cota de
+envios por janela**. Múltiplas contas ainda podem ocupar as vagas globais até o
+prazo; o limite por dono, o prazo e o limite de cadastro reduzem esse cenário.
+Não há quota de recepção distribuída entre processos.

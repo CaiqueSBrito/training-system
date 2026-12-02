@@ -134,7 +134,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
 
 def session_csrf(token: str, secret: str) -> str:
     """Token estável por sessão; segredo independente das chaves de tentativas."""
-    return hmac.new(secret.encode(), token.encode(), 'sha256').hexdigest()
+    return hmac.new(secret.encode(), b'csrf-v1:' + token.encode(), 'sha256').hexdigest()
 
 
 class HashedDatabaseStrategy(DatabaseStrategy):

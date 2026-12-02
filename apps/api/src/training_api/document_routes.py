@@ -1,12 +1,13 @@
 """Adaptador de documentos: bytes limitados e pedido/fila na mesma transação."""
 from io import BytesIO
+from typing import Annotated
 import logging
 import re
 from urllib.parse import unquote_to_bytes
 from uuid import UUID, uuid4
 
 from anyio import fail_after, to_thread
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from training_contracts.documentos import (
@@ -168,7 +169,7 @@ async def list_documents(request: Request, owner: str = Depends(current_owner_id
 
 
 @router.get('/documents/{pedido_id}', response_model=DocumentoPedido)
-async def get_document(pedido_id: str, request: Request, owner: str = Depends(current_owner_id)):
+async def get_document(pedido_id: Annotated[str, Path(json_schema_extra={'format': 'uuid'})], request: Request, owner: str = Depends(current_owner_id)):
     try:
         pedido_id = UUID(pedido_id)
     except ValueError:

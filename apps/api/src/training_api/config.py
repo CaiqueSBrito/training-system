@@ -2,11 +2,20 @@
 
 from dataclasses import dataclass, field, fields
 import os
+import secrets
 from pathlib import Path
 import shlex
 
 from sqlalchemy import URL
 from training_lineage import database_url
+
+
+# Somente API_* é canônico; grafia legada aceita para configurações existentes.
+LEGACY_API_KEYS = {'DOCUMENTS_BODY_TIMEOUT_SECONDS': 'API_DOCUMENTS_BODY_TIMEOUT_SECONDS'}
+
+
+def api_key(key):
+    return LEGACY_API_KEYS.get(key, key).startswith('API_')
 
 
 def attempt_secret():
@@ -71,6 +80,10 @@ class ApiSettings:
             raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
         if not isinstance(self.csrf_secret, str) or not self.csrf_secret.strip():
             raise ValueError('Defina API_CSRF_SECRET')
+        if len(self.csrf_secret.encode('utf-8')) < 32:
+            raise ValueError('API_CSRF_SECRET deve ter pelo menos 32 bytes UTF-8')
+        if secrets.compare_digest(self.csrf_secret.encode(), self.attempt_key_secret.encode()):
+            raise ValueError('API_CSRF_SECRET deve ser diferente de API_ATTEMPT_KEY_SECRET')
         if type(self.docs_enabled) is not bool:
             raise ValueError('docs_enabled deve ser booleano')
         if type(self.cookie_secure) is not bool:
@@ -86,16 +99,17 @@ class ApiSettings:
             for number, line in enumerate(path.read_text().splitlines(), 1):
                 line = line.strip().removeprefix('export ')
                 key, separator, value = line.partition('=')
-                if separator and (key.strip().startswith('API_') or key.strip() == 'DOCUMENTS_BODY_TIMEOUT_SECONDS'):
+                if separator and api_key(key.strip()):
                     try:
                         values[key.strip()] = ' '.join(shlex.split(value, comments=True))
                     except ValueError:
                         raise ValueError(f'Configuração inválida em {path.name}:{number}') from None
         values.update({k: v for k, v in os.environ.items()
-                       if k.startswith('API_') or k == 'DOCUMENTS_BODY_TIMEOUT_SECONDS'})
-        # Alias do prazo de recepção; a forma API_* tem prioridade.
-        if 'API_DOCUMENTS_BODY_TIMEOUT_SECONDS' not in values and 'DOCUMENTS_BODY_TIMEOUT_SECONDS' in values:
-            values['API_DOCUMENTS_BODY_TIMEOUT_SECONDS'] = values['DOCUMENTS_BODY_TIMEOUT_SECONDS']
+                       if api_key(k)})
+        # Compatibilidade: qualquer forma canônica prevalece sobre o alias legado.
+        for legacy, canonical in LEGACY_API_KEYS.items():
+            if legacy in values:
+                values.setdefault(canonical, values[legacy])
         kwargs = {'database_url': database_url(env_file)}
         for field in fields(cls):
             key = 'API_' + field.name.upper()

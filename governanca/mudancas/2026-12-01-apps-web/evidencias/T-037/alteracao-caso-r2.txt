@@ -1,0 +1,33 @@
+Autorização por delegação do humano: mensagem Orca msg_afd4698c86d3 (resposta a msg_abf128138299).
+Somente duas expectativas autorizadas: prefixo csrf-v1: no HMAC e valores de segredo >=32 bytes nos exemplos válidos. Nenhum outro caso aprovado foi alterado.
+Arquivo: apps/api/tests/test_api_csrf_recuperacao.py
+SHA-256 antigo: cdfff410301ed5f11299a04739dff0f352822d96f5f65e647b758cc74be2e8df
+SHA-256 novo: e5e9b7bf596e1729c03bfcfce378833f2c44231c43dd8375865348866c759d6c
+Status: Passou (alteração autorizada registrada; prova em pytest-r2.txt).
+
+--- apps/api/tests/test_api_csrf_recuperacao.py antes
++++ apps/api/tests/test_api_csrf_recuperacao.py depois
+@@ -94,7 +94,7 @@
+ 
+ def test_AUT_CSR_002_hmac_separado_do_segredo_de_tentativas(api, alice, app):
+     session = api.login('alice@example.com')
+-    expected = hmac.new(app.state.settings.csrf_secret.encode(), session.token.encode(), 'sha256').hexdigest()
++    expected = hmac.new(app.state.settings.csrf_secret.encode(), b'csrf-v1:' + session.token.encode(), 'sha256').hexdigest()
+     assert recover(api, session) == expected
+ 
+ 
+@@ -120,10 +120,10 @@
+         ApiSettings(database_url='postgresql+psycopg://localhost/test')
+     with pytest.raises(ValueError, match='API_CSRF_SECRET'):
+         ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='  ')
+-    settings = ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='valor-privado')
+-    assert 'valor-privado' not in repr(settings)
++    settings = ApiSettings(database_url='postgresql+psycopg://localhost/test', csrf_secret='valor-privado' * 3)
++    assert 'valor-privado' * 3 not in repr(settings)
+     for name in ('APP_POSTGRES_DB', 'APP_POSTGRES_USER', 'APP_POSTGRES_PASSWORD'):
+         monkeypatch.setenv(name, 'test')
+     env = tmp_path / 'api.env'
+-    env.write_text('API_CSRF_SECRET=segredo-do-arquivo\n')
+-    assert ApiSettings.from_env(env).csrf_secret == 'segredo-do-arquivo'
++    env.write_text('API_CSRF_SECRET=' + 'segredo-do-arquivo' * 2 + '\n')
++    assert ApiSettings.from_env(env).csrf_secret == 'segredo-do-arquivo' * 2

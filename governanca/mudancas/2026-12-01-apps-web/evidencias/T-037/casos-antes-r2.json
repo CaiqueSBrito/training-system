@@ -1,0 +1,22 @@
+{
+  "apps/api/tests/api_auth_support.py": "9e5c12975e4cb0def2029cdf5c3f263820bdf345bbae3d714634cf885ea27717",
+  "apps/api/tests/api_chat_support.py": "3a716b897b4a24b5d30138f61b0ea056aa16cf0fe549abafde5d1a877e8a30e1",
+  "apps/api/tests/api_documentos_support.py": "fc800e47e2bfba3dbceb04020643b104885a85271fe931f9d9c3ff0acc345386",
+  "apps/api/tests/conftest.py": "c770ed17b86b91d3c32a872a14b1c859420b01b33883c228a67429cd78e8c4d5",
+  "apps/api/tests/run_chat_http_real.py": "0030da2035ada44a894ca7f28c50ee2e8946aa2ad16f6fb43214f62e48593eb9",
+  "apps/api/tests/run_documentos_http_real.py": "c1e2cb03bf078ce752038942b6f57ed4a5207d523a023bec525d67ad03d5d539",
+  "apps/api/tests/test_api_auth.py": "cb7be2439cfa093f4f7dea48863fc99eee192e43efd23675964c3531b7d0faf5",
+  "apps/api/tests/test_api_auth_hardening.py": "fef9e0ae35ea5538e03419f62095212e380949e3eec8d551f35a4a2168f88fc1",
+  "apps/api/tests/test_api_auth_r4.py": "77c613a3f8eebb7873c36d9a8bcfed1b4f5e3d4b69db0a524461445ada2a1405",
+  "apps/api/tests/test_api_auth_r5.py": "a05408cfa1871763834e80d071e5bf2cc49862a7cc59459dddb2a755bc573e99",
+  "apps/api/tests/test_api_auth_r6.py": "edd0afb793630c85ba355eb85475e449118fa4bec629c24f4b4697046337e35f",
+  "apps/api/tests/test_api_chat.py": "3df89ae3178446301fb0a07b4545acf03ab7793253762fb06e1e36d5e0c7d133",
+  "apps/api/tests/test_api_chat_hardening.py": "9a98b0aefd6d2cf7762bd8ba448fcea13f652901b7760b72a0d67f1050a4a41a",
+  "apps/api/tests/test_api_chat_review_r5.py": "15e535411b4d520e8e2c1d187d2ac0fde1c74dbab7abf7f50ee6e6aba31629d2",
+  "apps/api/tests/test_api_csrf_recuperacao.py": "cdfff410301ed5f11299a04739dff0f352822d96f5f65e647b758cc74be2e8df",
+  "apps/api/tests/test_api_documentos.py": "f9959792aa43a36ca22a273775c9fd8a3453ae1d53be151e362ebf0fccdfa13a",
+  "apps/api/tests/test_api_documentos_nits.py": "7e8339db96423336d74760deed0f5fdb8a7ed58d1cf9ebed0288683736d376ee",
+  "apps/api/tests/test_api_documentos_seguranca.py": "30ef0b9c51e48bb8e7eda26c5c973b7275d9751b21e06e5083e70740e018ad86",
+  "apps/api/tests/test_api_plaintext.py": "0468aa74564e82838fa5daf2e8d1fefa1db04eefb4a78f5e8f1e817e66ecc717",
+  "apps/api/tests/test_openapi_contratos.py": "a44ebf4bcc9be9a2575b6c2227b2a9ed116f2cfbc53a0519c72cb55321207c3b"
+}
