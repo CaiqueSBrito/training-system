@@ -354,7 +354,8 @@ describe("WEB-ITM-001 — Flashcards, questionários e fontes", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const req = fetchMock.mock.calls[0]?.[0];
-    const url = typeof req === "string" ? req : req instanceof URL ? req.toString() : req.url;
+    expect(req).toBeDefined();
+    const url = typeof req === "string" ? req : req instanceof URL ? req.toString() : req!.url;
     expect(url).toContain(`/api/lineage/items/${item.item_id}`);
   });
 });
