@@ -387,4 +387,4 @@ FAILED infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks
 FAILED infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker
 FAILED infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero
 FAILED infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker
-============================== 32 failed in 0.85s ==============================
+============================== 32 failed in 0.89s ==============================

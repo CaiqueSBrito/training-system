@@ -223,7 +223,7 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
         )
         assert rc == 0 and email_out == "sonda@example.invalid", f"INSERT legítimo em app_user falhou: {err}"
 
-        # 4. Imutabilidade real em document_version: FOR UPDATE permitido, mas UPDATE de conteúdo recusado pelo gatilho
+        # 4. Imutabilidade real em document_version e chunk: FOR UPDATE permitido, UPDATE de conteúdo recusado pelo gatilho (23514)
         rc, locked_id, err = _exec_psql(
             project,
             env_file,
@@ -234,11 +234,16 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
                 "BEGIN; "
                 "INSERT INTO document_version (document_version_id, document_id, owner_id, sha256, parser_version, created_at) "
                 "VALUES ('dv-sonda-001', 'doc-sonda-001', '99999999-9999-9999-9999-999999999999', repeat('b', 64), 'docling-sonda', now()); "
+                "INSERT INTO chunk (chunk_id, document_version_id, chunker_version, page, section_path, start_offset, end_offset, text, injection_flagged, injection_reason) "
+                "VALUES ('chk-sonda-001', 'dv-sonda-001', 'chunker-sonda', 1, ARRAY['Secao 1'], 0, 20, 'Texto de sonda real.', false, NULL); "
                 "SELECT document_version_id FROM document_version WHERE document_version_id = 'dv-sonda-001' FOR UPDATE; "
+                "SELECT chunk_id FROM chunk WHERE chunk_id = 'chk-sonda-001' FOR UPDATE; "
                 "COMMIT;"
             ),
         )
-        assert rc == 0 and "dv-sonda-001" in locked_id, f"INSERT + FOR UPDATE em document_version falhou: {err}"
+        assert rc == 0 and "dv-sonda-001" in locked_id and "chk-sonda-001" in locked_id, (
+            f"INSERT + FOR UPDATE em document_version/chunk falhou: {err}"
+        )
 
         rc, out, err = _exec_psql(
             project,
@@ -249,4 +254,48 @@ def test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legi
             sql="UPDATE document_version SET parser_version = 'mutado' WHERE document_version_id = 'dv-sonda-001';",
         )
         assert rc != 0, f"UPDATE de conteúdo em document_version deveria ser recusado pelo gatilho (out={out!r})"
-        assert "23514" in err or "42501" in err, f"Recusa inesperada ao alterar document_version:\n{err}"
+        assert "23514" in err and "42501" not in err, (
+            f"Esperado erro do gatilho de imutabilidade (23514) em document_version:\n{err}"
+        )
+
+        rc, out, err = _exec_psql(
+            project,
+            env_file,
+            user=app_user,
+            password=app_pass,
+            database=db,
+            sql="UPDATE chunk SET text = 'Texto mutado.' WHERE chunk_id = 'chk-sonda-001';",
+        )
+        assert rc != 0, f"UPDATE de conteúdo em chunk deveria ser recusado pelo gatilho (out={out!r})"
+        assert "23514" in err and "42501" not in err, (
+            f"Esperado erro do gatilho de imutabilidade (23514) em chunk:\n{err}"
+        )
+
+        # 5. Upsert ON CONFLICT DO UPDATE em chat_continuation funciona como papel de execução
+        rc, cont_state, err = _exec_psql(
+            project,
+            env_file,
+            user=app_user,
+            password=app_pass,
+            database=db,
+            sql=(
+                "BEGIN; "
+                "INSERT INTO chat_turn (chat_turn_id, owner_id, session_id, trace_id, record, response) VALUES ("
+                "'turn-sonda-001', '99999999-9999-9999-9999-999999999999', 'sess-sonda-001', 'trace-sonda-001', "
+                "'{\"chat_turn_id\":\"turn-sonda-001\",\"user_id\":\"99999999-9999-9999-9999-999999999999\","
+                "\"session_id\":\"sess-sonda-001\",\"trace_id\":\"trace-sonda-001\",\"status\":\"ok\","
+                "\"created_at\":\"2026-12-01T00:00:00Z\"}'::jsonb, "
+                "'{\"chat_turn_id\":\"turn-sonda-001\",\"trace_id\":\"trace-sonda-001\",\"status\":\"ok\"}'::jsonb); "
+                "INSERT INTO chat_continuation (owner_id, session_id, chat_turn_id, state) VALUES ("
+                "'99999999-9999-9999-9999-999999999999', 'sess-sonda-001', 'turn-sonda-001', '{\"step\":1}'::jsonb) "
+                "ON CONFLICT (owner_id, session_id) DO UPDATE SET chat_turn_id = EXCLUDED.chat_turn_id, state = EXCLUDED.state; "
+                "INSERT INTO chat_continuation (owner_id, session_id, chat_turn_id, state) VALUES ("
+                "'99999999-9999-9999-9999-999999999999', 'sess-sonda-001', 'turn-sonda-001', '{\"step\":2}'::jsonb) "
+                "ON CONFLICT (owner_id, session_id) DO UPDATE SET chat_turn_id = EXCLUDED.chat_turn_id, state = EXCLUDED.state "
+                "RETURNING state->>'step'; "
+                "COMMIT;"
+            ),
+        )
+        assert rc == 0 and "2" in cont_state.splitlines(), (
+            f"Upsert ON CONFLICT DO UPDATE em chat_continuation falhou: out={cont_state!r} err={err}"
+        )
