@@ -1,1 +1,2 @@
-governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-034.md: caso aprovado infra/tests/test_dep_ci_workflow.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 1 erro(s)

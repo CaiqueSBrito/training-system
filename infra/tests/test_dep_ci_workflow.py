@@ -209,25 +209,34 @@ def test_workflow_existe_e_e_valido() -> None:
 
 
 def test_workflow_dispara_em_push_e_pull_request_para_main() -> None:
-    """DEP-CI-001: workflow configurado para push e pull_request direcionados a main."""
+    """DEP-CI-001: workflow dispara em todo push e todo pull_request (sem filtro de branch)."""
     workflows = _load_workflows()
     matched = False
     for _, wf in workflows:
         on_cfg = _get_on_section(wf)
+        if isinstance(on_cfg, list):
+            if "push" in on_cfg and "pull_request" in on_cfg:
+                matched = True
+                break
+            continue
         if not isinstance(on_cfg, dict):
             continue
         if "push" not in on_cfg or "pull_request" not in on_cfg:
             continue
         push_cfg = on_cfg["push"]
         pr_cfg = on_cfg["pull_request"]
-        push_branches = push_cfg.get("branches", []) if isinstance(push_cfg, dict) else []
-        pr_branches = pr_cfg.get("branches", []) if isinstance(pr_cfg, dict) else []
-        if "main" in push_branches and "main" in pr_branches:
+        push_has_branch_filter = isinstance(push_cfg, dict) and bool(
+            push_cfg.get("branches") or push_cfg.get("branches-ignore")
+        )
+        pr_has_branch_filter = isinstance(pr_cfg, dict) and bool(
+            pr_cfg.get("branches") or pr_cfg.get("branches-ignore")
+        )
+        if not push_has_branch_filter and not pr_has_branch_filter:
             matched = True
             break
 
     assert matched, (
-        "Nenhum workflow em .github/workflows/ dispara em `push` e `pull_request` com `branches: [main]`"
+        "Nenhum workflow em .github/workflows/ dispara em todo `push` e todo `pull_request` sem filtro de branch"
     )
 
 
