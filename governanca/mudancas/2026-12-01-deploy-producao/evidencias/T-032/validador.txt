@@ -1,3 +1,7 @@
 # R2 — 2026-12-02T04:46:12Z
 governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva
 exit=0
+
+# Emenda ADR-0017 / API_CSRF_SECRET — 2026-12-02T04:51:38Z
+governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva
+exit=0
