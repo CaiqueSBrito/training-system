@@ -1,0 +1,7 @@
+Passou — C1 da revisão final T-028.
+HEAD: 7ee448cdf1a4da61fff83efc427ab74b8dcea4dd
+Comando único: uv run pytest apps/worker packages/lineage -q -rs
+Resultado: 271 passed, 7 warnings in 286.34s (0:04:46); exit 0; 0 skipped; nenhuma falha.
+GEMINI_API_KEY e OPENROUTER_API_KEY vazias, HF offline; sem chamadas pagas. Postgres/Qdrant descartáveis das fixtures reais, recursos compartilhados preservados.
+Produto A1 ainda não alterado durante a execução; único arquivo de teste A1 escrito em generation não pertence ao conjunto executado. Casos congelados intactos em casos-intactos-final.txt.
+Avisos de limpeza automática do pytest em diretórios de backups de outra tarefa foram preservados; não removi recursos alheios. Sem retry, sem commit.

@@ -1,5 +1,7 @@
 # T-039 — DEP-RES-001 e B6 da T-033
 
+Nota A2 (rodada A1/A2): os resultados históricos abaixo são preservados, mas a entrega original foi reprovada por A1; status ok do turno pago não demonstra recuperação de 503. A prova controlada de 503→200 usou transporte simulado em teste local.
+
 Executor: openai / rag-backend. Sem commit. Produto e casos novos antes da focal; chaves do .env nunca impressas. Prova real única concluída com sucesso. Não se declara uma nova suíte integral no snapshot final: as complementares foram estritamente delimitadas pela coordenação e preservam falhas anteriores.
 
 ## Decisões e implementação
@@ -43,7 +45,7 @@ Os quatro congelados da T-028 estão intactos, conferidos em casos-intactos.txt.
 | Focal inicial | Falhou | pytest.txt: colisão de conftest ao misturar API e geração; 2 erros de coleta, nenhum teste executado |
 | Complementar autorizada, geração/LLM/B6 | Falhou | pytest-r2.txt: 229 passed, 2 skipped, 5 failed em 76.50 s |
 | Complementar API inicial | Falhou | T-033/pytest-b6-apps.txt: 1 passed e 6 erros de setup, API_CSRF_SECRET ausente |
-| Última complementar, somente cinco casos falhos | Passou | pytest-r3.txt: 5 passed em 6.88 s |
+| Última complementar, somente cinco casos falhos | Passou | pytest-r3-pre-a1.txt: 5 passed em 6.88 s |
 | Última complementar, somente seis casos API | Passou | T-033/pytest-b6-apps-r2.txt: 6 passed, 1 deselected em 7.78 s, CSRF sintético local |
 | Nova suíte ampla depois dos setups corrigidos | Não executado | Proibida pela coordenação; não se reexecutaram casos que já tinham passado |
 | Prova real única | Passou | real.txt e real/manifest.json: um upload, um worker, um turno; chat ok e fonte da versão ingerida |
@@ -65,7 +67,7 @@ uv run python governanca/mudancas/2026-11-30-apps-worker-upload/evidencias/T-028
 
 Saída integral e resumo de tentativas em real.txt. Mesmo roteiro e documento de quatro parágrafos da T-028, sem dados pessoais, Langfuse desligado e prompts offline aprovados. Nenhuma mudança no roteiro para obter sucesso. Chaves reais somente do .env. Upload pela API HTTPS autenticada retornou 202; worker real com filho e limites padrão terminou pronto/succeeded na primeira tentativa, bytes ausentes, um chunk/um ponto autorizado. Chat CLI do mesmo dono concluiu ok, um turno e uma citação, fontes pertencentes à versão c0242107-7783-4073-a1af-d684c9277494. Run 2f6fcd09919f41408471545a7c8e1a71; turno 10a8061ca1fb414b80ec7d7f7de0d42d; trace dbe7c5bd144dd14541b0226ceab724fd.
 
-Contagens reais: E3=1, E2=1, E4=1, primeira E8=2, E8 seguinte=1, E10=1. A segunda E8 é outra chamada lógica do orçamento existente de reparo; não se confunde com as duas requisições de transporte da primeira. Não se infere o status HTTP da falha intermediária de E8 a partir da contagem: o diagnóstico registra tentativas e não o corpo da resposta. A recuperação específica de 503 está comprovada pelos testes locais com transporte controlado e turno completo real de aplicação. O turno pago comprova o caminho final sob a política atual, sem afirmar disponibilidade geral do fornecedor.
+Contagens reais: E3=1, E2=1, E4=1, primeira E8=2, E8 seguinte=1, E10=1. A segunda E8 é outra chamada lógica do orçamento existente de reparo; não se confunde com as duas requisições de transporte da primeira. Não se infere o status HTTP da falha intermediária de E8 a partir da contagem: o diagnóstico registra tentativas e não o corpo da resposta. A recuperação específica de 503 está comprovada SOMENTE no teste local de turno completo, com transporte de modelo simulado respondendo 503 e depois 200. O turno com provedores reais registrou E4=1 e E8=2 na primeira chamada lógica, sem registrar o status da tentativa intermediária: NÃO comprova 503→200 real. A revisão A1 identificou que o corte local de cerca de 10 s pode ter causado essa repetição em E8; a duração é compatível com isso, mas a causa não foi capturada. O turno pago comprovou apenas a conclusão funcional com fontes naquele snapshot, sem demonstrar recuperação de 503 nem correção dos timeouts.
 
 OpenRouter foi alcançada em E10, sem 402. Todos os recursos exclusivos foram removidos (API, TLS/temporários, banco e container Qdrant); recursos compartilhados e provas T-028 real-r4/r5 foram preservados. snapshot.json fixa os hashes do produto não commitado e dos testes usados, porque o git_head do roteiro por si só não identifica alterações da árvore de trabalho.
 

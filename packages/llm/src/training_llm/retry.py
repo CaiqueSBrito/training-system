@@ -42,9 +42,8 @@ class RetryPolicy:
 
     def native(self, remaining=None):
         from google.genai import types
-        # Reserva metade do prazo para requisições e metade para esperas.
-        # Isto também limita o caminho síncrono de embedding em threads.
-        cap=self.max_delay if remaining is None else min(self.max_delay,max(.001,remaining/(2*self.attempts)))
+        # O prazo limita a espera, sem reservar frações para outras tentativas.
+        cap=self.max_delay if remaining is None else min(self.max_delay,max(.001,remaining))
         return types.HttpRetryOptions(attempts=self.attempts,initial_delay=min(self.initial_delay,cap),
             max_delay=cap,exp_base=2,jitter=min(self.jitter,cap),http_status_codes=list(TRANSIENT))
 
@@ -53,6 +52,7 @@ class RetryPolicy:
 class CallBudget:
     deadline: float
     attempts: int = 0
+    request_timeout: float = 60.0
 
     def remaining(self):
         return max(0.,self.deadline-time.monotonic())
@@ -75,7 +75,7 @@ def turn_budget(seconds):
 def call_budget(seconds):
     deadline=time.monotonic()+seconds
     parent=_DEADLINE.get()
-    value=CallBudget(min(parent,deadline) if parent is not None else deadline)
+    value=CallBudget(parent if parent is not None else deadline, request_timeout=seconds)
     token=_CURRENT.set(value)
     try: yield value
     finally: _CURRENT.reset(token)
@@ -103,12 +103,50 @@ async def async_request_hook(request):
     request_hook(request)
 
 
+def _check_native_retry_room(policy):
+    budget=_CURRENT.get()
+    if budget is None: return
+    remaining=budget.remaining()
+    if remaining<=0: raise TimeoutError('Prazo do provedor esgotado') from None
+    if budget.attempts>=policy.attempts: return
+    next_wait=min(policy.max_delay,policy.initial_delay*2**max(0,budget.attempts-1)+policy.jitter)
+    if next_wait>=remaining:
+        raise TimeoutError('Prazo insuficiente para nova tentativa') from None
+
+
 def client_http_options(policy, timeout=60):
     import httpx
     from google.genai import types
-    # Transporte real HTTPX: aiohttp não expõe estes hooks de requisição.
+
+    class DeadlineStream(httpx.SyncByteStream):
+        def __init__(self,inner,status): self.inner,self.status=inner,status
+        def __iter__(self):
+            try:
+                for chunk in self.inner:
+                    budget=_CURRENT.get()
+                    if budget is not None and budget.remaining()<=0:
+                        raise TimeoutError('Prazo do provedor esgotado') from None
+                    yield chunk
+                if self.status in TRANSIENT: _check_native_retry_room(policy)
+            except httpx.TransportError:
+                _check_native_retry_room(policy)
+                raise
+        def close(self): self.inner.close()
+
+    class DeadlineTransport(httpx.HTTPTransport):
+        def handle_request(self,request):
+            try:
+                response=super().handle_request(request)
+            except httpx.TransportError:
+                # Não deixar o retry síncrono dormir depois do prazo expirado.
+                _check_native_retry_room(policy)
+                raise
+            response.stream=DeadlineStream(response.stream,response.status_code)
+            return response
+
+    # Transporte HTTPX real; o SDK continua dono das retentativas nativas.
     return types.HttpOptions(timeout=max(1,int(timeout*1000)),retry_options=policy.native(),
-        client_args={'event_hooks':{'request':[request_hook]}},
+        client_args={'transport':DeadlineTransport(retries=0),'event_hooks':{'request':[request_hook]}},
         async_client_args={'transport':httpx.AsyncHTTPTransport(retries=0),
                           'event_hooks':{'request':[async_request_hook]}})
 
@@ -118,7 +156,8 @@ def request_http_options(policy):
     budget=_CURRENT.get()
     remaining=budget.remaining() if budget is not None else 60
     if remaining<=0: raise TimeoutError('Prazo do provedor esgotado')
-    return types.HttpOptions(timeout=max(1,int(remaining*1000/(2*policy.attempts))),
+    normal=budget.request_timeout if budget is not None else 60
+    return types.HttpOptions(timeout=max(1,int(min(normal,remaining)*1000)),
                              retry_options=policy.native(remaining))
 
 
@@ -135,7 +174,8 @@ async def retry_async(operation, policy, budget):
         if remaining<=0: raise TimeoutError('Prazo do provedor esgotado')
         budget.attempts=attempt
         try:
-            async with asyncio.timeout(remaining): return await operation(remaining)
+            async with asyncio.timeout(min(budget.request_timeout,remaining)):
+                return await operation(min(budget.request_timeout,remaining))
         except Exception as exc:
             if not transient(exc) or attempt==policy.attempts: raise
             delay=policy.delay(attempt)
@@ -148,7 +188,7 @@ def retry_sync(operation, policy, budget):
         remaining=budget.remaining()
         if remaining<=0: raise TimeoutError('Prazo do provedor esgotado')
         budget.attempts=attempt
-        try: return operation(remaining)
+        try: return operation(min(budget.request_timeout,remaining))
         except Exception as exc:
             if not transient(exc) or attempt==policy.attempts: raise
             delay=policy.delay(attempt)

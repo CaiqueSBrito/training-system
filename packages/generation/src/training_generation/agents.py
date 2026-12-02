@@ -367,6 +367,7 @@ class GenerationService:
 
     async def _run_agent(self, stage: Stage, chave: str, payload: str) -> str:
         from google.genai import types
+        from training_llm.retry import _CURRENT
 
         guard_logging()
         runner = self._runners[chave]
@@ -375,7 +376,7 @@ class GenerationService:
                                                    session_id=session_id)
         texto: str | None = None
         try:
-            async with asyncio.timeout(self.settings.timeout_seconds):
+            async with asyncio.timeout(_CURRENT.get().remaining()):
                 mensagem = types.Content(role="user", parts=[types.Part(text=payload)])
                 eventos = runner.run_async(user_id=_ADK_SESSION_USER, session_id=session_id,
                                            new_message=mensagem)

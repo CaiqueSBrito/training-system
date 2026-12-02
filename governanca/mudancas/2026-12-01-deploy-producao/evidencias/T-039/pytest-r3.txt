@@ -1,38 +1,51 @@
-.....                                                                    [100%]
+........................................................................ [ 54%]
+.........................ss................................              [100%]
 =============================== warnings summary ===============================
-packages/ingestion/tests/test_qdrant_key_b6.py::test_B6_key_reaches_client_and_is_not_represented[private-qdrant-secret]
-  /home/caique-brito/Documentos/Caique/Training System/packages/ingestion/tests/test_qdrant_key_b6.py:16: UserWarning: Api key is used with an insecure connection.
-    return real(**kwargs)
+packages/llm/tests/test_models.py::test_ING_INJ_001_offline_native_provider_lifecycle
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'displayName', 'name', 'expireTime' on TypedDict class '_CachedContentItem' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
 
-.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b/test_backup_gera_manifesto_e_r0/backups
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b/test_backup_gera_manifesto_e_r0/backups'
+packages/llm/tests/test_models.py::test_ING_INJ_001_offline_native_provider_lifecycle
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'cachedContents', 'nextPageToken' on TypedDict class '_CachedContentListBody' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+packages/llm/tests/test_models.py::test_ING_INJ_001_offline_native_provider_lifecycle
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'totalTokenCount' on TypedDict class '_CachedContentUsageMetadata' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+packages/llm/tests/test_models.py::test_ING_INJ_001_offline_native_provider_lifecycle
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'name', 'expireTime', 'usageMetadata' on TypedDict class '_CreatedCachedContent' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
     warnings.warn(
 
 .venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b/test_backup_gera_manifesto_e_r0
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b/test_backup_gera_manifesto_e_r0'
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f/test_backup_gera_manifesto_e_r0/backups'
     warnings.warn(
 
 .venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-2c058091-721d-4a25-a025-c4268ce3786b'
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f/test_backup_gera_manifesto_e_r0'
     warnings.warn(
 
 .venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829/test_backup_gera_manifesto_e_r0/backups
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829/test_backup_gera_manifesto_e_r0/backups'
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-277e1f34-210c-4b7d-9c12-bdf613e4112f'
     warnings.warn(
 
 .venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829/test_backup_gera_manifesto_e_r0
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829/test_backup_gera_manifesto_e_r0'
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f/test_backup_gera_manifesto_e_r0/backups'
     warnings.warn(
 
 .venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
-  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829
-  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f0b26327-fe21-4fd6-9aa6-6c4ba5fed829'
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-8f21e677-f0df-4db5-939d-223146c52e1f'
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 7 warnings in 6.88s
+129 passed, 2 skipped, 10 warnings in 75.05s (0:01:15)

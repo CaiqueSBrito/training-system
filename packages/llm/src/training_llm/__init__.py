@@ -37,6 +37,11 @@ class ModelSettings:
     qdrant_url: str = 'http://localhost:6333'
     qdrant_api_key: str | None = field(default=None, repr=False)
     retry: RetryPolicy = field(default_factory=RetryPolicy)
+    timeout_seconds: float = 60.0
+
+    def __post_init__(self):
+        if not math.isfinite(self.timeout_seconds) or self.timeout_seconds<=0:
+            raise ValueError("LLM_TIMEOUT_SECONDS deve ser finito e positivo")
 
     @property
     def embedding_key(self):
@@ -60,7 +65,8 @@ class ModelSettings:
                    judge_model=env.get('INGESTION_JUDGE_MODEL') or env.get('INPUT_JUDGE_MODEL', ''),
                    openrouter_api_key=env.get('OPENROUTER_API_KEY', ''),
                    qdrant_url=env.get('QDRANT_URL', 'http://localhost:6333'),
-                   qdrant_api_key=env.get('QDRANT_API_KEY') or None, retry=RetryPolicy.from_mapping(env))
+                   qdrant_api_key=env.get('QDRANT_API_KEY') or None, retry=RetryPolicy.from_mapping(env),
+                   timeout_seconds=float(env.get('LLM_TIMEOUT_SECONDS',60)))
 
 
 def document_input(title: str, section_path: list[str], text: str) -> str:
@@ -189,12 +195,12 @@ class GeminiModels:
             raise ValueError('Defina INGESTION_JUDGE_MODEL ou INPUT_JUDGE_MODEL')
         self.settings = settings
         self.judge_api_key()
-        self.client = genai.Client(api_key=settings.api_key, http_options=client_http_options(settings.retry))
+        self.client = genai.Client(api_key=settings.api_key, http_options=client_http_options(settings.retry,settings.timeout_seconds))
 
     def _embed(self, value: str) -> list[float]:
         _guard_sdk_logging()
         from google.genai import types
-        with call_budget(60) as budget:
+        with call_budget(self.settings.timeout_seconds) as budget:
             try:
                 response = self.client.models.embed_content(
                     model=self.settings.embedding_model, contents=value,
@@ -235,7 +241,7 @@ class GeminiModels:
         return {
             'model': self.settings.judge_model,
             'temperature': 0,
-            'timeout': 60,
+            'timeout': int(self.settings.timeout_seconds) if self.settings.timeout_seconds==int(self.settings.timeout_seconds) else self.settings.timeout_seconds,
             'num_retries': 0,
             'max_retries': 0,
             'no-log': True,
@@ -273,7 +279,7 @@ class GeminiModels:
         key = self.judge_api_key()
         try:
             configuration = self._judge_request_configuration()
-            with call_budget(60) as budget:
+            with call_budget(self.settings.timeout_seconds) as budget:
                 try:
                     response = retry_sync(lambda remaining: litellm.completion(
                         api_key=key,

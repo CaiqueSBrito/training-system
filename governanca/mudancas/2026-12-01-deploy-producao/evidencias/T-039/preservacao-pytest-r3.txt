@@ -1,0 +1,2 @@
+Passou — saída histórica preservada antes da focal A1.
+e8194a5b78a8b8478de5c198aad6d60c597570d349c36b2f4a9b0f7a6659d258  pytest-r3-pre-a1.txt

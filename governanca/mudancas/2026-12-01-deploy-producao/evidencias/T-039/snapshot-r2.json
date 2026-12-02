@@ -1,0 +1,57 @@
+{
+  "fonte_sha256": {
+    ".env.example": "e9e9c895657495b711068a76b51afdb62a5849a87c12c77dd81139c9f80a078a",
+    "packages/llm/src/training_llm/retry.py": "621521454e8ccb9c86addd485cf077999fedc127d8e4170c811b8208bde09da5",
+    "packages/llm/src/training_llm/__init__.py": "e7799ef7bfca8d936763d9a67204b2f623f18f4531409ac7639994db19b6e85b",
+    "packages/generation/src/training_generation/agents.py": "468436c447c31feba99c7c00929158e9e35ca2f3f55fb840d9cec85e23102bd6",
+    "packages/generation/tests/test_retry_timeout_a1.py": "92a792635d5fb54addeb5785fd23b81b4316edce56fe648ad595f81acf793f43"
+  },
+  "prova": {
+    "status": "Passou",
+    "provider_attempts": [
+      {
+        "stage": "E2",
+        "attempts": 1
+      },
+      {
+        "stage": "E3",
+        "attempts": 1
+      },
+      {
+        "stage": "E4",
+        "attempts": 1
+      },
+      {
+        "stage": "E8",
+        "attempts": 1
+      },
+      {
+        "stage": "E10",
+        "attempts": 1
+      }
+    ],
+    "durations_seconds": {
+      "E1": 0.021706545005145017,
+      "E2": 4.620159395999508,
+      "E3": 1.9330669520059018,
+      "E4": 1.970718279000721,
+      "E5_E7": 0.05676929099718109,
+      "E8": 2.068977512004494,
+      "E9": 0.31782698600000003,
+      "E10": 9.982451793002838,
+      "E11": 0.0003520620011840947,
+      "E12": 0.06084268899576273,
+      "E5_retrieval": 0.040374944,
+      "E7_context": 0.0158382
+    },
+    "chat_status": "ok",
+    "fontes_da_versao": true,
+    "citacoes": 2,
+    "limpeza": {
+      "api_parada": true,
+      "tls_tmpdir_removidos": true,
+      "database_removido": true,
+      "container_removido": true
+    }
+  }
+}
