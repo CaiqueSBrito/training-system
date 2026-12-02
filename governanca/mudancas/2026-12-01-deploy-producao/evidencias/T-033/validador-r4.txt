@@ -1,0 +1,7 @@
+# Validador de governança (T-033 R4)
+# Data UTC: 2026-12-02T19:30:49Z
+
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md: caso aprovado infra/tests/conftest.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md: caso aprovado infra/tests/test_dep_bkp_backup.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 2 erro(s)
+# Exit code: 1

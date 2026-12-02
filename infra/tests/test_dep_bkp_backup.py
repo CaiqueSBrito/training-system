@@ -98,9 +98,10 @@ COMMIT;
 """
 
 _SEED_QDRANT_PY = r"""
-import json, os, urllib.request
+import json, os, urllib.parse, urllib.request
 
 API_KEY = os.environ["QDRANT_API_KEY"]
+COL = urllib.parse.quote("gemini-embedding-2@3072@fmt-v1", safe="")
 
 def req(method, path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
@@ -117,20 +118,21 @@ def req(method, path, payload=None):
         assert resp.status in (200, 201), resp.status
         return json.loads(resp.read().decode())
 
-req("PUT", "/collections/bkp_probe", {"vectors": {"size": 4, "distance": "Cosine"}})
+req("PUT", f"/collections/{COL}", {"vectors": {"size": 4, "distance": "Cosine"}})
 req(
     "PUT",
-    "/collections/bkp_probe/points?wait=true",
+    f"/collections/{COL}/points?wait=true",
     {"points": [{"id": 1, "vector": [0.1, 0.2, 0.3, 0.4], "payload": {"chunk_id": "chk-bkp-001"}}]},
 )
 print("QDRANT_SEEDED")
 """
 
 _CHECK_QDRANT_PY = r"""
-import json, os, urllib.request
+import json, os, urllib.parse, urllib.request
 
+COL = urllib.parse.quote("gemini-embedding-2@3072@fmt-v1", safe="")
 req = urllib.request.Request(
-    "http://qdrant:6333/collections/bkp_probe/points/1",
+    f"http://qdrant:6333/collections/{COL}/points/1",
     headers={"api-key": os.environ["QDRANT_API_KEY"]},
 )
 with urllib.request.urlopen(req, timeout=15) as resp:

@@ -159,9 +159,16 @@ def run_compose(
     for profile in profiles:
         cmd.extend(["--profile", profile])
     cmd.extend(args)
+    managed_keys = set(sample_prod_env().keys()) | set(REQUIRED_SECRETS)
+    sub_env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in managed_keys and not key.startswith("LANGFUSE_")
+    }
     return subprocess.run(
         cmd,
         cwd=REPO_ROOT,
+        env=sub_env,
         capture_output=True,
         text=True,
         check=check,

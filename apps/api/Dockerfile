@@ -1,17 +1,24 @@
 # Imagem de produção da API e do serviço migrate (DEP-IMG-001, ADR-0019, design.md §2).
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv_bin
 
-# Estágio dedicado aos pesos do reranker (depende só da versão fixada de huggingface-hub e da revisão do modelo).
+# Estágio dedicado aos pesos do reranker (dependências congeladas com hashes a partir do uv.lock).
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS models
 
 COPY --from=uv_bin /uv /uvx /usr/local/bin/
 
 ENV UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
+    UV_CONCURRENT_DOWNLOADS=8 \
     HF_HOME=/models/huggingface
+
+COPY apps/api/models-requirements.txt /tmp/models-requirements.txt
 
 RUN mkdir -p /models/huggingface && \
     uv venv /opt/hf-venv && \
-    uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" && \
+    uv pip install --python /opt/hf-venv/bin/python \
+      --require-hashes --no-deps \
+      -r /tmp/models-requirements.txt && \
+    rm -f /tmp/models-requirements.txt && \
     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS builder
@@ -22,7 +29,9 @@ WORKDIR /app
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never
+    UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
+    UV_CONCURRENT_DOWNLOADS=8
 
 COPY pyproject.toml uv.lock ./
 COPY packages ./packages

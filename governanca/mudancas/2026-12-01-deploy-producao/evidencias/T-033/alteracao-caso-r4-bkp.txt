@@ -1,0 +1,52 @@
+# Alteração de caso congelado autorizada por delegação — T-033 R4 (nome real da coleção Qdrant)
+# Data UTC: 2026-12-02T19:01:44Z
+# Arquivo: infra/tests/test_dep_bkp_backup.py
+# Motivo: usar coleção com '@' (gemini-embedding-2@3072@fmt-v1, formato real de embedding_key) na prova real de backup e restauração do Qdrant.
+# Autorização: delegação do coordenador em msg_7dfc309443fe (despacho ctx_8d1936e7932e).
+
+sha256_anterior: 7216437e2db52472d916b6203715c747b71206772b2a363f3535f749ce7168f1
+sha256_novo:     5971b85cedae18ee627b41428fba98c1c081cff61b6673e12f304146ee406fc3
+
+## Diff
+diff --git a/infra/tests/test_dep_bkp_backup.py b/infra/tests/test_dep_bkp_backup.py
+index 5106abd..f8d2681 100644
+--- a/infra/tests/test_dep_bkp_backup.py
++++ b/infra/tests/test_dep_bkp_backup.py
+@@ -98,9 +98,10 @@ COMMIT;
+ """
+ 
+ _SEED_QDRANT_PY = r"""
+-import json, os, urllib.request
++import json, os, urllib.parse, urllib.request
+ 
+ API_KEY = os.environ["QDRANT_API_KEY"]
++COL = urllib.parse.quote("gemini-embedding-2@3072@fmt-v1", safe="")
+ 
+ def req(method, path, payload=None):
+     data = json.dumps(payload).encode() if payload is not None else None
+@@ -117,20 +118,21 @@ def req(method, path, payload=None):
+         assert resp.status in (200, 201), resp.status
+         return json.loads(resp.read().decode())
+ 
+-req("PUT", "/collections/bkp_probe", {"vectors": {"size": 4, "distance": "Cosine"}})
++req("PUT", f"/collections/{COL}", {"vectors": {"size": 4, "distance": "Cosine"}})
+ req(
+     "PUT",
+-    "/collections/bkp_probe/points?wait=true",
++    f"/collections/{COL}/points?wait=true",
+     {"points": [{"id": 1, "vector": [0.1, 0.2, 0.3, 0.4], "payload": {"chunk_id": "chk-bkp-001"}}]},
+ )
+ print("QDRANT_SEEDED")
+ """
+ 
+ _CHECK_QDRANT_PY = r"""
+-import json, os, urllib.request
++import json, os, urllib.parse, urllib.request
+ 
++COL = urllib.parse.quote("gemini-embedding-2@3072@fmt-v1", safe="")
+ req = urllib.request.Request(
+-    "http://qdrant:6333/collections/bkp_probe/points/1",
++    f"http://qdrant:6333/collections/{COL}/points/1",
+     headers={"api-key": os.environ["QDRANT_API_KEY"]},
+ )
+ with urllib.request.urlopen(req, timeout=15) as resp:

@@ -49,6 +49,19 @@ qdrant_curl() {
   curl -fsS -H "api-key: ${QDRANT_API_KEY}" "$@"
 }
 
+validate_collection_name() {
+  col_name="$1"
+  if [ -z "${col_name}" ]; then
+    return 1
+  fi
+  case "${col_name}" in
+    *..* | */* | *\\*)
+      return 1
+      ;;
+  esac
+  printf '%s' "${col_name}" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9_.@-]*$'
+}
+
 # Valida estrutura do manifesto (M1): .files precisa ser objeto não vazio e .collections precisa ser array.
 jq -e '(.files | type == "object") and (.files | length > 0) and (.collections | type == "array")' "${MANIFEST_FILE}" >/dev/null
 
@@ -74,14 +87,15 @@ verify_manifest_file() {
 # 1. Confere hash explícito do dump Postgres e de cada coleção declarada em .collections (M1)
 verify_manifest_file "app-postgres.dump.age"
 
-COLLECTIONS="$(jq -r '.collections[]' "${MANIFEST_FILE}")"
-for col in ${COLLECTIONS}; do
-  if ! printf '%s' "${col}" | grep -Eq '^[A-Za-z0-9_-]+$'; then
+COLLECTIONS_LIST="${WORK_TMP}/collections.list"
+jq -r '.collections[]' "${MANIFEST_FILE}" > "${COLLECTIONS_LIST}"
+while IFS= read -r col; do
+  if ! validate_collection_name "${col}"; then
     echo "ERRO: nome de coleção inválido no manifesto: ${col}" >&2
     exit 1
   fi
   verify_manifest_file "qdrant/${col}.snapshot.age"
-done
+done < "${COLLECTIONS_LIST}"
 
 # 2. Confere compatibilidade de versão do Qdrant (mesma minor ou minor seguinte)
 MANIFEST_QD_VER="$(jq -er '.qdrant_version' "${MANIFEST_FILE}")"
@@ -98,16 +112,17 @@ if [ "${L_MAJ}" != "${M_MAJ}" ] || [ "${L_MIN}" -lt "${M_MIN}" ] || [ "${L_MIN}"
 fi
 
 # 3. Decifra e restaura cada coleção do Qdrant via API oficial de upload
-for col in ${COLLECTIONS}; do
+while IFS= read -r col; do
+  COL_URI="$(jq -rn --arg c "${col}" '$c|@uri')"
   SNAP_ENC="${BACKUP_SRC}/qdrant/${col}.snapshot.age"
   SNAP_DEC="${WORK_TMP}/${col}.snapshot"
   age -d -i "${IDENTITY_FILE}" -o "${SNAP_DEC}" "${SNAP_ENC}"
   chmod 0600 "${SNAP_DEC}"
   qdrant_curl -X POST \
-    "${QDRANT_URL%/}/collections/${col}/snapshots/upload?priority=snapshot" \
+    "${QDRANT_URL%/}/collections/${COL_URI}/snapshots/upload?priority=snapshot" \
     -F "snapshot=@${SNAP_DEC}" >/dev/null
   rm -f "${SNAP_DEC}"
-done
+done < "${COLLECTIONS_LIST}"
 
 # 4. Decifra em streaming e restaura o dump do Postgres com o papel de migração (sem dono/ACL do dump)
 age -d -i "${IDENTITY_FILE}" "${BACKUP_SRC}/app-postgres.dump.age" | \

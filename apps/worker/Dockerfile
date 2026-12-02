@@ -2,20 +2,27 @@
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv_bin
 
 # Estágio dedicado aos modelos locais do Docling (layout, tableformer e RapidOCR):
-# depende apenas das versões fixadas dos pacotes de modelo, sem invalidar por mudanças no código.
+# usa o subconjunto congelado com hashes exportado do uv.lock, sem invalidar por mudanças no código.
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS models
 
 COPY --from=uv_bin /uv /uvx /usr/local/bin/
 
 ENV UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
+    UV_CONCURRENT_DOWNLOADS=8 \
     HF_HOME=/models/huggingface
+
+COPY apps/worker/models-requirements.txt /tmp/models-requirements.txt
 
 RUN mkdir -p /models/huggingface /models/docling && \
     uv venv /opt/docling-venv && \
     uv pip install --python /opt/docling-venv/bin/python \
-      --extra-index-url https://download.pytorch.org/whl/cpu \
-      --index-strategy unsafe-best-match \
-      "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" && \
+      --require-hashes --no-deps \
+      --default-index https://pypi.org/simple \
+      --index https://download.pytorch.org/whl/cpu \
+      --index-strategy unsafe-first-match \
+      -r /tmp/models-requirements.txt && \
+    rm -f /tmp/models-requirements.txt && \
     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS builder
@@ -26,7 +33,9 @@ WORKDIR /app
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never
+    UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
+    UV_CONCURRENT_DOWNLOADS=8
 
 COPY pyproject.toml uv.lock ./
 COPY packages ./packages

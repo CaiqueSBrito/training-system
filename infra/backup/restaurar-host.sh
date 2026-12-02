@@ -63,13 +63,20 @@ if [ -z "${EFFECTIVE_PROJECT}" ]; then
   exit 1
 fi
 
-# R3/B8: NUNCA usar `down -v`; derruba contêineres/redes e remove apenas os 3 volumes de dados.
+# R3/B8/N-B2: NUNCA usar `down -v`; derruba contêineres/redes, remove apenas os 3 volumes de dados e falha fechado se algum persistir.
 compose down --remove-orphans
 for vol in app_postgres_data qdrant_data qdrant_snapshots; do
-  docker volume rm -f "${EFFECTIVE_PROJECT}_${vol}" >/dev/null 2>&1 || true
+  vol_name="${EFFECTIVE_PROJECT}_${vol}"
+  if docker volume inspect "${vol_name}" >/dev/null 2>&1; then
+    docker volume rm -f "${vol_name}" >/dev/null
+  fi
+  if docker volume inspect "${vol_name}" >/dev/null 2>&1; then
+    echo "ERRO: volume ${vol_name} ainda existe após tentativa de remoção" >&2
+    exit 1
+  fi
 done
 
-# B7: lê credenciais do papel de migração do ENV_FILE para o pg_restore (o serviço backup usa o papel somente leitura por padrão).
+# B7/N-B1: lê credenciais do papel de migração do ENV_FILE e passa PGPASSWORD só via ambiente exportado (nunca em argv).
 MIG_USER="$(sed -n 's/^APP_POSTGRES_MIGRATOR_USER=//p' "${ENV_FILE}" | head -n1)"
 MIG_PASS="$(sed -n 's/^APP_POSTGRES_MIGRATOR_PASSWORD=//p' "${ENV_FILE}" | head -n1)"
 if [ -z "${MIG_USER}" ] || [ -z "${MIG_PASS}" ]; then
@@ -78,11 +85,14 @@ if [ -z "${MIG_USER}" ] || [ -z "${MIG_PASS}" ]; then
 fi
 
 compose up -d --wait app-postgres qdrant
+export PGPASSWORD="${MIG_PASS}"
+trap 'unset PGPASSWORD' EXIT INT TERM
 compose --profile ops run --rm \
   -e "PGUSER=${MIG_USER}" \
-  -e "PGPASSWORD=${MIG_PASS}" \
+  -e PGPASSWORD \
   -e "BACKUP_AGE_IDENTITY_FILE=/run/secrets/backup-age.key" \
   -v "${BACKUP_AGE_IDENTITY_FILE}:/run/secrets/backup-age.key:ro" \
   backup restaurar.sh "/backup/${BACKUP_NAME}"
+unset PGPASSWORD
 
 IMAGE_TAG="${RESTORE_TAG}" compose up -d --wait

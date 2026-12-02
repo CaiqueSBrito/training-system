@@ -1,0 +1,31 @@
+# Alteração de caso congelado autorizada por delegação — T-033 R4 / T-034
+# Data UTC: 2026-12-02T18:57:05Z
+# Arquivo: infra/tests/conftest.py
+# Motivo: isolar o ambiente do subprocesso em run_compose removendo variáveis gerenciadas (sample_prod_env / REQUIRED_SECRETS / LANGFUSE_*) herdadas do shell/CI, para que casos negativos de segredo obrigatório ausente avaliem exclusivamente o --env-file sintético sem afrouxar nenhuma asserção.
+# Autorização: delegação do coordenador no despacho ctx_8d1936e7932e (T-033 R4 / T-034).
+
+sha256_anterior: e64805a8223e2f67c0fb16ab973eaf354df0f990b457a960acd279b6e0d72bbb
+sha256_novo:     4a4a44c2e6fe0dd7b7165130d974b0a22708407af6f8926d0ddd882417151d72
+
+## Diff
+diff --git a/infra/tests/conftest.py b/infra/tests/conftest.py
+index b2e6a0c..16780f4 100644
+--- a/infra/tests/conftest.py
++++ b/infra/tests/conftest.py
+@@ -159,9 +159,16 @@ def run_compose(
+     for profile in profiles:
+         cmd.extend(["--profile", profile])
+     cmd.extend(args)
++    managed_keys = set(sample_prod_env().keys()) | set(REQUIRED_SECRETS)
++    sub_env = {
++        key: value
++        for key, value in os.environ.items()
++        if key not in managed_keys and not key.startswith("LANGFUSE_")
++    }
+     return subprocess.run(
+         cmd,
+         cwd=REPO_ROOT,
++        env=sub_env,
+         capture_output=True,
+         text=True,
+         check=check,

@@ -33,15 +33,15 @@ chmod 0700 "${TARGET_DIR}" "${TARGET_DIR}/qdrant"
 WORK_TMP="$(mktemp -d /tmp/bkp-work-XXXXXX)"
 chmod 0700 "${WORK_TMP}"
 
-PENDING_COLLECTION=""
-PENDING_SNAPSHOT=""
+PENDING_COLLECTION_URI=""
+PENDING_SNAPSHOT_URI=""
 
 cleanup() {
-  if [ -n "${PENDING_COLLECTION}" ] && [ -n "${PENDING_SNAPSHOT}" ]; then
+  if [ -n "${PENDING_COLLECTION_URI}" ] && [ -n "${PENDING_SNAPSHOT_URI}" ]; then
     curl -fsS -H "api-key: ${QDRANT_API_KEY}" -X DELETE \
-      "${QDRANT_URL%/}/collections/${PENDING_COLLECTION}/snapshots/${PENDING_SNAPSHOT}" >/dev/null 2>&1 || true
-    PENDING_COLLECTION=""
-    PENDING_SNAPSHOT=""
+      "${QDRANT_URL%/}/collections/${PENDING_COLLECTION_URI}/snapshots/${PENDING_SNAPSHOT_URI}" >/dev/null 2>&1 || true
+    PENDING_COLLECTION_URI=""
+    PENDING_SNAPSHOT_URI=""
   fi
   rm -rf "${WORK_TMP}" 2>/dev/null || true
 }
@@ -50,6 +50,19 @@ trap cleanup EXIT INT TERM
 
 qdrant_curl() {
   curl -fsS -H "api-key: ${QDRANT_API_KEY}" "$@"
+}
+
+validate_collection_name() {
+  col_name="$1"
+  if [ -z "${col_name}" ]; then
+    return 1
+  fi
+  case "${col_name}" in
+    *..* | */* | *\\*)
+      return 1
+      ;;
+  esac
+  printf '%s' "${col_name}" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9_.@-]*$'
 }
 
 # Cálculo portável do dia da semana (algoritmo de Sakamoto; 0 = domingo) para YYYYMMDD no BusyBox/Alpine (R1).
@@ -68,26 +81,29 @@ day_of_week_yyyymmdd() {
 # 1. Qdrant primeiro (design.md §9): versão e snapshots cifrados por coleção
 QDRANT_VERSION="$(qdrant_curl "${QDRANT_URL%/}/" | jq -er '.version')"
 COLLECTIONS_JSON="$(qdrant_curl "${QDRANT_URL%/}/collections")"
-COLLECTIONS="$(printf '%s' "${COLLECTIONS_JSON}" | jq -r '.result.collections[].name')"
+COLLECTIONS_LIST="${WORK_TMP}/collections.list"
+printf '%s' "${COLLECTIONS_JSON}" | jq -r '.result.collections[].name' > "${COLLECTIONS_LIST}"
 
 FILES_JSON='{}'
 COL_LIST_JSON='[]'
 
-for col in ${COLLECTIONS}; do
-  if ! printf '%s' "${col}" | grep -Eq '^[A-Za-z0-9_-]+$'; then
+while IFS= read -r col; do
+  if ! validate_collection_name "${col}"; then
     echo "ERRO: nome de coleção inválido no Qdrant: ${col}" >&2
     exit 1
   fi
 
-  SNAP_RESP="$(qdrant_curl -X POST "${QDRANT_URL%/}/collections/${col}/snapshots")"
+  COL_URI="$(jq -rn --arg c "${col}" '$c|@uri')"
+  SNAP_RESP="$(qdrant_curl -X POST "${QDRANT_URL%/}/collections/${COL_URI}/snapshots")"
   SNAP_NAME="$(printf '%s' "${SNAP_RESP}" | jq -er '.result.name')"
   SNAP_CHECKSUM="$(printf '%s' "${SNAP_RESP}" | jq -r '.result.checksum // empty')"
+  SNAP_URI="$(jq -rn --arg s "${SNAP_NAME}" '$s|@uri')"
 
-  PENDING_COLLECTION="${col}"
-  PENDING_SNAPSHOT="${SNAP_NAME}"
+  PENDING_COLLECTION_URI="${COL_URI}"
+  PENDING_SNAPSHOT_URI="${SNAP_URI}"
 
   TMP_RAW="${WORK_TMP}/${col}.snapshot"
-  qdrant_curl -o "${TMP_RAW}" "${QDRANT_URL%/}/collections/${col}/snapshots/${SNAP_NAME}"
+  qdrant_curl -o "${TMP_RAW}" "${QDRANT_URL%/}/collections/${COL_URI}/snapshots/${SNAP_URI}"
 
   RAW_SHA="$(sha256sum "${TMP_RAW}" | awk '{print $1}')"
   if [ -n "${SNAP_CHECKSUM}" ] && [ "${RAW_SHA}" != "${SNAP_CHECKSUM}" ]; then
@@ -101,15 +117,15 @@ for col in ${COLLECTIONS}; do
   chmod 0600 "${OUT_FILE}"
 
   # Remove snapshot remoto do Qdrant assim que copiado e cifrado.
-  qdrant_curl -X DELETE "${QDRANT_URL%/}/collections/${PENDING_COLLECTION}/snapshots/${PENDING_SNAPSHOT}" >/dev/null
-  PENDING_COLLECTION=""
-  PENDING_SNAPSHOT=""
+  qdrant_curl -X DELETE "${QDRANT_URL%/}/collections/${PENDING_COLLECTION_URI}/snapshots/${PENDING_SNAPSHOT_URI}" >/dev/null
+  PENDING_COLLECTION_URI=""
+  PENDING_SNAPSHOT_URI=""
 
   ENC_SHA="$(sha256sum "${OUT_FILE}" | awk '{print $1}')"
   REL_PATH="qdrant/${col}.snapshot.age"
   FILES_JSON="$(printf '%s' "${FILES_JSON}" | jq --arg k "${REL_PATH}" --arg v "${ENC_SHA}" '. + {($k): $v}')"
   COL_LIST_JSON="$(printf '%s' "${COL_LIST_JSON}" | jq --arg c "${col}" '. + [$c]')"
-done
+done < "${COLLECTIONS_LIST}"
 
 # 2. Postgres depois: dump transacional único em streaming direto para cifra age (nunca em texto claro em /backup).
 PG_DUMP_FILE="${TARGET_DIR}/app-postgres.dump.age"

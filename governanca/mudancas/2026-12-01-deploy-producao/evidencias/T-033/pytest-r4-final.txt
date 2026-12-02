@@ -1,0 +1,51 @@
+# Prova focal R4 (R3 + negativas T-034 + export lock/hashes + N-B1/N-B2 + backup/restore com coleção @)
+# Data UTC início: 2026-12-02T19:29:40Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 34 items
+
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_models_requirements_corresponde_exatamente_ao_export_do_uv_lock[api] PASSED [  2%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_models_requirements_corresponde_exatamente_ao_export_do_uv_lock[worker] PASSED [  5%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_estagio_models_instala_com_require_hashes_no_deps_sem_unsafe_best_match[api-dockerfile0] PASSED [  8%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_estagio_models_instala_com_require_hashes_no_deps_sem_unsafe_best_match[worker-dockerfile1] PASSED [ 11%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_run_compose_isola_segredos_herdados_do_ambiente_do_processo[QDRANT_API_KEY] PASSED [ 14%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_run_compose_isola_segredos_herdados_do_ambiente_do_processo[API_ATTEMPT_KEY_SECRET] PASSED [ 17%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_run_compose_isola_segredos_herdados_do_ambiente_do_processo[API_CSRF_SECRET] PASSED [ 20%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_restaurar_host_nao_passa_pgpassword_em_argv_e_falha_fechado_na_remocao_de_volumes PASSED [ 23%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_scripts_backup_validam_colecao_com_arroba_percent_encode_e_recusam_invalidas[script_path0] PASSED [ 26%]
+infra/tests/test_dep_r4_models_lock_e_isolamento.py::test_scripts_backup_validam_colecao_com_arroba_percent_encode_e_recusam_invalidas[script_path1] PASSED [ 29%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 32%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 35%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 38%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 41%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_BACKUP_PASSWORD] PASSED [ 44%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[QDRANT_API_KEY] PASSED [ 47%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 50%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 52%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 55%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 58%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 61%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false PASSED [ 64%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [ 67%]
+infra/tests/test_dep_r2_n1_n2.py::test_n1_pilha_basica_resolve_com_todas_variaveis_langfuse_vazias_e_overlay_recusa PASSED [ 70%]
+infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps PASSED [ 73%]
+infra/tests/test_dep_r2_n1_n2.py::test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts PASSED [ 76%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock PASSED [ 79%]
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados PASSED [ 82%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] PASSED [ 85%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] PASSED [ 88%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker PASSED [ 91%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] PASSED [ 94%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] PASSED [ 97%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa PASSED [100%]
+
+============================= 34 passed in 43.50s ==============================
+
+# Data UTC fim: 2026-12-02T19:30:25Z
+# Duração (s): 45
+# Exit code: 0

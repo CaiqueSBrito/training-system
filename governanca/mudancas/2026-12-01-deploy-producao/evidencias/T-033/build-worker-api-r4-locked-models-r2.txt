@@ -1,0 +1,227 @@
+# Build fora do pytest com estágio models congelado com hashes do uv.lock (T-033 R4, sequencial para não saturar DNS)
+# Data UTC início: 2026-12-02T19:05:06Z
+
+ Image ghcr.io/caiquesbrito/training-system/api:t033-local-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.33kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#4 DONE 4.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 624B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 9.58kB done
+#6 DONE 0.0s
+
+#7 [models 1/4] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#7 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
+#7 DONE 0.0s
+
+#8 [uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#8 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff done
+#8 DONE 0.0s
+
+#9 [models 2/4] COPY --from=uv_bin /uv /uvx /usr/local/bin/
+#9 CACHED
+
+#10 [builder  4/10] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [builder  3/10] WORKDIR /app
+#11 CACHED
+
+#12 [builder  7/10] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
+#12 CACHED
+
+#13 [builder  8/10] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+#13 CACHED
+
+#14 [builder  5/10] COPY packages ./packages
+#14 CACHED
+
+#15 [builder  6/10] COPY apps/api ./apps/api
+#15 CACHED
+
+#16 [models 3/4] COPY apps/api/models-requirements.txt /tmp/models-requirements.txt
+#16 CACHED
+
+#17 [builder  9/10] COPY evals/pyproject.toml ./evals/pyproject.toml
+#17 CACHED
+
+#18 [models 4/4] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python       --require-hashes --no-deps       -r /tmp/models-requirements.txt &&     rm -f /tmp/models-requirements.txt &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#18 0.243 Using CPython 3.13.11 interpreter at: /usr/local/bin/python
+#18 0.243 Creating virtual environment at: /opt/hf-venv
+#18 0.354 Using Python 3.13.11 environment at: /opt/hf-venv
+#18 ...
+
+#19 [builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
+#19 0.243 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
+#19 0.243 Creating virtual environment at: .venv
+#19 0.278    Building training-generation @ file:///app/packages/generation
+#19 0.278    Building training-observability @ file:///app/packages/observability
+#19 0.278    Building training-ingestion @ file:///app/packages/ingestion
+#19 0.278    Building training-api @ file:///app/apps/api
+#19 0.278    Building training-contracts @ file:///app/packages/contracts
+#19 0.278    Building training-lineage @ file:///app/packages/lineage
+#19 0.278    Building training-llm @ file:///app/packages/llm
+#19 0.278    Building training-retrieval @ file:///app/packages/retrieval
+#19 0.281       Built training-observability @ file:///app/packages/observability
+#19 0.289       Built training-retrieval @ file:///app/packages/retrieval
+#19 0.290       Built training-llm @ file:///app/packages/llm
+#19 0.290       Built training-api @ file:///app/apps/api
+#19 0.292       Built training-ingestion @ file:///app/packages/ingestion
+#19 0.292       Built training-contracts @ file:///app/packages/contracts
+#19 0.292       Built training-generation @ file:///app/packages/generation
+#19 0.294       Built training-lineage @ file:///app/packages/lineage
+#19 18.60 Downloading torchvision (1.6MiB)
+#19 20.21 Downloading pygments (1.2MiB)
+#19 20.87 Downloading cryptography (4.5MiB)
+#19 20.87 Downloading networkx (2.0MiB)
+#19 25.41 Downloading torch (199.8MiB)
+#19 26.18 Downloading scikit-learn (8.7MiB)
+#19 26.19 Downloading transformers (12.7MiB)
+#19 26.19 Downloading tiktoken (1.1MiB)
+#19 26.65 Downloading docling-slim (1.2MiB)
+#19 26.97 Downloading opencv-python-headless (60.8MiB)
+#19 26.98 Downloading faker (2.0MiB)
+#19 26.98 Downloading google-adk (5.1MiB)
+#19 27.00 Downloading shapely (2.2MiB)
+#19 27.00 Downloading sqlalchemy (3.3MiB)
+#19 27.00 Downloading pypdfium2 (3.8MiB)
+#19 27.00 Downloading botocore (15.7MiB)
+#19 27.00 Downloading google-genai (1.2MiB)
+#19 27.00 Downloading hf-xet (4.1MiB)
+#19 27.11 Downloading scipy (33.7MiB)
+#19 27.11 Downloading tokenizers (3.2MiB)
+#19 27.11 Downloading rapidocr (26.0MiB)
+#19 27.11 Downloading aiohttp (1.8MiB)
+#19 27.11 Downloading lxml (5.0MiB)
+#19 27.13 Downloading openai (1.6MiB)
+#19 27.13 Downloading uvloop (4.3MiB)
+#19 27.13 Downloading docling-parse (10.5MiB)
+#19 27.13 Downloading litellm (39.2MiB)
+#19 27.19 Downloading pandas (11.4MiB)
+#19 27.19 Downloading pydantic-core (2.2MiB)
+#19 27.19 Downloading pillow (6.8MiB)
+#19 27.21 Downloading sympy (6.0MiB)
+#19 27.21 Downloading grpcio (7.0MiB)
+#19 27.56 Downloading numpy (15.0MiB)
+#19 ...
+
+#18 [models 4/4] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python       --require-hashes --no-deps       -r /tmp/models-requirements.txt &&     rm -f /tmp/models-requirements.txt &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#18 29.27 Resolved 18 packages in 28.91s
+#18 30.53 Downloading tokenizers (3.2MiB)
+#18 30.54 Downloading hf-xet (4.1MiB)
+#18 30.62 Downloading numpy (15.0MiB)
+#18 ...
+
+#19 [builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
+#19 30.87  Downloaded torchvision
+#19 ...
+
+#18 [models 4/4] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python       --require-hashes --no-deps       -r /tmp/models-requirements.txt &&     rm -f /tmp/models-requirements.txt &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#18 71.37  Downloaded tokenizers
+#18 71.90  Downloaded hf-xet
+#18 78.55  Downloaded numpy
+#18 78.55 Prepared 18 packages in 49.28s
+#18 78.56 Installed 18 packages in 10ms
+#18 78.56  + anyio==4.16.0
+#18 78.56  + certifi==2026.10.23
+#18 78.56  + click==8.5.1
+#18 78.56  + filelock==4.2.11
+#18 78.56  + fsspec==2026.9.0
+#18 78.56  + h11==0.16.0
+#18 78.56  + hf-xet==1.8.0
+#18 78.56  + httpcore==1.0.9
+#18 78.56  + httpx==0.28.1
+#18 78.56  + huggingface-hub==1.33.0
+#18 78.56  + idna==3.20
+#18 78.56  + numpy==2.5.5
+#18 78.56  + packaging==26.3
+#18 78.56  + pyyaml==6.0.3
+#18 78.56  + sentence-transformers==5.7.0
+#18 78.56  + tokenizers==0.23.3
+#18 78.56  + tqdm==4.70.1
+#18 78.57  + typing-extensions==4.16.0
+#18 80.45 Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#18 81.08 Fetching 13 files:   8%|▊         | 1/13 [00:00<00:07,  1.60it/s]Fetching 13 files:  15%|█▌        | 2/13 [00:01<00:11,  1.04s/it]Fetching 13 files:  31%|███       | 4/13 [00:02<00:04,  2.07it/s]
+#18 ...
+
+#19 [builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
+#19 82.91 Downloading torch (199.8MiB)
+#19 ...
+
+#18 [models 4/4] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python       --require-hashes --no-deps       -r /tmp/models-requirements.txt &&     rm -f /tmp/models-requirements.txt &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#18 81.08 Fetching 13 files:   8%|▊         | 1/13 [00:00<00:07,  1.60it/s]Fetching 13 files:  15%|█▌        | 2/13 [00:01<00:11,  1.04s/it]Fetching 13 files:  31%|███       | 4/13 [00:02<00:04,  2.07it/s]Fetching 13 files:  54%|█████▍    | 7/13 [00:02<00:01,  4.08it/s]Fetching 13 files:  77%|███████▋  | 10/13 [00:02<00:00,  4.73it/s]
+#18 ...
+
+#19 [builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
+#19 201.4 error: Failed to download `regex==2026.11.15`
+#19 201.4   cause: Request failed after 4 retries in 125.3s
+#19 201.4   cause: Failed to fetch: https://files.pythonhosted.org/packages/28/98/219a43af5c8558ac4dedc93ab7fb9007b43ba3eb7f822bfed97703ae638c/regex-2026.11.15-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+#19 201.4   cause: error sending request for url (https://files.pythonhosted.org/packages/28/98/219a43af5c8558ac4dedc93ab7fb9007b43ba3eb7f822bfed97703ae638c/regex-2026.11.15-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl)
+#19 201.4   cause: operation timed out
+#19 201.4 
+#19 201.4 hint: `regex` (v2026.11.15) was included because `training-retrieval` (v0.1.0) depends on `sentence-transformers` (v5.7.0) which depends on `transformers` (v5.23.0) which depends on `regex`
+#19 ERROR: process "/bin/sh -c uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c \"import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)\"" did not complete successfully: exit code: 2
+
+#18 [models 4/4] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python       --require-hashes --no-deps       -r /tmp/models-requirements.txt &&     rm -f /tmp/models-requirements.txt &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#18 81.08 Fetching 13 files:   8%|▊         | 1/13 [00:00<00:07,  1.60it/s]Fetching 13 files:  15%|█▌        | 2/13 [00:01<00:11,  1.04s/it]Fetching 13 files:  31%|███       | 4/13 [00:02<00:04,  2.07it/s]Fetching 13 files:  54%|█████▍    | 7/13 [00:02<00:01,  4.08it/s]Fetching 13 files:  77%|███████▋  | 10/13 [00:02<00:00,  4.73it/s]
+#18 CANCELED
+------
+ > [builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)":
+27.56 Downloading numpy (15.0MiB)
+30.87  Downloaded torchvision
+82.91 Downloading torch (199.8MiB)
+201.4 error: Failed to download `regex==2026.11.15`
+201.4   cause: Request failed after 4 retries in 125.3s
+201.4   cause: Failed to fetch: https://files.pythonhosted.org/packages/28/98/219a43af5c8558ac4dedc93ab7fb9007b43ba3eb7f822bfed97703ae638c/regex-2026.11.15-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+201.4   cause: error sending request for url (https://files.pythonhosted.org/packages/28/98/219a43af5c8558ac4dedc93ab7fb9007b43ba3eb7f822bfed97703ae638c/regex-2026.11.15-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl)
+201.4   cause: operation timed out
+201.4 
+201.4 hint: `regex` (v2026.11.15) was included because `training-retrieval` (v0.1.0) depends on `sentence-transformers` (v5.7.0) which depends on `transformers` (v5.23.0) which depends on `regex`
+------
+Dockerfile:40
+
+--------------------
+
+  39 |     # Sincroniza training-api e pacotes de domínio do workspace usados por ChatRuntime.
+
+  40 | >>> RUN uv sync --frozen --no-dev --no-editable \
+
+  41 | >>>       --package training-api \
+
+  42 | >>>       --package training-observability \
+
+  43 | >>>       --package training-generation \
+
+  44 | >>>       --package training-retrieval \
+
+  45 | >>>       --package training-ingestion \
+
+  46 | >>>       --package training-llm && \
+
+  47 | >>>     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
+
+  48 |     
+
+--------------------
+
+failed to solve: process "/bin/sh -c uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c \"import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)\"" did not complete successfully: exit code: 2
+
+
+# Data UTC fim: 2026-12-02T19:08:32Z
+# Duração (s): 206
+# Exit codes: api=1 worker=0 backup=0
+# Exit code: 1
