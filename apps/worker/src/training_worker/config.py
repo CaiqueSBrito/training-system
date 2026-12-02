@@ -7,6 +7,7 @@ import shlex
 
 from sqlalchemy import URL
 from training_contracts.documentos import LimitesDocx
+from training_ingestion.protocol import LEASE_SECONDS
 from training_lineage.config import database_url as read_database_url
 
 
@@ -30,6 +31,10 @@ class WorkerSettings:
     def __post_init__(self):
         if any(type(v) is not int or v <= 0 for v in (self.memory_bytes, self.address_space_bytes, self.cpu_seconds, self.file_bytes, self.wall_seconds, self.document_timeout, self.max_num_pages, self.max_file_size)):
             raise ValueError('Limites do worker devem ser inteiros positivos')
+        if self.cpu_seconds >= self.wall_seconds:
+            raise ValueError('WORKER_CPU_SECONDS deve ser menor que WORKER_WALL_SECONDS')
+        if self.wall_seconds >= LEASE_SECONDS:
+            raise ValueError(f'WORKER_WALL_SECONDS deve ser menor que a lease de ingestão ({LEASE_SECONDS} s)')
         if type(self.concurrency) is not int or self.concurrency <= 0:
             raise ValueError('WORKER_CONCURRENCY deve ser inteiro positivo')
 

@@ -45,9 +45,9 @@ def probe(kind, filename):
 
 @pytest.mark.parametrize('kind', ['wall', 'memory', 'cpu', 'file', 'death', 'empty', 'ipc', 'parse'])
 def test_R7_real_child_distinguishes_budget_from_content(tmp_path, kind):
-    settings = WorkerSettings(database_url='unused', wall_seconds=1 if kind == 'wall' else 30,
+    settings = WorkerSettings(database_url='unused', wall_seconds=5 if kind == 'wall' else 30,
         memory_bytes=64*1024**2 if kind == 'memory' else 4*1024**3,
-        cpu_seconds=1 if kind == 'cpu' else 30,
+        cpu_seconds=1 if kind == 'cpu' else (4 if kind == 'wall' else 29),
         file_bytes=128 if kind == 'file' else 20*1024**2)
     with pytest.raises(Exception) as raised:
         run_bounded('test_worker_r7_semantica_limites:probe', (kind, str(tmp_path/'large')), settings)
@@ -91,7 +91,7 @@ def budget_app(database, product, monkeypatch, tmp_path, kind):
     monkeypatch.setenv('R7_OUTPUT', str(tmp_path/'large'))
     settings = WorkerSettings(database_url=database.url, env_file='/nonexistent-t028.env',
         tmpdir=str(tmp_path/'worker'), wall_seconds=12 if kind == 'wall' else 60,
-        cpu_seconds=1 if kind == 'cpu' else 300,
+        cpu_seconds=1 if kind == 'cpu' else (11 if kind == 'wall' else 59),
         file_bytes=128 if kind == 'file' else 20*1024**2)
     return create_worker_app(settings, engine=database)
 
