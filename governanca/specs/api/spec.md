@@ -2,7 +2,7 @@
 
 Estado atual do sistema para a `apps/api`: autenticação própria, chat por SSE, linhagem do próprio usuário e contratos pelo OpenAPI. Só muda ao arquivar uma mudança.
 
-Origem: mudança `2026-11-26-apps-api-autenticacao` (arquivada). ADRs 0010, 0011, 0014, 0017 e 0018 em `docs/adr/`.
+Origem: mudanças `2026-11-26-apps-api-autenticacao` e `2026-12-01-apps-web` (AUT-CSR-002), arquivadas. ADRs 0010, 0011, 0014, 0017 e 0018 em `docs/adr/`.
 
 ## Requisitos
 
@@ -32,6 +32,13 @@ O sistema DEVE recusar requisições autenticadas por cookie que alterem estado 
 
 - Cenário: Dado um usuário logado, Quando envia `POST /chat` sem o cabeçalho CSRF, Então recebe 403 e nenhum turno é criado.
 - Cenário: Dado o token CSRF de outra sessão, Quando é usado, Então recebe 403.
+
+### AUT-CSR-002 — Recuperar o token CSRF da sessão
+QUANDO um usuário com sessão válida pedir `GET /auth/csrf` na mesma origem, a API DEVE devolver o token CSRF válido dessa sessão, sem invalidar o token de outras abas da mesma sessão, com `Cache-Control: no-store`, e DEVE responder 401 sem sessão válida. (Achados F2 e S4 da T-030)
+
+- Cenário: Dado um usuário logado que recarregou a aba, Quando a web pede o token, Então recebe um token que permite sair e trocar a senha.
+- Cenário: Dadas duas abas da mesma sessão, Quando cada uma pede o token, Então as duas continuam podendo alterar estado.
+- Cenário: Dada uma requisição sem cookie, Quando pede o token, Então recebe 401.
 
 ### AUT-LIM-001 — Limite de tentativas
 O sistema DEVE limitar tentativas de login por conta e por origem e tentativas de cadastro por origem, recusando com 429 acima do limite configurado, sem revelar se a conta existe. (G1; ADR-0017)

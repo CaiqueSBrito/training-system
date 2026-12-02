@@ -2,7 +2,7 @@
 id: 2026-11-30-apps-worker-upload
 titulo: apps/worker com Procrastinate e envio de documentos pela API
 trilha: padrao
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-11-30, palavras: "aprovo, porém, só documente" }
 ---
 

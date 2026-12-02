@@ -2,7 +2,7 @@
 id: 2026-12-01-apps-web
 titulo: apps/web com conta, documentos e chat de estudo
 trilha: padrao
-estado: aprovada
+estado: concluida
 aprovacao: { por: humano, em: 2026-12-01, palavras: "Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma" }
 ---
 

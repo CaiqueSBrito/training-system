@@ -2,6 +2,16 @@
 
 Entrada mais recente no topo. Cada entrada: data, o que foi feito, estado do validador, próximo passo e pendências com o humano.
 
+## 2026-12-02 — arquivadas `2026-11-30-apps-worker-upload` e `2026-12-01-apps-web`
+
+- G4 por delegação do humano (2026-12-01) já registrado em T-027, T-028, T-029, T-030, T-031 e T-037; todas `concluida`. Pastas movidas para `governanca/mudancas/arquivo/`.
+- **Entregue — worker e upload**: contratos de documentos e migrações (T-027); `apps/worker` com Procrastinate no Postgres, parse em processo filho com limites, fencing por (job_id, attempt), bytes apagados ao terminar e reconciliação de pendentes sem job (T-028); `POST/GET /documents` com CSRF, 413 antes da leitura, 415 pelo conteúdo, 429 por usuário, prazo total do corpo (408) e vagas por dono (T-029).
+- **Entregue — web**: `apps/web` (Next.js) com tipos gerados do OpenAPI e guarda no build, conta com CSRF e retorno pós-login saneado (T-030), documentos com polling e chat SSE com progresso, itens e fontes só como texto (T-031); `GET /auth/csrf` na API para recuperar o token após recarregar (T-037).
+- **Specs vivas**: criadas `documentos` (9: DOC-ENV-001–003, DOC-LIM-001, DOC-EST-001, DOC-ARM-001, WRK-JOB-001, WRK-ING-001, WRK-REC-001) e `web` (7 WEB-*); `api` passa de 9 para 10 com AUT-CSR-002. Total 65 requisitos.
+- **Evidências principais**: relatórios, provas focais e revisões entre provedores em `arquivo/2026-11-30-apps-worker-upload/evidencias/T-027..T-029/` (inclui `revisao-anthropic-final.md` e `reavaliacao-seguranca-llm-r6.md` do T-028) e `arquivo/2026-12-01-apps-web/evidencias/T-030,T-031,T-037/` (Vitest, Playwright contra a API real, revisões openai e `seguranca-llm`).
+- **Pendências reais (ressalvas aceitas, reservadas para a revisão OWASP pós-deploy)**: N1/R7-1 — equidade de fila por dono no worker e embeddings repetidos em nova tentativa; I1/I2 da `seguranca-llm` R4 da T-028 (`revisao-seguranca-llm-r4.md`); B11 — CSP da web com `'unsafe-inline'`, sem nonce; limites da auditoria axe (cobre só o que a ferramenta detecta; WCAG manual não comprovado).
+- Regressão: REG-028 a REG-034 acrescentados, todos com teste executável conferido no caminho.
+
 ## 2026-12-02 — loop autônomo mantido e revisão OWASP depois do deploy pronto
 
 - Instrução literal do humano: "continue as implementações em loop, como anteriormente, de forma autônoma, após o deploy estar pronto, faça uma revisão de segurança com base na OWASP".
