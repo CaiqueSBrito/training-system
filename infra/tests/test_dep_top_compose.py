@@ -81,13 +81,19 @@ def test_redes_isolamento_backend_interno_e_proxy_confiavel(tmp_path: Path) -> N
     assert "backend" in networks and networks["backend"].get("internal") is True, (
         "Rede backend deve ser internal: true"
     )
-    assert "edge" in networks and "egress" in networks
+    assert "edge" in networks and networks["edge"].get("internal") is True, (
+        "Rede edge deve ser internal: true (B4)"
+    )
+    assert "public" in networks and not networks["public"].get("internal"), (
+        "Rede public deve ser externa apenas para o caddy (B4)"
+    )
+    assert "egress" in networks
 
     services = resolved["services"]
     assert set(services["app-postgres"]["networks"].keys()) == {"backend"}
     assert set(services["qdrant"]["networks"].keys()) == {"backend"}
     assert set(services["web"]["networks"].keys()) == {"edge"}
-    assert set(services["caddy"]["networks"].keys()) == {"edge"}
+    assert set(services["caddy"]["networks"].keys()) == {"edge", "public"}
 
     caddy_edge = services["caddy"]["networks"]["edge"] or {}
     caddy_ip = caddy_edge.get("ipv4_address")

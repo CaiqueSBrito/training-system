@@ -34,7 +34,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path == "/openapi.json":
+        if self.path in ("/openapi.json", "/probe"):
             body = b'{"openapi":"3.1.0","probe":"api"}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -220,7 +220,12 @@ def test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental(
             assert "max-age=31536000" in hsts, f"Cabeçalho HSTS ausente/inválido: {hsts!r}"
             assert resp_web.headers.get("x-content-type-options", "").lower() == "nosniff"
 
-            resp_api = tls_client.get(f"https://localhost:{https_port}/api/openapi.json")
+            resp_oa = tls_client.get(f"https://localhost:{https_port}/api/openapi.json")
+            assert resp_oa.status_code == 404, (
+                f"/api/openapi.json deve ser bloqueado com 404 na borda (B1), obtido {resp_oa.status_code}"
+            )
+
+            resp_api = tls_client.get(f"https://localhost:{https_port}/api/probe")
             assert resp_api.status_code == 200
             assert resp_api.json().get("probe") == "api", "Prefixo /api não foi removido antes de encaminhar à api"
 

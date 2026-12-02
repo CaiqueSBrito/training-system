@@ -98,15 +98,20 @@ COMMIT;
 """
 
 _SEED_QDRANT_PY = r"""
-import json, urllib.request
+import json, os, urllib.request
+
+API_KEY = os.environ["QDRANT_API_KEY"]
 
 def req(method, path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
+    headers = {"api-key": API_KEY}
+    if data:
+        headers["Content-Type"] = "application/json"
     r = urllib.request.Request(
         f"http://qdrant:6333{path}",
         data=data,
         method=method,
-        headers={"Content-Type": "application/json"} if data else {},
+        headers=headers,
     )
     with urllib.request.urlopen(r, timeout=15) as resp:
         assert resp.status in (200, 201), resp.status
@@ -122,9 +127,13 @@ print("QDRANT_SEEDED")
 """
 
 _CHECK_QDRANT_PY = r"""
-import json, urllib.request
+import json, os, urllib.request
 
-with urllib.request.urlopen("http://qdrant:6333/collections/bkp_probe/points/1", timeout=15) as resp:
+req = urllib.request.Request(
+    "http://qdrant:6333/collections/bkp_probe/points/1",
+    headers={"api-key": os.environ["QDRANT_API_KEY"]},
+)
+with urllib.request.urlopen(req, timeout=15) as resp:
     assert resp.status == 200, resp.status
     body = json.loads(resp.read().decode())
     assert body["result"]["payload"]["chunk_id"] == "chk-bkp-001", body
@@ -166,9 +175,35 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
     build_bkp = run_compose(env_file, ["build", "backup"], profiles=("ops",), check=False, timeout=600)
     assert build_bkp.returncode == 0, f"Build de backup falhou:\n{build_bkp.stdout}\n{build_bkp.stderr}"
 
+    # Gera par de chaves age efêmero para esta prova (pública no backup; privada só na decifragem/restauração)
+    with disposable_compose_project("dep-bkp-keygen", env_file, profiles=("ops",)) as project_kg:
+        kg = run_compose(
+            env_file,
+            ["run", "--rm", "--no-deps", "--entrypoint", "age-keygen", "backup"],
+            project=project_kg,
+            profiles=("ops",),
+            check=False,
+            timeout=60,
+        )
+    assert kg.returncode == 0, f"age-keygen falhou:\n{kg.stdout}\n{kg.stderr}"
+    age_recipient = ""
+    age_identity = ""
+    for line in f"{kg.stdout}\n{kg.stderr}".splitlines():
+        if line.startswith("# public key: "):
+            age_recipient = line.split(": ", 1)[1].strip()
+        elif line.startswith("AGE-SECRET-KEY-1"):
+            age_identity = line.strip()
+    assert age_recipient.startswith("age1") and age_identity.startswith("AGE-SECRET-KEY-1")
+
+    env = sample_prod_env(BACKUP_HOST_DIR=str(backup_root), BACKUP_AGE_RECIPIENT=age_recipient)
+    env_file = write_env_file(tmp_path, env)
+
     db = env["APP_POSTGRES_DB"]
     app_user = env["APP_POSTGRES_APP_USER"]
     app_pass = env["APP_POSTGRES_APP_PASSWORD"]
+    mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
+    mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
+    qdrant_key = env["QDRANT_API_KEY"]
 
     # --- Pilha A: popula conta, documento pronto, turno de chat e ponto no Qdrant, depois faz backup ---
     with disposable_compose_project("dep-bkp-src", env_file, profiles=("ops",)) as project_a:
@@ -216,7 +251,18 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
 
         seed_qd = run_compose(
             env_file,
-            ["run", "--rm", "--no-deps", "--entrypoint", "python", "migrate", "-c", _SEED_QDRANT_PY],
+            [
+                "run",
+                "--rm",
+                "--no-deps",
+                "-e",
+                f"QDRANT_API_KEY={qdrant_key}",
+                "--entrypoint",
+                "python",
+                "migrate",
+                "-c",
+                _SEED_QDRANT_PY,
+            ],
             project=project_a,
             check=False,
             timeout=60,
@@ -235,22 +281,28 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
         )
         assert bkp.returncode == 0, f"Serviço backup falhou:\nSTDOUT:\n{bkp.stdout}\nSTDERR:\n{bkp.stderr}"
 
-    # Pilha A já foi destruída (`down -v`); confere os artefatos e permissões 0700/0600 sob USER 70:70 (:ro)
+    # Pilha A já foi destruída (`down -v`); confere artefatos cifrados, modos 0700/0600, SHA-256 e decifragem sob USER 70:70 (:ro)
     audit_backup_sh = (
-        "set -eu; "
+        "set -euo pipefail; set -f; "
         "dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); "
         "test \"$(printf '%s\\n' \"$dirs\" | grep -c .)\" -eq 1; "
         "d=\"$dirs\"; "
         "test \"$(stat -c '%a' \"$d\")\" = '700'; "
-        "test -s \"$d/app-postgres.dump\" && test \"$(stat -c '%a' \"$d/app-postgres.dump\")\" = '600'; "
+        "test ! -e \"$d/app-postgres.dump\"; "
+        "test -s \"$d/app-postgres.dump.age\" && test \"$(stat -c '%a' \"$d/app-postgres.dump.age\")\" = '600'; "
         "test -s \"$d/manifest.json\" && test \"$(stat -c '%a' \"$d/manifest.json\")\" = '600'; "
-        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot'); "
+        "jq -e '.encryption == \"age\"' \"$d/manifest.json\" >/dev/null; "
+        "head -c 5 \"$d/app-postgres.dump.age\" | grep -qv '^PGDMP$'; "
+        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot.age'); "
         "test -n \"$snaps\"; "
-        "for f in \"$d/app-postgres.dump\" $snaps; do "
+        "for f in \"$d/app-postgres.dump.age\" $snaps; do "
         "  test -s \"$f\" && test \"$(stat -c '%a' \"$f\")\" = '600'; "
         "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
         "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
         "done; "
+        "keyfile=$(mktemp /tmp/audit-age-XXXXXX); trap 'rm -f \"$keyfile\"' EXIT; "
+        "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; chmod 0600 \"$keyfile\"; "
+        "age -d -i \"$keyfile\" \"$d/app-postgres.dump.age\" | head -c 5 | grep -q '^PGDMP$'; "
         "basename \"$d\""
     )
     with disposable_compose_project("dep-bkp-audit", env_file, profiles=("ops",)) as project_audit:
@@ -260,6 +312,8 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
                 "run",
                 "--rm",
                 "--no-deps",
+                "-e",
+                f"BACKUP_AGE_IDENTITY={age_identity}",
                 "-v",
                 f"{backup_root}:/backup:ro",
                 "--entrypoint",
@@ -273,7 +327,7 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
             check=False,
             timeout=60,
         )
-    assert audit.returncode == 0, f"Auditoria de backup (0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
+    assert audit.returncode == 0, f"Auditoria de backup (age + 0700/0600 + SHA-256) falhou:\nSTDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
     backup_dir_name = audit.stdout.strip().splitlines()[-1]
 
     # --- Pilha B: nova e vazia; restaura via serviço backup (`restaurar.sh`) + `migrate` e confere os dados ---
@@ -292,6 +346,12 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
             [
                 "run",
                 "--rm",
+                "-e",
+                f"PGUSER={mig_user}",
+                "-e",
+                f"PGPASSWORD={mig_pass}",
+                "-e",
+                f"BACKUP_AGE_IDENTITY={age_identity}",
                 "-v",
                 f"{backup_root}:/backup:ro",
                 "backup",
@@ -349,7 +409,18 @@ def test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados(tmp_pat
         # Confere Qdrant restaurado
         verify_qd = run_compose(
             env_file,
-            ["run", "--rm", "--no-deps", "--entrypoint", "python", "migrate", "-c", _CHECK_QDRANT_PY],
+            [
+                "run",
+                "--rm",
+                "--no-deps",
+                "-e",
+                f"QDRANT_API_KEY={qdrant_key}",
+                "--entrypoint",
+                "python",
+                "migrate",
+                "-c",
+                _CHECK_QDRANT_PY,
+            ],
             project=project_b,
             check=False,
             timeout=60,
