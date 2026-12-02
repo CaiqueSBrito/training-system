@@ -8,7 +8,7 @@ collecting ... collected 32 items
 
 infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem FAILED [  3%]
 infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo FAILED [  6%]
-infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_sao_executaveis FAILED [  9%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock FAILED [  9%]
 infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados FAILED [ 12%]
 infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] FAILED [ 15%]
 infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] FAILED [ 18%]
@@ -58,15 +58,15 @@ E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
 E   assert False
 E    +  where False = is_file()
 E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
-__________ test_scripts_backup_e_restaurar_existem_e_sao_executaveis ___________
-infra/tests/test_dep_bkp_backup.py:147: in test_scripts_backup_e_restaurar_existem_e_sao_executaveis
+____ test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock ____
+infra/tests/test_dep_bkp_backup.py:146: in test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock
     assert script.is_file(), f"Script ausente: {script.relative_to(REPO_ROOT)}"
 E   AssertionError: Script ausente: infra/backup/backup.sh
 E   assert False
 E    +  where False = is_file()
 E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/backup/backup.sh').is_file
 _____ test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados _____
-infra/tests/test_dep_bkp_backup.py:154: in test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
+infra/tests/test_dep_bkp_backup.py:158: in test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
     ensure_api_image_built(tmp_path)
 infra/tests/conftest.py:221: in ensure_api_image_built
     require_compose_prod()
@@ -357,7 +357,7 @@ E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Traini
 =========================== short test summary info ============================
 FAILED infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem
 FAILED infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo
-FAILED infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_sao_executaveis
+FAILED infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_backup_nao_monta_docker_sock
 FAILED infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
 FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0]
 FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1]
@@ -387,4 +387,4 @@ FAILED infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks
 FAILED infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker
 FAILED infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero
 FAILED infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker
-============================== 32 failed in 1.08s ==============================
+============================== 32 failed in 0.85s ==============================
