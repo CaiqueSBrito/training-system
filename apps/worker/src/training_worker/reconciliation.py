@@ -9,7 +9,7 @@ from training_lineage.fila import TAREFA_INGESTAO, TAREFA_RECONCILIACAO, FILA_IN
 def register_reconciliation(app, engine):
     @app.periodic(cron='* * * * *', queueing_lock=TAREFA_RECONCILIACAO)
     @app.task(name=TAREFA_RECONCILIACAO, queue=FILA_INGESTAO, priority=10,
-              lock=TAREFA_RECONCILIACAO, queueing_lock=TAREFA_RECONCILIACAO)
+              queueing_lock=TAREFA_RECONCILIACAO)
     async def reconciliar(timestamp: int):
         stalled = await app.job_manager.get_stalled_jobs(
             task_name=TAREFA_INGESTAO, seconds_since_heartbeat=120)
@@ -23,3 +23,14 @@ def register_reconciliation(app, engine):
             with engine.begin() as conn:
                 return reconciliar_pedidos(conn)
         return await asyncio.to_thread(reconcile_database)
+
+
+async def recover_stalled_reconciliation(app):
+    """Executado na partida; não depende de conseguir executar a tarefa periódica."""
+    jobs = await app.job_manager.get_stalled_jobs(task_name=TAREFA_RECONCILIACAO,
+                                               seconds_since_heartbeat=120)
+    for job in jobs:
+        try:
+            await app.job_manager.retry_job(job)
+        except AlreadyEnqueued:
+            continue

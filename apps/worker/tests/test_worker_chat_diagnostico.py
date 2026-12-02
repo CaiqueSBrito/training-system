@@ -34,7 +34,7 @@ class ControlledReranker:
         return [self.value] * len(chunks)
 
 
-def test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context(database, isolated_index, product, qdrant_url):
+def test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context(database, isolated_index, product, qdrant_url, tmp_path):
     request_id, job_id = create_request(database, data=CONTENT, filename='membrana.md')
     execute(product, request_id, job_id)
     row = assert_terminal(database, request_id, 'pronto', data=CONTENT)
@@ -83,4 +83,4 @@ def test_T028_worker_chunk_authorized_and_reranker_isolates_empty_context(databa
         reserva=state, decisao=decision, recibo=receipt, safe_retriever_mesmo_dono=len(found),
         safe_retriever_outro_dono=0, resultados=results,
         limite='Queries/flags montadas offline; não se afirma recuperar o plano histórico descartado')
-    (EVIDENCE/'diagnostico-chat-offline.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2)+'\n')
+    (tmp_path/'diagnostico-chat-offline.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2)+'\n')

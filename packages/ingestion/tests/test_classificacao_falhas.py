@@ -10,9 +10,9 @@ from training_llm import InjectionJudgeError
 @pytest.mark.parametrize('exc,expected', [
     (TimeoutError('private'), ('timeout', None, True)),
     (PermissionError('private'), ('conflict', None, False)),
-    (OSError('private'), ('storage', None, True)),
+    (OSError('private'), ('internal', None, False)),
     (ConnectionError('private'), ('storage', None, True)),
-    (FileNotFoundError('private'), ('storage', None, True)),
+    (FileNotFoundError('private'), ('internal', None, False)),
     (psycopg.OperationalError('private'), ('storage', None, True)),
     (OperationalError('select', {}, RuntimeError('private')), ('storage', None, True)),
     (RuntimeError('private'), ('internal', None, False)),

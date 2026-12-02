@@ -31,7 +31,7 @@ Configuração, além de APP_POSTGRES_* e dos modelos já usados pela ingestão:
 
 Todas devem ser inteiros positivos. Pool da fila: mínimo 1, máximo concorrência+2,
 mais uma conexão LISTEN; pool da linhagem: concorrência+1, sem overflow, espera
-máxima de 10 s. São seis conexões por instância com os padrões. SIGTERM aguarda o
+máxima de 10 s. Com o filho de ingestão da R4, são sete conexões por instância com os padrões. SIGTERM aguarda o
 job corrente; interrupção abrupta é recuperada pelo heartbeat e pela tarefa de
 reconciliação a cada minuto. A reconciliação tem prioridade acima da ingestão.
 
@@ -39,3 +39,56 @@ Somente falhas transitórias são reagendadas: oito execuções no máximo por j
 com esperas 30, 60, 120, 240, 480, 600 e 600 segundos. Pedidos sem job ativo são
 reenfileirados no máximo três vezes; depois terminam com erro_interno e sem bytes.
 Cada escrita verifica o job vigente para impedir publicação por execução obsoleta.
+
+## Limites do processo de ingestão (R4)
+
+Parse e ingestão executam num filho Linux iniciado com `multiprocessing.spawn`.
+O filho monta os mesmos `IndexingPipeline` e `Ingestor` públicos usados pela
+entrada `ingest_document`, incluindo verificação de injeção, reserva, embeddings,
+publicação e recibos. A fábrica importável padrão é `GeminiModels`; apenas os
+testes injetam sua fábrica externa. Engines/conexões não são herdados do pai.
+O pool do filho tem uma conexão por job: orçamento máximo padrão do worker passa
+a sete conexões Postgres (seis no pai, uma no filho). Bibliotecas numéricas do
+filho ficam com uma thread para conter a memória virtual, sem trocar modelo.
+
+| Variável | Padrão | Limite |
+| --- | --- | --- |
+| WORKER_MEMORY_BYTES | 4294967296 | RLIMIT_AS, 4 GiB de espaço virtual |
+| WORKER_CPU_SECONDS | 300 | RLIMIT_CPU |
+| WORKER_FILE_BYTES | 20971520 | RLIMIT_FSIZE por arquivo escrito no filho |
+| WORKER_WALL_SECONDS | 600 | Prazo do supervisor; kill e join ao esgotar |
+| WORKER_DOCUMENT_TIMEOUT | 300 | document_timeout da Docling |
+| WORKER_MAX_NUM_PAGES | 1000 | max_num_pages da conversão |
+| WORKER_MAX_FILE_SIZE | 20971520 | max_file_size da conversão |
+| WORKER_TMPDIR | /tmp/training-worker-UID | Raiz privada 0700 |
+
+Valores numéricos devem ser positivos. Um documento que excede prazo, memória,
+CPU ou limite de arquivo é recusado definitivamente como `arquivo_invalido`:
+não pode ser convertido dentro do orçamento do serviço, logo não ganha retries
+por indisponibilidade. `PARTIAL_SUCCESS` continua sendo falha de parse. O filho
+é morto também quando o pai morre (PDEATHSIG); o supervisor sempre recolhe o PID.
+Isso limita recursos, sem alegar isolamento de credenciais, syscall ou namespace.
+
+O arquivo temporário usa sempre `documento` + extensão detectada; o nome de envio
+fica nos metadados e não participa de caminhos do sistema de arquivos. A raiz
+não aceita symlink e pertence ao UID do worker. Na partida, resíduos são removidos;
+um lock por job preserva arquivos de outros workers ainda ativos. O pai remove
+sua pasta de job ao terminar, mesmo ao matar o filho.
+
+`claim` grava a tentativa. `touch` e `finish` verificam `(job_id, attempt)`, para
+que uma execução antiga do mesmo job não finalize a tentativa mais recente.
+A reconciliação usa só queueing_lock e SKIP LOCKED; sua recuperação de heartbeat
+roda antes de buscar jobs, inclusive se o worker anterior morreu durante ela.
+
+## Retenção operacional
+
+Apagar `document_request_content` remove o acesso lógico aos bytes na transação,
+mas não é apagamento físico imediato: tuplas mortas/TOAST aguardam VACUUM e cópias
+podem permanecer no WAL e nos backups até rotação/expiração. O operador deve
+definir retenção e rotação de WAL/backups e manter autovacuum adequado.
+
+O downgrade de `0007` recusa jobs ativos, mas **apaga o histórico finalizado da
+fila** (`succeeded`/`failed` e eventos) quando permitido. O histórico de negócio
+fica protegido pela recusa de downgrade da `0008` com pedidos existentes.
+`0008` recebeu o campo attempt antes de qualquer aplicação em produção, por
+orientação do coordenador; só havia bancos descartáveis já removidos.

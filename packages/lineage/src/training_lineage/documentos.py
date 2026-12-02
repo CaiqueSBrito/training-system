@@ -1,5 +1,5 @@
 """Pedidos de documentos: transações curtas, fencing e reconciliação limitada."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from uuid import UUID
 
@@ -37,7 +37,7 @@ class PedidoEmProcesso:
     filename: str
     format: FormatoDocumento
     sha256: str
-    content: bytes
+    content: bytes = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -91,31 +91,31 @@ class DocumentRequestRepository:
             .order_by(requests.c.created_at.desc(), requests.c.request_id).limit(limit)).mappings()
         return [_public(row) for row in rows]
 
-    def claim(self, request_id: UUID, *, job_id: int) -> PedidoEmProcesso | None:
+    def claim(self, request_id: UUID, *, job_id: int, attempt: int = 0) -> PedidoEmProcesso | None:
         row = self.connection.execute(select(requests).where(requests.c.request_id == request_id)
             .with_for_update()).mappings().first()
-        if row is None or row['job_id'] != job_id or EstadoPedido(row['state']).terminal:
+        if row is None or row['job_id'] != job_id or EstadoPedido(row['state']).terminal or row['attempt'] > attempt:
             return None
-        self.connection.execute(update(requests).where(requests.c.request_id == request_id).values(state='processando'))
+        self.connection.execute(update(requests).where(requests.c.request_id == request_id).values(state='processando', attempt=attempt))
         data = self.connection.scalar(select(contents.c.content).where(contents.c.request_id == request_id))
         if data is None:
             raise ValueError('Pedido ativo sem conteúdo')
         return PedidoEmProcesso(row['request_id'], row['owner_id'], row['filename'],
                                FormatoDocumento(row['format']), row['sha256'], bytes(data))
 
-    def touch(self, request_id: UUID, *, job_id: int) -> bool:
+    def touch(self, request_id: UUID, *, job_id: int, attempt: int = 0) -> bool:
         result = self.connection.execute(update(requests).where(requests.c.request_id == request_id,
-            requests.c.job_id == job_id, requests.c.state == 'processando').values(updated_at=func.clock_timestamp()))
+            requests.c.job_id == job_id, requests.c.attempt == attempt, requests.c.state == 'processando').values(updated_at=func.clock_timestamp()))
         return result.rowcount == 1
 
     def finish(self, request_id: UUID, *, job_id: int, state: EstadoPedido,
                reason: MotivoPedido | None, document_version_id: str | None,
-               allow_pending: bool = False) -> bool:
+               allow_pending: bool = False, attempt: int = 0) -> bool:
         state = EstadoPedido(state)
         if not state.terminal:
             raise ValueError('Encerramento exige estado terminal')
         result = self.connection.execute(update(requests).where(requests.c.request_id == request_id,
-            requests.c.job_id == job_id,
+            requests.c.job_id == job_id, requests.c.attempt == attempt,
             requests.c.state.in_(['pendente', 'processando'] if allow_pending else ['processando']))
             .values(state=state.value, reason=reason.value if reason is not None else None,
                     document_version_id=document_version_id, finished_at=func.clock_timestamp()))
@@ -138,7 +138,7 @@ def reconciliar_pedidos(connection: Connection, *, max_requeues: int = 3,
                        limit: int = 100) -> ResultadoReconciliacao:
     if type(max_requeues) is not int or not 0 <= max_requeues <= 3 or not 1 <= limit <= 100:
         raise ValueError('Limites de reconciliação inválidos')
-    rows = connection.execute(text("""SELECT r.request_id, r.job_id, r.requeues FROM document_request r
+    rows = connection.execute(text("""SELECT r.request_id, r.job_id, r.requeues, r.attempt FROM document_request r
       WHERE r.state IN ('pendente','processando') AND NOT EXISTS (
         SELECT 1 FROM procrastinate_jobs j WHERE j.id=r.job_id AND j.status IN ('todo','doing'))
       ORDER BY r.created_at, r.request_id LIMIT :limit FOR UPDATE OF r SKIP LOCKED"""), {'limit': limit}).mappings().all()
@@ -147,7 +147,7 @@ def reconciliar_pedidos(connection: Connection, *, max_requeues: int = 3,
     for row in rows:
         if row['requeues'] >= max_requeues:
             finished += repo.finish(row['request_id'], job_id=row['job_id'], state=EstadoPedido.FALHOU,
-                reason=MotivoPedido.ERRO_INTERNO, document_version_id=None, allow_pending=True)
+                reason=MotivoPedido.ERRO_INTERNO, document_version_id=None, allow_pending=True, attempt=row['attempt'])
             continue
         try:
             with connection.begin_nested():
@@ -155,6 +155,6 @@ def reconciliar_pedidos(connection: Connection, *, max_requeues: int = 3,
         except AlreadyEnqueued:
             continue
         connection.execute(update(requests).where(requests.c.request_id == row['request_id']).values(
-            job_id=job_id, requeues=row['requeues'] + 1, state='pendente', document_version_id=None))
+            job_id=job_id, requeues=row['requeues'] + 1, state='pendente', document_version_id=None, attempt=0))
         requeued += 1
     return ResultadoReconciliacao(requeued, finished)

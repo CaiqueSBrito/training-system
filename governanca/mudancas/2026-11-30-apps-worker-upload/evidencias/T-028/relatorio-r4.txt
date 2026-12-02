@@ -1,0 +1,128 @@
+T-028 — rodada R4, base 0e5e89c, sem commit e sem chamadas reais
+
+Resultado da implementação dos achados desta rodada: concluída para nova revisão.
+A suíte completa permanece Falhou; não há alegação de regressão integral verde.
+
+PROVA ÚNICA ORIGINAL
+Comando: uv run pytest apps/worker packages/lineage packages/ingestion -q
+pytest-r4.txt: exit 1, 432 passed, 2 failed, 4 skipped, 24 warnings, 191,39 s.
+GEMINI_API_KEY/OPENROUTER_API_KEY foram deixadas vazias somente no ambiente da
+prova para cumprir a ordem de não fazer chamada real. .env não foi alterado.
+Os quatro testes de APIs reais são Não executado por escopo, não Passou.
+
+Falhas preservadas:
+- C13_repairs_projection_twice_and_reuses_point_ids: mesma expectativa antiga
+  de ponto inicial sem decision_revision; falha pré-existente já demonstrada
+  no baseline f17a7b7, não alterada nesta rodada.
+- Novo teste S2: falhou antes do produto, porque text() interpretou o literal
+  JSON como bind :0. O teste não congelado foi corrigido para json_build_object.
+  A primeira focal também preservada (pytest-focal-r4-s2.txt): dois cenários
+  pararam no setup, por reutilizar parâmetro SQL em colunas varchar/text.
+  Corrigidos casts explícitos nesse teste, sem mudar o produto.
+
+COMPLEMENTOS FOCAIS, SEM REPETIR A SUÍTE
+- pytest-focal-r4-s2-r2.txt: Passou, 2 passed em 1,28 s. Verifica reconciliação
+  interrompida sem outra tarefa esperando e com tarefa já enfileirada. A rotina
+  real da Procrastinate fecha como failed o doing que colide com todo e permite
+  que a próxima tarefa conclua; não duplica o enfileiramento.
+- pytest-focal-r4-kill.txt: Passou, 1 passed em 2,10 s. Worker CLI real atingiu
+  status doing e ficou bloqueado por lock real do Postgres na reconciliação;
+  foi morto com SIGKILL. O heartbeat do worker morto foi avançado no banco
+  descartável para evitar espera de 120 s. Uma nova CLI recuperou/executou a
+  reconciliação e não deixou job doing. Nenhum modelo foi chamado nesse caso.
+- Snapshot da suíte em snapshot-suite-r4.json; depois dela só o teste novo S2
+  foi corrigido/ampliado e um novo teste de kill foi acrescentado, além de docs.
+  Nenhum produto foi alterado após a suíte (alteracoes-apos-suite-r4.json).
+
+POR ACHADO
+S1 — Passou nos casos offline; implementação sujeita à revisão independente.
+- Parse e ingestão em multiprocessing.spawn, não no processo do worker. Filho
+  monta IndexingPipeline + Ingestor + DoclingParser públicos; nenhuma etapa de
+  chunking, injeção, embeddings, reserva, indexação, ack ou ready foi substituída.
+- Fábrica importável de modelo: padrão GeminiModels, serializada pelo caminho;
+  testes fornecem a classe externa já definida no arquivo de teste, conforme
+  autorização específica do coordenador. Sem monkeypatch/stub em produto.
+- RLIMIT_AS 4 GiB; RLIMIT_CPU 300 s; RLIMIT_FSIZE 20 MiB; prazo do supervisor
+  600 s com kill/join; todos configuráveis. Uma thread por biblioteca numérica
+  no filho contém o espaço virtual sem mudar o modelo. PDEATHSIG mata o filho
+  ao morrer o pai, inclusive no caso de parse órfão.
+- Limites Docling: document_timeout=300 s, max_num_pages=1000,
+  max_file_size=20 MiB; configuráveis. PARTIAL_SUCCESS continua falha_no_parse.
+- Prazo/memória/CPU/arquivo e término anormal do filho: recusa definitiva
+  arquivo_invalido, sem nova tentativa. Justificativa: o material não pôde ser
+  processado dentro do orçamento; não se afirma indisponibilidade de provedor.
+- Casos novos passaram: quatro violações de orçamento no spawn, MemoryError
+  no caminho real de ingestão vira recusa, e comparação do caminho filho com
+  ingest_document no processo pai prova mesmo texto/decisão/revisão, ready e ack
+  em ambos os caminhos. Postgres e Qdrant são descartáveis reais.
+- Não houve redução dos defaults de LimitesDocx em contracts; esse escopo segue
+  com o arquiteto. O limite de recursos protege a expansão/parse no filho.
+
+S2 — Passou nos complementos focais descritos acima.
+- Removido lock da tarefa de reconciliação; queueing_lock mantido.
+- CLI chama recover_stalled_reconciliation antes de buscar jobs, após abrir o
+  conector. A recuperação não depende de conseguir executar a tarefa periódica.
+- SKIP LOCKED, retry idempotente e limite de reenfileiramentos preservados.
+
+A1/S4 — Passou.
+- Caminho temporário fixo documento + extensão detectada. Nome enviado permanece
+  apenas nos metadados; não é utilizado em caminho do filesystem.
+- Caso novo com 200 caracteres ç (mais de NAME_MAX em bytes UTF-8) concluiu pronto
+  pelo worker real isolado. Nenhuma tentativa transitória para esse nome válido.
+
+A2 — Passou.
+- protocol.py e jobs.py: ConnectionError/TimeoutError e OperationalError de banco
+  mantêm seus ramos explícitos. OSError transitório só para EIO, ENOSPC, EAGAIN,
+  EMFILE e ENFILE; demais errnos e OSError sem errno são internal definitivo.
+  PermissionError mantém conflict definitivo antes do ramo OSError.
+- Testes novos cobrem os cinco errnos de recurso e os determinísticos em ambos
+  os níveis. Expectativas não congeladas de OSError/FileNotFoundError genéricos
+  foram atualizadas; classificacao-erros.md foi alinhado à nova tabela.
+
+S5 — Passou.
+- WORKER_TMPDIR privado 0700, sem aceitar raiz symlink/de outro UID. Job usa
+  diretório privado e arquivo 0600. Startup remove resíduos; locks por job
+  preservam arquivos de outros processos ainda ativos. Sem seguir links na limpeza.
+- Caso novo prova modo 0700, remoção de resíduo, preservação de job ativo e cleanup
+  normal. README explica tuplas mortas/TOAST, WAL e backups até VACUUM/rotação.
+
+S6 — Passou.
+- claim grava attempt do contexto (zero-based). touch/finish verificam
+  (job_id, attempt); claim antigo não sobrepõe tentativa mais recente.
+- Reconciliação zera attempt ao trocar job; encerramento usa a tentativa vigente.
+- Campo/check/trigger e metadata adicionados na própria 0008 por decisão expressa
+  do coordenador: só havia bancos descartáveis, já removidos, sem aplicação em
+  produção. Docstring registra a condição; não foi criada 0009, cabeça 0008
+  e quatro casos G3 permanecem intactos. Não se recomenda reescrever migração
+  aplicada em produção; esta é a exceção pré-produção autorizada desta rodada.
+- Teste novo prova que touch/finish da tentativa 0 falham após claim da tentativa 1,
+  e só a tentativa 1 termina/apaga os bytes. Casos congelados e catálogo passaram.
+
+S7 — Passou.
+- PedidoEmProcesso.content repr=False, coberto por teste.
+- Filho transmite JSON limitado com códigos/categorias e versão/contagem; sem
+  texto, repr, mensagem de provedor, traceback ou DETAIL do Postgres.
+- Erro de persistência no pai gera log só categoria/tipo e exceção sanitizada
+  com cadeia suprimida. Caso novo provoca erro real em trigger Postgres com
+  mensagem/DETAIL sentinelas: nenhum aparece no log/traceback que sai do worker.
+
+A3/A5/A6 — Passou (código/documentação).
+- Comentário _CATEGORIAS restrito a IngestionStageError; Busy/LeaseLost continuam
+  em ramos próprios.
+- README documenta descarte do histórico finalizado ao descer a 0007.
+- Diagnóstico grava só em tmp_path; evidência histórica versionada não é reescrita.
+
+LIMITES E PENDÊNCIAS DE REVISÃO
+- S3 (pré-checagem ZIP) está com o arquiteto; S8 (papéis de banco) está destinado
+  à mudança de deploy. Não editei packages/contracts, apps/api ou infra.
+- Referências de evidência no frontmatter (A4) pertencem ao coordenador; este
+  relatório e as focais permitem atualizar os apontamentos sem mudar seus status.
+- Isolamento aqui contém recursos e processo, sem alegar namespace/syscall ou
+  separação de credenciais: o filho executa ingestão e precisa dos clientes reais.
+- Quatro casos G3 intactos: casos-intactos-r4.txt; validador-r4.txt e limpeza-r4.json.
+- Testes novos foram abertos em arquivos novos antes do bloco principal de código;
+  foram complementados depois com o erro de banco e a reprodução de kill/S2.
+  Preservadas todas as falhas de setup e da suíte, sem apresentar focais como
+  nova suíte integral. Não há avaliação com chamadas reais nesta rodada.
+- Precisa de nova revisão Anthropic e seguranca-llm; não houve autoaprovação G4,
+  commit, push, merge ou deploy.

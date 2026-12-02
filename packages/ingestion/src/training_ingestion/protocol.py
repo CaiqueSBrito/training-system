@@ -491,7 +491,10 @@ class DurableIngestionProtocol:
         # PermissionError precisa vir antes de OSError; bugs nunca viram storage.
         from sqlalchemy.exc import OperationalError as SqlOperationalError
         from psycopg import OperationalError as PgOperationalError
-        if isinstance(exc, (OSError, SqlOperationalError, PgOperationalError)):
+        import errno
+        if isinstance(exc, (ConnectionError, SqlOperationalError, PgOperationalError)):
+            return 'storage', None, True
+        if isinstance(exc, OSError) and exc.errno in {errno.EIO, errno.ENOSPC, errno.EAGAIN, errno.EMFILE, errno.ENFILE}:
             return 'storage', None, True
         return 'internal', None, False
 

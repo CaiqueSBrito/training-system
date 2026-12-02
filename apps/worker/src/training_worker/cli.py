@@ -11,6 +11,8 @@ async def serve(settings, *, once=False):
     app = create_worker_app(settings)
     try:
         async with app.open_async():
+            from .reconciliation import recover_stalled_reconciliation
+            await recover_stalled_reconciliation(app)
             await app.run_worker_async(wait=not once)
     finally:
         if app.owns_lineage_engine:

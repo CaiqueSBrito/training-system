@@ -1,4 +1,7 @@
-"""Pedido e bytes de documentos; estados e integridade impostos no Postgres."""
+"""Pedido e bytes; R4 alterada antes de qualquer aplicação em produção.
+
+Somente bancos descartáveis existiam; attempt acrescentado para fencing por execução.
+"""
 from alembic import op
 
 revision = '0008'
@@ -19,6 +22,7 @@ CREATE TABLE document_request (
  document_version_id TEXT REFERENCES document_version(document_version_id),
  job_id BIGINT NOT NULL,
  requeues INTEGER NOT NULL DEFAULT 0,
+ attempt INTEGER NOT NULL DEFAULT 0 CONSTRAINT document_request_attempt CHECK (attempt >= 0),
  created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
  updated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
  finished_at TIMESTAMPTZ,
@@ -63,10 +67,10 @@ BEGIN
    RAISE EXCEPTION 'pedido de documento imutável' USING ERRCODE='23514';
  END IF;
  IF NEW.job_id IS DISTINCT FROM OLD.job_id THEN
-   IF NEW.state <> 'pendente' OR NEW.requeues <> OLD.requeues+1 OR NEW.document_version_id IS NOT NULL THEN
+   IF NEW.state <> 'pendente' OR NEW.requeues <> OLD.requeues+1 OR NEW.document_version_id IS NOT NULL OR NEW.attempt <> 0 THEN
      RAISE EXCEPTION 'reenfileiramento inválido' USING ERRCODE='23514';
    END IF;
- ELSIF NEW.requeues <> OLD.requeues OR NOT (
+ ELSIF NEW.attempt < OLD.attempt OR NEW.requeues <> OLD.requeues OR NOT (
       (OLD.state='pendente' AND NEW.state IN ('pendente','processando')) OR
       (OLD.state='processando' AND NEW.state IN ('processando','pronto','recusado','falhou')) OR
       (OLD.state='pendente' AND NEW.state='falhou' AND NEW.reason='erro_interno')) THEN

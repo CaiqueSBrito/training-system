@@ -21,6 +21,8 @@ def create_worker_app(settings: WorkerSettings, *, engine=None):
                 raise ValueError('Revisão de migração incompatível com o worker')
         app = criar_app_fila(PsycopgConnector(kwargs=kwargs_da_url(settings.database_url),
             min_size=1, max_size=settings.concurrency+2))
+        from .temporary import prepare_tmpdir
+        prepare_tmpdir(settings.tmpdir)
         from .jobs import register_jobs
         register_jobs(app, engine, settings)
         # O criador do engine injetado mantém sua propriedade; CLI fecha só o próprio.

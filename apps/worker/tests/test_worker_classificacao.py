@@ -10,7 +10,7 @@ from training_ingestion.protocol import IngestionStageError, IngestionBusy, Inge
     (IngestionBusy(), None, None, True),
     (IngestionLeaseLost(), None, None, True),
     (TimeoutError(), None, None, True),
-    (OSError(), None, None, True),
+    (OSError(), 'falhou', 'erro_interno', False),
     (psycopg.OperationalError(), None, None, True),
     (OperationalError('sql', {}, RuntimeError()), None, None, True),
     (PermissionError(), 'falhou', 'erro_interno', False),

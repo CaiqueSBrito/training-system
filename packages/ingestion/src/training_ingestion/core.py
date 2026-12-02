@@ -71,7 +71,10 @@ class DoclingParser:
 
     canonical_version = "docling-order-v2:item-text-exact:table-markdown:separator-LF2:codepoints"
 
-    def __init__(self):
+    def __init__(self, *, document_timeout=300, max_num_pages=1000, max_file_size=20*1024**2):
+        if any(type(v) is not int or v <= 0 for v in (document_timeout, max_num_pages, max_file_size)):
+            raise ValueError('Limites Docling devem ser inteiros positivos')
+        self.document_timeout, self.max_num_pages, self.max_file_size = document_timeout, max_num_pages, max_file_size
         self._lock = Lock()
         self._converter = None
 
@@ -83,7 +86,7 @@ class DoclingParser:
         from docling.datamodel.base_models import InputFormat
         from docling.datamodel.pipeline_options import PdfPipelineOptions
         from docling.document_converter import DocumentConverter, PdfFormatOption
-        options = PdfPipelineOptions(enable_remote_services=False)
+        options = PdfPipelineOptions(enable_remote_services=False, document_timeout=self.document_timeout)
         options.heading_hierarchy_options.enabled = True
         return DocumentConverter(
             allowed_formats=[InputFormat.PDF, InputFormat.DOCX, InputFormat.MD],
@@ -96,7 +99,8 @@ class DoclingParser:
             with self._lock:
                 if self._converter is None:
                     self._converter = self._build_converter()
-                result = self._converter.convert(DocumentStream(name=filename, stream=BytesIO(data)))
+                result = self._converter.convert(DocumentStream(name=filename, stream=BytesIO(data)),
+                    max_num_pages=self.max_num_pages, max_file_size=self.max_file_size)
                 if result.status != ConversionStatus.SUCCESS:
                     raise IngestionError("falha_no_parse: conversão incompleta")
                 return self._adapt(result.document, filename, document_version_id)

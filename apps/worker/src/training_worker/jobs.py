@@ -3,7 +3,6 @@ from dataclasses import dataclass
 import logging
 import os
 from pathlib import Path
-import tempfile
 from uuid import UUID
 
 import psycopg
@@ -13,14 +12,20 @@ from sqlalchemy.exc import OperationalError
 from training_contracts.documentos import (
     detectar_formato, EstadoPedido, FormatoRecusado, MotivoPedido,
 )
-from training_ingestion import IngestionError, ingest_document
+from training_ingestion import IngestionError
 from training_ingestion.protocol import IngestionBusy, IngestionLeaseLost, IngestionStageError
 from training_lineage.documentos import DocumentRequestRepository
 from training_lineage.fila import TAREFA_INGESTAO, FILA_INGESTAO
 from .reconciliation import register_reconciliation
+from .isolation import run_bounded, import_path, ResourceRejected
+from .temporary import private_job_directory
 
 log = logging.getLogger(__name__)
 TENTATIVAS_INGESTAO = 8
+
+
+class JobPersistenceFailure(Exception):
+    pass
 
 
 class IngestaoTransitoria(Exception):
@@ -44,7 +49,7 @@ class ClassificacaoFalha:
     reason: MotivoPedido | None
 
 
-# Default de retry definido apenas para estas categorias reconhecidas.
+# Defaults apenas de IngestionStageError; Busy/LeaseLost têm ramos próprios.
 _CATEGORIAS = {
     'provider': True, 'timeout': True, 'storage': True,
     'invalid_output': False, 'configuration': False, 'conflict': False,
@@ -69,6 +74,8 @@ def _failure(category, retryable=False):
 
 
 def classificar_falha(exc: Exception) -> ClassificacaoFalha:
+    if isinstance(exc, ResourceRejected):
+        return ClassificacaoFalha('resource_limit', False, EstadoPedido.RECUSADO, MotivoPedido.ARQUIVO_INVALIDO)
     if isinstance(exc, FormatoRecusado):
         return ClassificacaoFalha('format', False, EstadoPedido.RECUSADO, exc.motivo)
     if isinstance(exc, IngestionError):
@@ -92,7 +99,10 @@ def classificar_falha(exc: Exception) -> ClassificacaoFalha:
         return _failure('timeout', True)
     if isinstance(exc, PermissionError):
         return _failure('conflict')
-    if isinstance(exc, (OSError, OperationalError, psycopg.OperationalError)):
+    import errno
+    if isinstance(exc, (ConnectionError, OperationalError, psycopg.OperationalError)):
+        return _failure('storage', True)
+    if isinstance(exc, OSError) and exc.errno in {errno.EIO, errno.ENOSPC, errno.EAGAIN, errno.EMFILE, errno.ENFILE}:
         return _failure('storage', True)
     return _failure('internal')
 
@@ -100,15 +110,28 @@ def classificar_falha(exc: Exception) -> ClassificacaoFalha:
 def register_jobs(app, engine, settings):
     @app.task(name=TAREFA_INGESTAO, queue=FILA_INGESTAO, pass_context=True, retry=TentativasIngestao())
     def ingerir_pedido(context, *, request_id: str):
+        try:
+            return execute_request(context, request_id=request_id)
+        except IngestaoTransitoria:
+            raise
+        except Exception as exc:
+            log.error('Job interrompido: categoria=internal tipo=%s', type(exc).__name__)
+            raise JobPersistenceFailure('Falha interna do job') from None
+
+    def execute_request(context, *, request_id: str):
         request = UUID(request_id)
         job_id = context.job.id
+        attempt = context.job.attempts
         if context.job.attempts >= TENTATIVAS_INGESTAO:
             with engine.begin() as conn:
-                DocumentRequestRepository(conn).finish(request, job_id=job_id, state=EstadoPedido.FALHOU,
+                repo = DocumentRequestRepository(conn)
+                if repo.claim(request, job_id=job_id, attempt=attempt) is None:
+                    return
+                repo.finish(request, job_id=job_id, attempt=attempt, state=EstadoPedido.FALHOU,
                     reason=MotivoPedido.ERRO_INTERNO, document_version_id=None, allow_pending=True)
             return
         with engine.begin() as conn:
-            pedido = DocumentRequestRepository(conn).claim(request, job_id=job_id)
+            pedido = DocumentRequestRepository(conn).claim(request, job_id=job_id, attempt=attempt)
         if pedido is None:
             return
         state = reason = version = failure = None
@@ -117,16 +140,17 @@ def register_jobs(app, engine, settings):
                                         verificar_descompressao=True)
             if detected != pedido.format:
                 raise FormatoRecusado(MotivoPedido.FORMATO_NAO_SUPORTADO)
-            with tempfile.TemporaryDirectory(prefix='training-ingest-') as directory:
+            with private_job_directory(settings.tmpdir) as directory:
                 os.chmod(directory, 0o700)
-                path = Path(directory) / (Path(pedido.filename).stem + detected.extensao)
+                path = Path(directory) / ('documento' + detected.extensao)
                 descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(descriptor, 'wb') as stream:
                     stream.write(pedido.content)
-                result = ingest_document(path, pedido.owner_id, engine=engine,
-                    document_id=str(request), env_file=settings.env_file)
-            version = result.version.document_version_id
-            if result.chunks:
+                from training_ingestion import indexing
+                result = run_bounded('training_worker.isolation:ingest_child',
+                    (str(path), pedido.owner_id, str(request), settings, import_path(indexing.GeminiModels)), settings)
+            version = result['version']
+            if result['chunks']:
                 state = EstadoPedido.PRONTO
             else:
                 with engine.connect() as conn:
@@ -140,11 +164,11 @@ def register_jobs(app, engine, settings):
         if failure is not None:
             if failure.retryable and context.job.attempts+1 < TENTATIVAS_INGESTAO:
                 with engine.begin() as conn:
-                    DocumentRequestRepository(conn).touch(request, job_id=job_id)
+                    DocumentRequestRepository(conn).touch(request, job_id=job_id, attempt=attempt)
                 raise IngestaoTransitoria(failure.category) from None
             state = EstadoPedido.FALHOU if failure.retryable else failure.state
             reason = MotivoPedido.INDISPONIBILIDADE_TEMPORARIA if failure.retryable else failure.reason
         with engine.begin() as conn:
-            DocumentRequestRepository(conn).finish(request, job_id=job_id,
+            DocumentRequestRepository(conn).finish(request, job_id=job_id, attempt=attempt,
                 state=state, reason=reason, document_version_id=version)
     register_reconciliation(app, engine)

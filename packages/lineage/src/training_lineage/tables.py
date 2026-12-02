@@ -327,6 +327,8 @@ document_request = Table(
     Column('document_version_id', Text, ForeignKey('document_version.document_version_id')),
     Column('job_id', BigInteger, nullable=False),
     Column('requeues', Integer, nullable=False, server_default=text('0')),
+    Column('attempt', Integer, nullable=False, server_default=text('0')),
+    CheckConstraint('attempt >= 0', name='document_request_attempt'),
     Column('created_at', DateTime(timezone=True), nullable=False, server_default=func.clock_timestamp()),
     Column('updated_at', DateTime(timezone=True), nullable=False, server_default=func.clock_timestamp()),
     Column('finished_at', DateTime(timezone=True)),
