@@ -1,0 +1,34 @@
+# Ajuste decorrente de N1 em `infra/tests/test_dep_r2_hardening.py` (T-033)
+
+Data: 2026-12-02  
+Motivo: com N1, as expressões `${LANGFUSE_...:?}` foram movidas de `infra/compose.prod.yaml` para `infra/compose.langfuse.yaml` para que a pilha básica suba sem Langfuse; consequentemente, a verificação de recusa de segredos ausentes do Langfuse em `test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli` precisa passar `extra_files=(COMPOSE_LANGFUSE,)`. Nenhuma asserção de segurança foi removida.
+
+## SHA-256
+
+- Anterior: `d6a06caed9bcc7ad6ce6f3eb4a30bd26513260f3fa9149167b7f955952ae6ea9` (`infra/tests/test_dep_r2_hardening.py`)
+- Novo: `241e510b7276e903518bda197f0c6a5489e9a663af2a4b9f9235c9530a42b9f2` (`infra/tests/test_dep_r2_hardening.py`)
+- Novo arquivo N1/N2: `fc37bf03aaf49bfc254d7594db3ea624b865e8eabb3dc533cbbba6e46967a6ca` (`infra/tests/test_dep_r2_n1_n2.py`)
+
+## Diff
+
+```diff
+--- a/infra/tests/test_dep_r2_hardening.py
++++ b/infra/tests/test_dep_r2_hardening.py
+@@ -53,9 +53,16 @@ def test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli(tmp_path: P
+     for missing in LANGFUSE_SECRETS:
+         env = sample_prod_env(**{missing: None})
+         env_file = write_env_file(tmp_path, env, name=f".env.missing.{missing}")
+-        res = run_compose(env_file, ["config"], profiles=("langfuse",), check=False, timeout=60)
++        res = run_compose(
++            env_file,
++            ["config"],
++            extra_files=(COMPOSE_LANGFUSE,),
++            profiles=("langfuse",),
++            check=False,
++            timeout=60,
++        )
+         combined = f"{res.stdout}\n{res.stderr}"
+-        assert res.returncode != 0, f"compose.prod.yaml aceitou ausência de {missing} no perfil langfuse"
++        assert res.returncode != 0, f"compose.langfuse.yaml aceitou ausência de {missing} no perfil langfuse"
+         assert missing in combined, f"Erro não nomeou {missing}:\n{combined}"
+```

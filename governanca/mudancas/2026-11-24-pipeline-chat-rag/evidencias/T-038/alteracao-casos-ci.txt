@@ -1,0 +1,32 @@
+Alteração autorizada por delegação em T-034: somente skip explícito sem chave na fixture compartilhada, sem mudar asserções.
+
+packages/retrieval/tests/test_vizinhos_subsecao.py
+sha256 antigo: 5e8eba02c56118e4873d7bb4e43c747ec492832e3bffd39b88fc073fad7f78d3
+sha256 novo: a33d7b7af5f347b4858ae4d010490dd2b83d4aac350abc97ddecd36bccbe4c93
+
+packages/retrieval/tests/test_vizinhos_prefixo.py
+sha256 antigo: 58846b5be6f192654c760edffcf32078a41d9877d4c0f059fa639c5e27208767
+sha256 novo: 58846b5be6f192654c760edffcf32078a41d9877d4c0f059fa639c5e27208767
+
+packages/retrieval/tests/test_vizinhos_ressalvas.py
+sha256 antigo: 710eb18e439a85ec7af597d4856227503a20cddb3be9a765884ce17142182c8d
+sha256 novo: 710eb18e439a85ec7af597d4856227503a20cddb3be9a765884ce17142182c8d
+
+packages/retrieval/tests/test_vizinhos_observabilidade.py
+sha256 antigo: 87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2
+sha256 novo: 87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2
+
+Diff completo:
+diff --git a/packages/retrieval/tests/test_vizinhos_subsecao.py b/packages/retrieval/tests/test_vizinhos_subsecao.py
+index 9a8fe5e..e1f42e9 100644
+--- a/packages/retrieval/tests/test_vizinhos_subsecao.py
++++ b/packages/retrieval/tests/test_vizinhos_subsecao.py
+@@ -37,6 +37,8 @@ class SeedScores:
+ 
+ @pytest.fixture(scope='module')
+ def neighbors(engine, qdrant_url, tmp_path_factory):
++    if not ModelSettings.from_env().api_key:
++        pytest.skip('sem GEMINI_API_KEY: neighbors requer o juiz de injeção real')
+     client = QdrantClient(url=qdrant_url, cloud_inference=True)
+     model = EmbeddingsOnly(replace(ModelSettings.from_env(), qdrant_url=qdrant_url))
+     index = QdrantIndex(client, model.settings)

@@ -25,38 +25,6 @@ x-langfuse-depends-on: &langfuse-depends-on
   minio:
     condition: service_healthy
 
-x-langfuse-common-env: &langfuse-common-env
-  NEXTAUTH_URL: ${LANGFUSE_HOST:-http://localhost:3000}
-  DATABASE_URL: postgresql://${LANGFUSE_POSTGRES_USER:-langfuse}:${LANGFUSE_POSTGRES_PASSWORD:?Defina LANGFUSE_POSTGRES_PASSWORD}@langfuse-postgres:5432/${LANGFUSE_POSTGRES_DB:-langfuse}
-  SALT: ${LANGFUSE_SALT:?Defina LANGFUSE_SALT}
-  ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?Defina LANGFUSE_ENCRYPTION_KEY}
-  TELEMETRY_ENABLED: "false"
-  LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "false"
-  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
-  CLICKHOUSE_URL: http://clickhouse:8123
-  CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
-  CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?Defina LANGFUSE_CLICKHOUSE_PASSWORD}
-  CLICKHOUSE_CLUSTER_ENABLED: "false"
-  CLICKHOUSE_CLUSTER_NAME: default
-  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
-  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
-  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ROOT_USER:-minio}
-  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_ROOT_PASSWORD:?Defina LANGFUSE_MINIO_ROOT_PASSWORD}
-  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
-  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
-  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
-  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
-  LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
-  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ROOT_USER:-minio}
-  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_ROOT_PASSWORD:?Defina LANGFUSE_MINIO_ROOT_PASSWORD}
-  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
-  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
-  LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
-  LANGFUSE_S3_BATCH_EXPORT_ENABLED: "false"
-  REDIS_HOST: redis
-  REDIS_PORT: "6379"
-  REDIS_AUTH: ${LANGFUSE_REDIS_AUTH:?Defina LANGFUSE_REDIS_AUTH}
-
 services:
   app-postgres:
     image: docker.io/postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
@@ -437,7 +405,9 @@ services:
       BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
 
   # --------------------------------------------------------------------------
-  # Perfil opcional langfuse (ADR-0005, ADR-0019 §4 — sem portas públicas, R2/M2/B5)
+  # Perfil opcional langfuse (ADR-0005, ADR-0019 §4 — sem portas públicas, N1/N2/B5)
+  # Segredos obrigatórios (${LANGFUSE_...:?}) vivem em infra/compose.langfuse.yaml
+  # para não bloquear a pilha básica quando o perfil langfuse não está ativo (N1).
   # --------------------------------------------------------------------------
   langfuse-postgres:
     image: docker.io/postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
@@ -460,7 +430,6 @@ services:
     environment:
       POSTGRES_DB: ${LANGFUSE_POSTGRES_DB:-langfuse}
       POSTGRES_USER: ${LANGFUSE_POSTGRES_USER:-langfuse}
-      POSTGRES_PASSWORD: ${LANGFUSE_POSTGRES_PASSWORD:?Defina LANGFUSE_POSTGRES_PASSWORD}
       TZ: UTC
       PGTZ: UTC
     volumes:
@@ -488,7 +457,6 @@ services:
     environment:
       CLICKHOUSE_DB: ${LANGFUSE_CLICKHOUSE_DB:-default}
       CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
-      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?Defina LANGFUSE_CLICKHOUSE_PASSWORD}
     volumes:
       - langfuse_clickhouse_data:/var/lib/clickhouse
       - langfuse_clickhouse_logs:/var/log/clickhouse-server
@@ -511,22 +479,24 @@ services:
     cap_drop:
       - ALL
     cap_add:
+      - CHOWN
       - SETGID
       - SETUID
     security_opt:
       - no-new-privileges:true
     networks:
       - observability
-    environment:
-      REDISCLI_AUTH: ${LANGFUSE_REDIS_AUTH:?Defina LANGFUSE_REDIS_AUTH}
-    # M2: senha gravada em arquivo 0600 em /tmp em vez de --requirepass na linha de comando.
+    # M2/N2: senha gravada em arquivo 0600 pertencente ao usuário redis (sem --requirepass na CLI).
     entrypoint:
       - /bin/sh
       - -eu
       - -c
       - |
         umask 077
+        : "$${REDISCLI_AUTH:?Defina LANGFUSE_REDIS_AUTH (use infra/compose.langfuse.yaml)}"
         printf 'requirepass %s\nmaxmemory-policy noeviction\n' "$$REDISCLI_AUTH" > /tmp/redis.conf
+        chmod 0600 /tmp/redis.conf
+        chown redis:redis /tmp/redis.conf
         exec docker-entrypoint.sh redis-server /tmp/redis.conf
     volumes:
       - langfuse_redis_data:/data
@@ -555,7 +525,6 @@ services:
       - "mkdir -p /data/langfuse && minio server --address ':9000' --console-address ':9001' /data"
     environment:
       MINIO_ROOT_USER: ${LANGFUSE_MINIO_ROOT_USER:-minio}
-      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_ROOT_PASSWORD:?Defina LANGFUSE_MINIO_ROOT_PASSWORD}
     volumes:
       - langfuse_minio_data:/data
     healthcheck:
@@ -578,7 +547,6 @@ services:
     networks:
       - observability
     depends_on: *langfuse-depends-on
-    environment: *langfuse-common-env
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3030/api/health\" || exit 1"]
       interval: 10s
@@ -599,10 +567,6 @@ services:
     networks:
       - observability
     depends_on: *langfuse-depends-on
-    environment:
-      <<: *langfuse-common-env
-      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?Defina LANGFUSE_NEXTAUTH_SECRET}
-      LANGFUSE_S3_MEDIA_UPLOAD_INTERNAL_ENDPOINT: http://minio:9000
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$HOSTNAME:3000/api/public/health?failIfDatabaseUnavailable=true\" || exit 1"]
       interval: 10s

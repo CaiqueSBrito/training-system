@@ -1,0 +1,6 @@
+   Building training-llm @ file:///home/caique-brito/Documentos/Caique/Training%20System/packages/llm
+      Built training-llm @ file:///home/caique-brito/Documentos/Caique/Training%20System/packages/llm
+Uninstalled 1 package in 1ms
+Installed 1 package in 0.85ms
+....................................                                     [100%]
+36 passed in 76.81s (0:01:16)

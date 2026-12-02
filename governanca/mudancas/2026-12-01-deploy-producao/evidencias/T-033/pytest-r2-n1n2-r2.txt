@@ -1,0 +1,35 @@
+# Prova focal N1/N2 R2 (T-033 — chmod antes de chown no Redis)
+# Data UTC início: 2026-12-02T17:16:47Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 19 items
+
+infra/tests/test_dep_r2_n1_n2.py::test_n1_pilha_basica_resolve_com_todas_variaveis_langfuse_vazias_e_overlay_recusa PASSED [  5%]
+infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps PASSED [ 10%]
+infra/tests/test_dep_r2_hardening.py::test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli PASSED [ 15%]
+infra/tests/test_dep_r2_hardening.py::test_r4_overlay_langfuse_conecta_api_e_worker_e_base_segue_isolada PASSED [ 21%]
+infra/tests/test_dep_r2_hardening.py::test_m3_m4_m5_b1_b2_b3_b4_b5_b6_b7_b12_endurecimento_estatico PASSED [ 26%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios PASSED [ 31%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 36%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 42%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 47%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 52%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_BACKUP_PASSWORD] PASSED [ 57%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[QDRANT_API_KEY] PASSED [ 63%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 68%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 73%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 78%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 84%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 89%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false PASSED [ 94%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [100%]
+
+============================== 19 passed in 6.00s ==============================
+
+# Data UTC fim: 2026-12-02T17:16:53Z
+# Exit code: 0

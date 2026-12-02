@@ -37,6 +37,8 @@ class SeedScores:
 
 @pytest.fixture(scope='module')
 def neighbors(engine, qdrant_url, tmp_path_factory):
+    if not ModelSettings.from_env().api_key:
+        pytest.skip('sem GEMINI_API_KEY: neighbors requer o juiz de injeção real')
     client = QdrantClient(url=qdrant_url, cloud_inference=True)
     model = EmbeddingsOnly(replace(ModelSettings.from_env(), qdrant_url=qdrant_url))
     index = QdrantIndex(client, model.settings)

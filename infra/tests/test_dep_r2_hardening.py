@@ -53,9 +53,16 @@ def test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli(tmp_path: P
     for missing in LANGFUSE_SECRETS:
         env = sample_prod_env(**{missing: None})
         env_file = write_env_file(tmp_path, env, name=f".env.missing.{missing}")
-        res = run_compose(env_file, ["config"], profiles=("langfuse",), check=False, timeout=60)
+        res = run_compose(
+            env_file,
+            ["config"],
+            extra_files=(COMPOSE_LANGFUSE,),
+            profiles=("langfuse",),
+            check=False,
+            timeout=60,
+        )
         combined = f"{res.stdout}\n{res.stderr}"
-        assert res.returncode != 0, f"compose.prod.yaml aceitou ausência de {missing} no perfil langfuse"
+        assert res.returncode != 0, f"compose.langfuse.yaml aceitou ausência de {missing} no perfil langfuse"
         assert missing in combined, f"Erro não nomeou {missing}:\n{combined}"
 
     resolved = resolve_compose_config(tmp_path, profiles=("langfuse",))

@@ -1,0 +1,8 @@
+# Comando: uv run validar-governanca (pós-N1/N2)
+# Data UTC: 2026-12-02T17:17:11Z
+
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-033.md: caso aprovado infra/tests/test_dep_r2_hardening.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-035.md: caso aprovado infra/tests/test_dep_jornada_prod.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 2 erro(s)
+
+# Exit code: 1

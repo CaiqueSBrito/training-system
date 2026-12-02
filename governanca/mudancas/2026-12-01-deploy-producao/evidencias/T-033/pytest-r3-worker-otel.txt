@@ -1,0 +1,118 @@
+# Prova focal R3 (N1 + N2 + worker opentelemetry/training-observability)
+# Data UTC início: 2026-12-02T17:27:47Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 4 items
+
+infra/tests/test_dep_r2_n1_n2.py::test_n1_pilha_basica_resolve_com_todas_variaveis_langfuse_vazias_e_overlay_recusa PASSED [ 25%]
+infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps PASSED [ 50%]
+infra/tests/test_dep_r2_n1_n2.py::test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts FAILED [ 75%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] FAILED [100%]
+
+=================================== FAILURES ===================================
+___ test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts ____
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-6/test_worker_contem_opentelemet0')
+
+    @pytest.mark.image_build
+    def test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts(tmp_path: Path) -> None:
+        """Regressão T-035/T-039: imagem worker inclui training-observability/opentelemetry exigido por training_llm.retry.record_attempts."""
+        env_file = write_env_file(tmp_path, sample_prod_env())
+>       build = run_compose(env_file, ["build", "worker"], check=False, timeout=1200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+infra/tests/test_dep_r2_n1_n2.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+infra/tests/conftest.py:162: in run_compose
+    return subprocess.run(
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:557: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:1223: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:2156: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['docker', 'compose', '-f', '/home/caique-brito...>
+endtime = 2866.853687099, orig_timeout = 1200
+stdout_seq = [b'#1 [internal] load local bake definitions\n', b'#1 reading from stdin 1.11kB done\n#1 DONE 0.0s\n\n#2 [internal] lo...\n\n#11 [builder  3/11] WORKDIR /app\n#11 CACHED\n\n#12 [builder  5/11] COPY packages ./packages\n#12 CACHED\n\n', ...]
+stderr_seq = [b' Image ghcr.io/caiquesbrito/training-system/worker:t033-local-test Building \n']
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['docker', 'compose', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-6/test_worker_contem_opentelemet0/.env.prod.test', 'build', 'worker']' timed out after 1200 seconds
+
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:1270: TimeoutExpired
+_ test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] _
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-6/test_imagem_construida_nao_rod0')
+service = 'worker'
+
+    @pytest.mark.image_build
+    @pytest.mark.parametrize("service", ["api", "worker", "web"])
+    def test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes(
+        tmp_path: Path, service: str
+    ) -> None:
+        """DEP-IMG-001 (cenário 1): imagem construída roda sem root, sem .env/segredos, sem testes e sem ferramentas de build."""
+        require_compose_prod()
+        env_file = write_env_file(tmp_path, sample_prod_env())
+    
+>       build = run_compose(env_file, ["build", service], check=False, timeout=1200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+infra/tests/test_dep_img_imagens.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+infra/tests/conftest.py:162: in run_compose
+    return subprocess.run(
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:557: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:1223: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:2156: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['docker', 'compose', '-f', '/home/caique-brito...>
+endtime = 4066.969658217, orig_timeout = 1200
+stdout_seq = [b'#1 [internal] load local bake definitions\n', b'#1 reading from stdin 1.11kB done\n#1 DONE 0.0s\n\n#2 [internal] lo...pi/pyproject.toml\n#13 CACHED\n\n#14 [builder  2/11] COPY --from=uv_bin /uv /uvx /usr/local/bin/\n#14 CACHED\n\n', ...]
+stderr_seq = [b' Image ghcr.io/caiquesbrito/training-system/worker:t033-local-test Building \n']
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['docker', 'compose', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-6/test_imagem_construida_nao_rod0/.env.prod.test', 'build', 'worker']' timed out after 1200 seconds
+
+../../../.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/subprocess.py:1270: TimeoutExpired
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_r2_n1_n2.py::test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts
+FAILED infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker]
+=================== 2 failed, 2 passed in 2404.52s (0:40:04) ===================
+
+# Data UTC fim: 2026-12-02T18:07:53Z
+# Exit code: 1

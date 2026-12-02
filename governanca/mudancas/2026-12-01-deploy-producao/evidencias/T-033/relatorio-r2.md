@@ -75,3 +75,17 @@ Detalhes da migração PyTorch CPU em `evidencias/T-033/torch-cpu.md`.
   - `ghcr.io/caiquesbrito/training-system/backup:t033-local-test` — `sha256:7b70cc336c3d9b2641b23980764084d4ec0b27253367b9bea1f469d17f31905b` (451 MB)
 - **Validador (`evidencias/T-033/validador-r2-focal.txt`)**: exit 1 apenas pelo hash novo de `infra/tests/test_dep_bkp_backup.py` (`7216437e2db52472d916b6203715c747b71206772b2a363f3535f749ce7168f1`) pendente no frontmatter de `T-033.md`.
 - **Limpeza**: 0 contêineres, 0 redes e 0 volumes residuais `ts-t033`.
+
+---
+
+## Correção das regressões N1 e N2 da reavaliação OpenAI R2 (`evidencias/T-033/pytest-r2-n1n2-r2.txt`)
+
+- **N1 (`infra/compose.prod.yaml` + `infra/compose.langfuse.yaml`)**: `x-langfuse-common-env` e todas as expressões obrigatórias `${LANGFUSE_...:?}` foram movidas de `infra/compose.prod.yaml` para `infra/compose.langfuse.yaml` (sem reintroduzir nenhum default `changeme` ou chave zero). A pilha básica (`compose.prod.yaml` sem perfil) agora resolve com exit 0 mesmo com todas as variáveis `LANGFUSE_*` vazias/ausentes; o overlay `compose.langfuse.yaml` continua recusando qualquer um dos 9 segredos Langfuse ausentes/vazios nomeando a variável.
+- **N2 (`infra/compose.prod.yaml`, serviço `redis`)**: adicionado `CHOWN` em `cap_add` (`[CHOWN, SETGID, SETUID]`) e ajustado o entrypoint para gravar `/tmp/redis.conf` com `umask 077`, `chmod 0600` antes de `chown redis:redis` e `exec docker-entrypoint.sh redis-server /tmp/redis.conf` (sem `--requirepass` na CLI).
+- **Novos testes**: `infra/tests/test_dep_r2_n1_n2.py` (`fc37bf03aaf49bfc254d7594db3ea624b865e8eabb3dc533cbbba6e46967a6ca`), cobrindo N1 (pilha básica sem `LANGFUSE_*` + recusa no overlay) e N2 (partida real do contêiner `redis` endurecido até `healthy`, `PING` → `PONG` com auth, `NOAUTH` sem auth, `/tmp/redis.conf` = `redis:600`, senha ausente de `ps`).
+- **Ajuste em caso anterior decorrente de N1**: `infra/tests/test_dep_r2_hardening.py` passou a incluir `extra_files=(COMPOSE_LANGFUSE,)` na checagem de segredos Langfuse (diff e SHA-256 novo `241e510b7276e903518bda197f0c6a5489e9a663af2a4b9f9235c9530a42b9f2` em `evidencias/T-033/alteracao-caso-r2-n1.txt`).
+- **Evidências preservadas**:
+  - `evidencias/T-033/pytest-r2-n1n2.txt`: 18/19 (`Falhou` em N2 por `chmod` depois de `chown` sem `FOWNER`).
+  - `evidencias/T-033/pytest-r2-n1n2-r2.txt`: **`19 passed in 6.00s`** (exit 0) — N1, N2 e todos os testes relacionados de `compose`/`seg_env` **`Passou`**.
+- **Validador (`evidencias/T-033/validador-r2-n1n2.txt`)**: reportou apenas o hash atualizado de `infra/tests/test_dep_r2_hardening.py` (T-033) e `infra/tests/test_dep_jornada_prod.py` (trabalho concorrente da T-035, não tocado aqui).
+- **Limpeza**: 0 contêineres, 0 redes e 0 volumes residuais `ts-t033`.

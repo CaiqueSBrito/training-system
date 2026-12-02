@@ -1,0 +1,88 @@
+# Prova focal única N1/N2 (T-033 R2)
+# Data UTC início: 2026-12-02T17:15:15Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 19 items
+
+infra/tests/test_dep_r2_n1_n2.py::test_n1_pilha_basica_resolve_com_todas_variaveis_langfuse_vazias_e_overlay_recusa PASSED [  5%]
+infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps FAILED [ 10%]
+infra/tests/test_dep_r2_hardening.py::test_r2_m2_langfuse_sem_segredos_padrao_e_redis_sem_senha_em_cli PASSED [ 15%]
+infra/tests/test_dep_r2_hardening.py::test_r4_overlay_langfuse_conecta_api_e_worker_e_base_segue_isolada PASSED [ 21%]
+infra/tests/test_dep_r2_hardening.py::test_m3_m4_m5_b1_b2_b3_b4_b5_b6_b7_b12_endurecimento_estatico PASSED [ 26%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios PASSED [ 31%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo PASSED [ 36%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] PASSED [ 42%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] PASSED [ 47%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] PASSED [ 52%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_BACKUP_PASSWORD] PASSED [ 57%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[QDRANT_API_KEY] PASSED [ 63%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] PASSED [ 68%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] PASSED [ 73%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] PASSED [ 78%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] PASSED [ 84%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file PASSED [ 89%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false PASSED [ 94%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps _
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-4/test_n2_redis_endurecido_inici0')
+
+    @pytest.mark.stack
+    def test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps(tmp_path: Path) -> None:
+        """N2: Redis com read_only/cap_drop/no-new-privileges lê /tmp/redis.conf (0600, dono redis), responde PONG com auth e recusa sem auth."""
+        env = sample_prod_env()
+        redis_pass = env["LANGFUSE_REDIS_AUTH"]
+        env_file = write_env_file(tmp_path, env)
+    
+        with disposable_compose_project(
+            "dep-n2-redis",
+            env_file,
+            extra_files=(COMPOSE_LANGFUSE,),
+            profiles=("langfuse",),
+        ) as project:
+            up = run_compose(
+                env_file,
+                ["up", "-d", "--wait", "redis"],
+                project=project,
+                extra_files=(COMPOSE_LANGFUSE,),
+                profiles=("langfuse",),
+                check=False,
+                timeout=120,
+            )
+>           assert up.returncode == 0, f"Redis endurecido não ficou saudável (N2):\nSTDOUT:\n{up.stdout}\nSTDERR:\n{up.stderr}"
+E           AssertionError: Redis endurecido não ficou saudável (N2):
+E             STDOUT:
+E             
+E             STDERR:
+E              Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Creating 
+E              Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Creating 
+E              Network ts-t033-dep-n2-redis-8747154a_observability Creating 
+E              Network ts-t033-dep-n2-redis-8747154a_observability Creating 
+E              Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Created 
+E              Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Created 
+E              Network ts-t033-dep-n2-redis-8747154a_observability Created 
+E              Network ts-t033-dep-n2-redis-8747154a_observability Created 
+E              Container ts-t033-dep-n2-redis-8747154a-redis-1 Creating 
+E              Container ts-t033-dep-n2-redis-8747154a-redis-1 Created 
+E              Container ts-t033-dep-n2-redis-8747154a-redis-1 Starting 
+E              Container ts-t033-dep-n2-redis-8747154a-redis-1 Started 
+E              Container ts-t033-dep-n2-redis-8747154a-redis-1 Waiting 
+E             container ts-t033-dep-n2-redis-8747154a-redis-1 is unhealthy
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['docker', 'compose', '-p', 'ts-t033-dep-n2-redis-8747154a', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml', '-f', '/home/caique-brito/Documentos/Caique/Training System/infra/compose.langfuse.yaml', '--env-file', '/tmp/pytest-of-caique-brito/pytest-4/test_n2_redis_endurecido_inici0/.env.prod.test', '--profile', 'langfuse', 'up', '-d', '--wait', 'redis'], returncode=1, stdout='', stderr=' Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Creating \n Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Creating \n Network ts-t033-dep-n2-redis-8747154a_observability Creating \n Network ts-t033-dep-n2-redis-8747154a_observability Creating \n Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Created \n Volume ts-t033-dep-n2-redis-8747154a_langfuse_redis_data Created \n Network ts-t033-dep-n2-redis-8747154a_observability Created \n Network ts-t033-dep-n2-redis-8747154a_observability Created \n Container ts-t033-dep-n2-redis-8747154a-redis-1 Creating \n Container ts-t033-dep-n2-redis-8747154a-redis-1 Created \n Container ts-t033-dep-n2-redis-8747154a-redis-1 Starting \n Container ts-t033-dep-n2-redis-8747154a-redis-1 Started \n Container ts-t033-dep-n2-redis-8747154a-redis-1 Waiting \ncontainer ts-t033-dep-n2-redis-8747154a-redis-1 is unhealthy\n').returncode
+
+infra/tests/test_dep_r2_n1_n2.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps
+========================= 1 failed, 18 passed in 3.29s =========================
+
+# Data UTC fim: 2026-12-02T17:15:19Z
+# Exit code: 1

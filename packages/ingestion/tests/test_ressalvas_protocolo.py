@@ -291,7 +291,8 @@ def test_T013_judge_metadata_matches_exact_request_and_changes_with_settings(mon
     client.settings=ModelSettings(judge_model='gemini/model-A')
     before=client.injection_judge_spec();client.judge_injection('safe example')
     assert captured['model']=='gemini/model-A'
-    assert captured['temperature']==0 and captured['timeout']==60 and captured['num_retries']==0
+    assert client._judge_request_configuration()['timeout']==60
+    assert captured['temperature']==0 and 0 < captured['timeout'] <= 60 and captured['num_retries']==0
     assert captured['response_format']==client._judge_request_configuration()['response_format']
     assert captured['messages'][0]['content']==client._judge_system_prompt()
     assert before['prompt_sha256']==sha256(captured['messages'][0]['content'].encode()).hexdigest()
@@ -299,3 +300,28 @@ def test_T013_judge_metadata_matches_exact_request_and_changes_with_settings(mon
     client.settings=ModelSettings(judge_model='gemini/model-B')
     assert client.injection_judge_spec()['model']=='model-B'
     assert client.injection_judge_spec()['config_sha256']!=before['config_sha256']
+
+
+def test_T039_short_turn_limits_effective_timeout_without_changing_config_fingerprint(monkeypatch):
+    import sys
+    from training_llm import GeminiModels
+    from training_llm.retry import turn_budget
+    captured={}
+    response=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
+        content='{"injection":false,"reason":"safe"}'))])
+    monkeypatch.setenv('LITELLM_LOG','WARNING')
+    monkeypatch.setattr(GeminiModels,'judge_api_key',lambda self:'test-key')
+    def completion(**kwargs):
+        captured.update(kwargs);return response
+    monkeypatch.setitem(sys.modules,'litellm',SimpleNamespace(completion=completion,
+        cache=None,input_callback=[],success_callback=[],failure_callback=[],callbacks=[],
+        service_callback=[],audit_log_callbacks=[],batch_line_item_callbacks=[],
+        _async_input_callback=[],_async_success_callback=[],_async_failure_callback=[]))
+    client=GeminiModels.__new__(GeminiModels)
+    client.settings=ModelSettings(judge_model='gemini/model-A')
+    before=client.injection_judge_spec()
+    with turn_budget(.5):
+        client.judge_injection('safe example')
+    assert client._judge_request_configuration()['timeout']==60
+    assert 0 < captured['timeout'] <= .5
+    assert client.injection_judge_spec()['config_sha256']==before['config_sha256']
