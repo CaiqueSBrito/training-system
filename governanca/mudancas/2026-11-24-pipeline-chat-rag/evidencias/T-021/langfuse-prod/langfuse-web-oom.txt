@@ -1,0 +1,51 @@
+Falha em `docker compose -p t021-langfuse-probe -f infra/compose.prod.yaml -f infra/compose.langfuse.yaml --env-file <tmp> --profile langfuse up -d --wait langfuse-web langfuse-worker` (2026-12-02T19:49:17Z -> 2026-12-02T19:50:05Z):
+exit code 1: container t021-langfuse-probe-langfuse-web-1 is unhealthy
+
+=== INSPECT RESTART / OOM ===
+RestartCount=2 OOMKilled=false StartedAt=2026-12-02T19:50:42.112446058Z
+
+=== INSPECT HEALTH ===
+{"Status":"healthy","FailingStreak":0,"Log":[
+  {"Start":"2026-12-02T16:49:28.124320236-03:00","End":"2026-12-02T16:49:28.16068203-03:00","ExitCode":1,"Output":"failed: Connection refused.\n"},
+  {"Start":"2026-12-02T16:49:33.161293809-03:00","End":"2026-12-02T16:49:33.189090073-03:00","ExitCode":1,"Output":"failed: Connection refused.\n"},
+  {"Start":"2026-12-02T16:49:38.189899721-03:00","End":"2026-12-02T16:49:43.21684861-03:00","ExitCode":-1,"Output":"Health check exceeded timeout (5s)"},
+  {"Start":"2026-12-02T16:49:48.044693752-03:00","End":"2026-12-02T16:49:53.072492189-03:00","ExitCode":-1,"Output":"Health check exceeded timeout (5s)"},
+  {"Start":"2026-12-02T16:50:10.646396201-03:00","End":"2026-12-02T16:50:14.698269183-03:00","ExitCode":0,"Output":"2026-12-02 19:50:14 URL: http://9c3270bb7180:3000/api/public/health?failIfDatabaseUnavailable=true 200 OK\n"}
+]}
+
+=== EXCERTO DE LOGS (V8 HEAP OOM) ===
+<--- Last few GCs --->
+
+[157:0x1da90000]     9126 ms: Mark-Compact 503.7 (519.1) -> 502.6 (523.2) MB, pooled: 0 MB, 47.08 / 0.00 ms  (average mu = 0.901, current mu = 0.803) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x7f785472a0c8  [/lib64/libnode.so.137]
+ 2: 0x7f78545228c9 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/lib64/libnode.so.137]
+ 3: 0x7f78554553f0  [/lib64/libnode.so.137]
+ 4: 0x7f78554554eb  [/lib64/libnode.so.137]
+ 5: 0x7f785570ed87  [/lib64/libnode.so.137]
+ 6: 0x7f7855720e65  [/lib64/libnode.so.137]
+ 7: 0x7f78556f4a43  [/lib64/libnode.so.137]
+ 8: 0x7f78556c9224  [/lib64/libnode.so.137]
+ 9: 0x7f78556b3e68  [/lib64/libnode.so.137]
+10: 0x7f78556c86cb  [/lib64/libnode.so.137]
+11: 0x7f78556d6ecb  [/lib64/libnode.so.137]
+12: 0x7f7855473afd v8::String::NewFromUtf8(v8::Isolate*, char const*, v8::NewStringType, int) [/lib64/libnode.so.137]
+13: 0x7f785474bd75  [/lib64/libnode.so.137]
+14: 0x7f7854a7208d  [/lib64/libnode.so.137]
+--
+<--- Last few GCs --->
+
+[136:0x1b240000]     8674 ms: Mark-Compact (reduce) 480.3 (501.0) -> 479.0 (493.6) MB, pooled: 0 MB, 24.50 / 0.00 ms  (+ 0.2 ms in 4 steps since start of marking, biggest step 0.2 ms, walltime since start of marking 50 ms) (average mu = 0.938, current mu [136:0x1b240000]     8902 ms: Mark-Compact 503.6 (517.1) -> 502.6 (519.7) MB, pooled: 0 MB, 53.31 / 0.00 ms  (average mu = 0.871, current mu = 0.766) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x7228f5c570c8  [/lib64/libnode.so.137]
+ 2: 0x7228f5a4f8c9 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/lib64/libnode.so.137]
+ 3: 0x7228f69823f0  [/lib64/libnode.so.137]
+ 4: 0x7228f69824eb  [/lib64/libnode.so.137]
+ 5: 0x7228f6c3bd87  [/lib64/libnode.so.137]
+ 6: 0x7228f6c4de65  [/lib64/libnode.so.137]

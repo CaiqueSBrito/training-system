@@ -57,6 +57,13 @@ QUANDO uma chamada da aplicação a um provedor de modelo (geração, juízes ou
 - Cenário: Dado 503 em todas as tentativas, Quando o máximo é atingido, Então o turno termina em erro de provedor sem exceder o prazo.
 - Cenário: Dado um 400 ou 402, Quando a chamada falha, Então não há nova tentativa.
 
+### DEP-OBS-001 — Traces da produção no Langfuse
+QUANDO a pilha de produção subir com o perfil do Langfuse, a api e o worker DEVEM exportar seus traces ao Langfuse da pilha (configuração única de observabilidade, sem conteúdo de documento, prompt completo nem segredo nos atributos), o Langfuse DEVE subir saudável dentro dos limites de memória da topologia e o projeto e as chaves DEVEM ser provisionados de forma declarativa a partir de segredos do ambiente. (ADR-0005, ADR-0019; achado da prova do Langfuse em 2026-12-02)
+
+- Cenário: Dada a pilha com o overlay do Langfuse, Quando um turno de chat termina, Então o trace `chat_turn` com os spans E1–E12 é lido de volta pela API pública do Langfuse.
+- Cenário: Dada a pilha sem o overlay, Quando um turno termina, Então nada é exportado e o turno conclui normalmente.
+- Cenário: Dado o perfil do Langfuse ocioso, Quando a pilha sobe com `--wait`, Então todos os serviços ficam saudáveis sem reinício por falta de memória.
+
 ## MODIFICA
 
 ## REMOVE

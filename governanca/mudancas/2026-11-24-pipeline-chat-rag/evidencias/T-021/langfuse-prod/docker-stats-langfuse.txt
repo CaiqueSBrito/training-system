@@ -1,0 +1,29 @@
+Coleta em 2026-12-02T19:50:15Z (projeto Compose descartável t021-langfuse-probe, após exit code 1 em `up -d --wait langfuse-web langfuse-worker`).
+
+=== PS ===
+NAMES                                     STATUS
+t021-langfuse-probe-langfuse-web-1        Up 11 seconds (healthy)
+t021-langfuse-probe-langfuse-worker-1     Up 53 seconds (healthy)
+t021-langfuse-probe-langfuse-postgres-1   Up 58 seconds (healthy)
+t021-langfuse-probe-redis-1               Up 58 seconds (healthy)
+t021-langfuse-probe-clickhouse-1          Up 59 seconds (healthy)
+t021-langfuse-probe-minio-1               Up 58 seconds (healthy)
+
+=== STATS ===
+NAME                                      CPU %     MEM USAGE / LIMIT   MEM %
+t021-langfuse-probe-langfuse-web-1        1.60%     726.3MiB / 1GiB     70.93%
+t021-langfuse-probe-langfuse-worker-1     1.00%     429.3MiB / 1GiB     41.92%
+t021-langfuse-probe-langfuse-postgres-1   0.13%     78.41MiB / 1GiB     7.66%
+t021-langfuse-probe-redis-1               0.42%     7.875MiB / 512MiB   1.54%
+t021-langfuse-probe-clickhouse-1          3.21%     326.1MiB / 4GiB     7.96%
+t021-langfuse-probe-minio-1               0.00%     66.29MiB / 512MiB   12.95%
+
+=== FREE (antes da subida, 2026-12-02T19:45:00Z) ===
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           14Gi       7,2Gi       1,3Gi       155Mi       6,8Gi       7,6Gi
+Swap:          4,0Gi       3,8Gi       168Mi
+
+=== FREE (com os 6 serviços do Langfuse no ar, 2026-12-02T19:50:15Z) ===
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           14Gi       8,5Gi       2,5Gi       170Mi       4,2Gi       6,2Gi
+Swap:          4,0Gi       4,0Gi       3,1Mi
