@@ -1,5 +1,5 @@
 # Build fora do pytest com estágio models dedicado (T-033 R3)
-# Data UTC início: 2026-12-02T18:12:20Z
+# Data UTC início: 2026-12-02T18:34:39Z
 
  Image ghcr.io/caiquesbrito/training-system/api:t033-local-test Building 
  Image ghcr.io/caiquesbrito/training-system/worker:t033-local-test Building 
@@ -7,608 +7,340 @@
 #1 reading from stdin 1.62kB done
 #1 DONE 0.0s
 
-#2 [api internal] load build definition from Dockerfile
-#2 transferring dockerfile: 3.19kB done
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.04kB done
 #2 DONE 0.0s
 
-#3 [worker internal] load build definition from Dockerfile
-#3 transferring dockerfile: 3.04kB done
+#3 [api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.19kB done
 #3 DONE 0.0s
 
-#4 [worker internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#4 [api internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
 #4 ...
 
 #5 [worker internal] load metadata for docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
-#5 DONE 1.8s
+#5 DONE 5.5s
 
-#4 [worker internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
-#4 DONE 3.8s
+#4 [api internal] load metadata for ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#4 DONE 10.2s
 
 #6 [worker internal] load .dockerignore
 #6 transferring context: 624B done
 #6 DONE 0.0s
 
-#7 [worker models 1/3] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
-#7 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
+#7 [worker uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
+#7 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff 0.0s done
 #7 DONE 0.0s
 
-#8 [worker uv_bin 1/1] FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff
-#8 resolve ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff 0.0s done
+#8 [worker models 1/3] FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
+#8 resolve docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 0.0s done
 #8 DONE 0.0s
 
-#9 [worker models 2/3] COPY --from=uv_bin /uv /uvx /usr/local/bin/
+#9 [api models 2/3] COPY --from=uv_bin /uv /uvx /usr/local/bin/
 #9 CACHED
 
 #10 [api internal] load build context
-#10 transferring context: 550.58kB 0.0s done
+#10 transferring context: 9.52kB 0.0s done
 #10 DONE 0.0s
 
-#11 [worker builder  3/10] WORKDIR /app
+#11 [api runtime 5/8] COPY --from=models --chown=10001:10001 /models/huggingface /app/.cache/huggingface
 #11 CACHED
 
-#12 [worker internal] load build context
-#12 transferring context: 1.16MB 0.0s done
-#12 DONE 0.0s
+#12 [api builder  8/10] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
+#12 CACHED
 
-#13 [worker builder  4/10] COPY pyproject.toml uv.lock ./
-#13 DONE 0.0s
+#13 [api builder  5/10] COPY packages ./packages
+#13 CACHED
 
-#14 [worker builder  5/10] COPY packages ./packages
-#14 DONE 0.0s
+#14 [api runtime 7/8] COPY --chown=10001:10001 infra/postgres/grants.sql /app/infra/postgres/grants.sql
+#14 CACHED
 
-#15 [worker builder  5/10] COPY packages ./packages
+#15 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
 #15 CACHED
 
-#16 [worker builder  4/10] COPY pyproject.toml uv.lock ./
+#16 [api runtime 3/8] WORKDIR /app
 #16 CACHED
 
-#17 [api builder  6/10] COPY apps/api ./apps/api
-#17 DONE 0.0s
+#17 [api builder  7/10] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
+#17 CACHED
 
-#18 [worker builder  6/10] COPY apps/worker ./apps/worker
-#18 DONE 0.0s
+#18 [api runtime 2/8] RUN apt-get update &&     apt-get install -y --no-install-recommends libpq5 &&     rm -rf /var/lib/apt/lists/* &&     groupadd --gid 10001 app &&     useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
+#18 CACHED
 
-#19 [api builder  7/10] COPY apps/worker/pyproject.toml ./apps/worker/pyproject.toml
-#19 DONE 0.0s
+#19 [api builder  6/10] COPY apps/api ./apps/api
+#19 CACHED
 
-#20 [worker builder  7/10] COPY apps/api/pyproject.toml ./apps/api/pyproject.toml
-#20 DONE 0.0s
+#20 [api builder  4/10] COPY pyproject.toml uv.lock ./
+#20 CACHED
 
-#21 [api builder  8/10] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
-#21 DONE 0.0s
+#21 [api runtime 4/8] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+#21 CACHED
 
-#22 [worker builder  8/10] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
-#22 DONE 0.0s
+#22 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+#22 CACHED
 
-#23 [api builder  9/10] COPY evals/pyproject.toml ./evals/pyproject.toml
-#23 DONE 0.0s
+#23 [api runtime 6/8] COPY --chown=10001:10001 packages/retrieval/calibration/bge-v1.json /app/packages/retrieval/calibration/bge-v1.json
+#23 CACHED
 
-#24 [worker builder  9/10] COPY evals/pyproject.toml ./evals/pyproject.toml
-#24 DONE 0.0s
+#24 [api builder  9/10] COPY evals/pyproject.toml ./evals/pyproject.toml
+#24 CACHED
 
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 0.265 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
-#25 0.265 Creating virtual environment at: .venv
-#25 0.300    Building training-ingestion @ file:///app/packages/ingestion
-#25 0.300    Building training-worker @ file:///app/apps/worker
-#25 0.301    Building training-lineage @ file:///app/packages/lineage
-#25 0.301    Building training-contracts @ file:///app/packages/contracts
-#25 0.301    Building training-observability @ file:///app/packages/observability
-#25 0.301    Building training-llm @ file:///app/packages/llm
-#25 0.304       Built training-llm @ file:///app/packages/llm
-#25 0.304       Built training-observability @ file:///app/packages/observability
-#25 0.305       Built training-worker @ file:///app/apps/worker
-#25 0.308       Built training-ingestion @ file:///app/packages/ingestion
-#25 0.309       Built training-contracts @ file:///app/packages/contracts
-#25 0.309       Built training-lineage @ file:///app/packages/lineage
-#25 0.979 Downloading sqlalchemy (3.3MiB)
-#25 0.979 Downloading pygments (1.2MiB)
-#25 1.022 Downloading botocore (15.7MiB)
-#25 1.023 Downloading tokenizers (3.2MiB)
-#25 1.028 Downloading google-genai (1.2MiB)
-#25 1.029 Downloading networkx (2.0MiB)
-#25 1.029 Downloading cryptography (4.5MiB)
-#25 1.029 Downloading sympy (6.0MiB)
-#25 1.031 Downloading hf-xet (4.1MiB)
-#25 1.031 Downloading scipy (33.7MiB)
-#25 1.031 Downloading tiktoken (1.1MiB)
-#25 1.032 Downloading faker (2.0MiB)
-#25 1.032 Downloading openai (1.6MiB)
-#25 1.032 Downloading pillow (6.8MiB)
-#25 1.032 Downloading rapidocr (26.0MiB)
-#25 1.034 Downloading pandas (11.4MiB)
-#25 1.035 Downloading docling-slim (1.2MiB)
-#25 1.035 Downloading shapely (2.2MiB)
-#25 1.035 Downloading docling-parse (10.5MiB)
-#25 1.035 Downloading numpy (15.0MiB)
-#25 1.035 Downloading aiohttp (1.8MiB)
-#25 1.035 Downloading opencv-python-headless (60.8MiB)
-#25 1.035 Downloading pypdfium2 (3.8MiB)
-#25 1.038 Downloading grpcio (7.0MiB)
-#25 1.038 Downloading pydantic-core (2.2MiB)
-#25 1.038 Downloading transformers (12.7MiB)
-#25 1.038 Downloading litellm (39.2MiB)
-#25 1.206 Downloading torch (199.8MiB)
-#25 1.226 Downloading torchvision (1.6MiB)
-#25 1.344 Downloading lxml (5.0MiB)
-#25 2.787  Downloaded torchvision
-#25 8.228  Downloaded google-genai
-#25 8.300  Downloaded pygments
-#25 8.351  Downloaded docling-slim
-#25 8.425  Downloaded tiktoken
-#25 ...
+#25 [api runtime 8/8] COPY --chown=10001:10001 infra/migrate/migrar.py /app/infra/migrate/migrar.py
+#25 CACHED
 
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 0.270 Using CPython 3.13.11 interpreter at: /usr/local/bin/python3
-#26 0.270 Creating virtual environment at: .venv
-#26 0.303    Building training-generation @ file:///app/packages/generation
-#26 0.303    Building training-observability @ file:///app/packages/observability
-#26 0.303    Building training-api @ file:///app/apps/api
-#26 0.303    Building training-ingestion @ file:///app/packages/ingestion
-#26 0.303    Building training-lineage @ file:///app/packages/lineage
-#26 0.303    Building training-contracts @ file:///app/packages/contracts
-#26 0.303    Building training-llm @ file:///app/packages/llm
-#26 0.303    Building training-retrieval @ file:///app/packages/retrieval
-#26 0.309       Built training-llm @ file:///app/packages/llm
-#26 0.309       Built training-retrieval @ file:///app/packages/retrieval
-#26 0.309       Built training-observability @ file:///app/packages/observability
-#26 0.312       Built training-ingestion @ file:///app/packages/ingestion
-#26 0.312       Built training-api @ file:///app/apps/api
-#26 0.313       Built training-generation @ file:///app/packages/generation
-#26 0.314       Built training-contracts @ file:///app/packages/contracts
-#26 0.314       Built training-lineage @ file:///app/packages/lineage
-#26 1.009 Downloading faker (2.0MiB)
-#26 1.009 Downloading aiohttp (1.8MiB)
-#26 1.009 Downloading tiktoken (1.1MiB)
-#26 1.009 Downloading sympy (6.0MiB)
-#26 1.010 Downloading uvloop (4.3MiB)
-#26 1.010 Downloading pandas (11.4MiB)
-#26 1.010 Downloading opencv-python-headless (60.8MiB)
-#26 1.010 Downloading transformers (12.7MiB)
-#26 1.010 Downloading cryptography (4.5MiB)
-#26 1.010 Downloading docling-slim (1.2MiB)
-#26 1.010 Downloading docling-parse (10.5MiB)
-#26 1.010 Downloading scikit-learn (8.7MiB)
-#26 1.010 Downloading pypdfium2 (3.8MiB)
-#26 1.010 Downloading litellm (39.2MiB)
-#26 1.010 Downloading scipy (33.7MiB)
-#26 1.010 Downloading openai (1.6MiB)
-#26 1.010 Downloading pillow (6.8MiB)
-#26 1.010 Downloading sqlalchemy (3.3MiB)
-#26 1.011 Downloading botocore (15.7MiB)
-#26 1.011 Downloading shapely (2.2MiB)
-#26 1.011 Downloading networkx (2.0MiB)
-#26 1.011 Downloading pygments (1.2MiB)
-#26 1.011 Downloading grpcio (7.0MiB)
-#26 1.025 Downloading hf-xet (4.1MiB)
-#26 1.025 Downloading rapidocr (26.0MiB)
-#26 1.025 Downloading lxml (5.0MiB)
-#26 1.025 Downloading tokenizers (3.2MiB)
-#26 1.025 Downloading google-adk (5.1MiB)
-#26 1.025 Downloading google-genai (1.2MiB)
-#26 1.026 Downloading pydantic-core (2.2MiB)
-#26 1.026 Downloading numpy (15.0MiB)
-#26 1.886 Downloading torch (199.8MiB)
-#26 1.896 Downloading torchvision (1.6MiB)
-#26 6.367  Downloaded torchvision
-#26 ...
+#26 [worker internal] load build context
+#26 transferring context: 1.16MB 0.0s done
+#26 DONE 0.0s
 
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 0.327 Using CPython 3.13.11 interpreter at: /usr/local/bin/python
-#27 0.327 Creating virtual environment at: /opt/docling-venv
-#27 0.449 Using Python 3.13.11 environment at: /opt/docling-venv
-#27 ...
+#27 [worker builder  6/10] COPY apps/worker ./apps/worker
+#27 CACHED
 
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 0.322 Using CPython 3.13.11 interpreter at: /usr/local/bin/python
-#28 0.322 Creating virtual environment at: /opt/hf-venv
-#28 0.446 Using Python 3.13.11 environment at: /opt/hf-venv
-#28 6.389 Resolved 15 packages in 5.93s
-#28 6.636 Downloading hf-xet (4.1MiB)
-#28 ...
+#28 [worker builder  7/10] COPY apps/api/pyproject.toml ./apps/api/pyproject.toml
+#28 CACHED
 
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 10.25  Downloaded openai
-#25 10.99  Downloaded aiohttp
-#25 11.29  Downloaded faker
-#25 11.37  Downloaded networkx
-#25 11.85  Downloaded shapely
-#25 11.85  Downloaded pydantic-core
-#25 14.52  Downloaded tokenizers
-#25 14.53  Downloaded sqlalchemy
-#25 15.63  Downloaded pypdfium2
-#25 15.99  Downloaded hf-xet
-#25 16.52  Downloaded cryptography
-#25 17.23  Downloaded lxml
-#25 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 18.75  Downloaded hf-xet
-#28 18.75 Prepared 15 packages in 12.36s
-#28 18.75 Installed 15 packages in 4ms
-#28 18.75  + anyio==4.16.0
-#28 18.75  + certifi==2026.11.20
-#28 18.75  + click==8.5.1
-#28 18.75  + filelock==4.3.2
-#28 18.75  + fsspec==2026.9.0
-#28 18.75  + h11==0.16.0
-#28 18.75  + hf-xet==1.8.0
-#28 18.75  + httpcore==1.0.9
-#28 18.75  + httpx==0.29.0
-#28 18.75  + huggingface-hub==1.33.0
-#28 18.75  + idna==3.20
-#28 18.75  + packaging==26.4
-#28 18.75  + pyyaml==6.0.4
-#28 18.75  + tqdm==4.70.1
-#28 18.75  + typing-extensions==4.16.0
-#28 22.50 Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]
-#28 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 26.33  Downloaded tiktoken
-#26 26.87  Downloaded google-genai
-#26 26.88  Downloaded pygments
-#26 26.90  Downloaded docling-slim
-#26 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 19.18  Downloaded sympy
-#25 20.17  Downloaded pillow
-#25 20.57  Downloaded grpcio
-#25 27.25  Downloaded docling-parse
-#25 29.20  Downloaded pandas
-#25 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]
-#28 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 29.53  Downloaded openai
-#26 32.11  Downloaded aiohttp
-#26 32.91  Downloaded faker
-#26 33.31  Downloaded networkx
-#26 34.85  Downloaded shapely
-#26 34.85  Downloaded pydantic-core
-#26 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 36.68 Resolved 108 packages in 36.23s
-#27 37.15 Downloading torch (199.8MiB)
-#27 37.24 Downloading pygments (1.2MiB)
-#27 38.01 Downloading docling-slim (1.2MiB)
-#27 38.01 Downloading pillow (6.8MiB)
-#27 38.01 Downloading kernels (2.5MiB)
-#27 38.01 Downloading networkx (2.0MiB)
-#27 38.02 Downloading faker (2.0MiB)
-#27 38.02 Downloading lxml (5.0MiB)
-#27 38.02 Downloading numpy (15.0MiB)
-#27 38.02 Downloading transformers (13.1MiB)
-#27 38.02 Downloading sympy (6.0MiB)
-#27 38.02 Downloading pandas (11.4MiB)
-#27 38.02 Downloading tokenizers (3.2MiB)
-#27 38.02 Downloading docling-parse (11.1MiB)
-#27 38.02 Downloading rapidocr (26.0MiB)
-#27 38.02 Downloading scipy (33.7MiB)
-#27 38.02 Downloading opencv-python-headless (60.8MiB)
-#27 38.02 Downloading hf-xet (4.1MiB)
-#27 38.08 Downloading pydantic-core (2.2MiB)
-#27 38.28 Downloading torchvision (1.6MiB)
-#27 38.33 Downloading shapely (2.2MiB)
-#27 38.33 Downloading pypdfium2 (3.8MiB)
-#27 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 30.65  Downloaded transformers
-#25 34.84  Downloaded numpy
-#25 35.30  Downloaded botocore
-#25 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 38.11  Downloaded tokenizers
-#26 38.33  Downloaded sqlalchemy
-#26 43.13  Downloaded pypdfium2
-#26 44.51  Downloaded hf-xet
-#26 45.19  Downloaded uvloop
-#26 45.85  Downloaded cryptography
-#26 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]
-#28 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 51.74  Downloaded torchvision
-#27 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 46.82  Downloaded rapidocr
-#25 51.54  Downloaded scipy
-#25 53.72  Downloaded litellm
-#25 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 47.53  Downloaded lxml
-#26 47.87  Downloaded google-adk
-#26 50.26  Downloaded sympy
-#26 51.85  Downloaded pillow
-#26 52.28  Downloaded grpcio
-#26 54.50  Downloaded scikit-learn
-#26 58.70  Downloaded docling-parse
-#26 60.08  Downloaded pandas
-#26 62.30  Downloaded transformers
-#26 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 62.34  Downloaded opencv-python-headless
-#25 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 66.68  Downloaded pygments
-#27 66.69  Downloaded docling-slim
-#27 69.06  Downloaded faker
-#27 69.86  Downloaded networkx
-#27 70.50  Downloaded pydantic-core
-#27 70.53  Downloaded shapely
-#27 71.80  Downloaded kernels
-#27 74.39  Downloaded tokenizers
-#27 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 64.56  Downloaded numpy
-#26 65.52  Downloaded botocore
-#26 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]Fetching 13 files:  62%|██████▏   | 8/13 [00:42<00:48,  9.79s/it]Fetching 13 files:  69%|██████▉   | 9/13 [00:51<00:38,  9.53s/it]
-#28 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 75.90  Downloaded pypdfium2
-#27 76.48  Downloaded hf-xet
-#27 77.44  Downloaded lxml
-#27 79.15  Downloaded sympy
-#27 81.08  Downloaded pillow
-#27 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 86.22  Downloaded torch
-#25 86.22 Prepared 172 packages in 1m 25s
-#25 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 77.17  Downloaded rapidocr
-#26 83.92  Downloaded scipy
-#26 87.44  Downloaded litellm
-#26 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]Fetching 13 files:  62%|██████▏   | 8/13 [00:42<00:48,  9.79s/it]Fetching 13 files:  69%|██████▉   | 9/13 [00:51<00:38,  9.53s/it]Fetching 13 files:  77%|███████▋  | 10/13 [01:05<00:32, 11.00s/it]
-#28 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 88.69  Downloaded docling-parse
-#27 88.83  Downloaded pandas
-#27 89.75  Downloaded transformers
-#27 91.18  Downloaded numpy
-#27 ...
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]Fetching 13 files:  62%|██████▏   | 8/13 [00:42<00:48,  9.79s/it]Fetching 13 files:  69%|██████▉   | 9/13 [00:51<00:38,  9.53s/it]Fetching 13 files:  77%|███████▋  | 10/13 [01:05<00:32, 11.00s/it]Fetching 13 files:  85%|████████▍ | 11/13 [01:12<00:19,  9.81s/it]
-#28 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 105.0  Downloaded rapidocr
-#27 ...
-
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 95.76  Downloaded opencv-python-headless
-#26 ...
-
-#25 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
-#25 107.4 Installed 172 packages in 21.20s
-#25 113.4 Bytecode compiled 22632 files in 6.00s
-#25 113.4  + accelerate==1.16.0
-#25 113.4  + aiohappyeyeballs==2.7.1
-#25 113.4  + aiohttp==3.14.5
-#25 113.4  + aiosignal==1.4.0
-#25 113.4  + alembic==1.20.1
-#25 113.4  + annotated-doc==0.0.6
-#25 113.4  + annotated-types==0.8.0
-#25 113.4  + anyio==4.16.0
-#25 113.4  + asgiref==3.13.0
-#25 113.4  + attrs==26.1.0
-#25 113.4  + backoff==2.2.1
-#25 113.4  + beautifulsoup4==4.15.0
-#25 113.4  + boto3==1.44.4
-#25 113.4  + botocore==1.44.4
-#25 113.4  + certifi==2026.10.23
-#25 113.4  + cffi==2.1.1
-#25 113.4  + charset-normalizer==3.5.2
-#25 113.4  + click==8.5.1
-#25 113.4  + colorlog==6.12.0
-#25 113.4  + croniter==7.0.0
-#25 113.4  + cryptography==50.0.2
-#25 113.4  + defusedxml==0.7.1
-#25 113.4  + dill==0.4.1
-#25 113.4  + distro==1.9.0
-#25 113.4  + doclang==0.9.0
-#25 113.4  + docling==2.150.1
-#25 113.4  + docling-core==2.107.1
-#25 113.4  + docling-ibm-models==4.0.4
-#25 113.4  + docling-parse==7.26.0
-#25 113.4  + docling-slim==2.150.1
-#25 113.4  + et-xmlfile==2.0.0
-#25 113.4  + faker==40.54.0
-#25 113.4  + fastuuid==0.14.0
-#25 113.4  + filelock==4.2.11
-#25 113.4  + filetype==1.2.0
-#25 113.4  + frozenlist==1.8.0
-#25 113.4  + fsspec==2026.9.0
-#25 113.4  + google-auth==2.62.2
-#25 113.4  + google-genai==2.34.0
-#25 113.4  + googleapis-common-protos==1.76.0
-#25 113.4  + greenlet==3.5.6
-#25 113.4  + grpcio==1.85.1
-#25 113.4  + h11==0.16.0
-#25 113.4  + h2==4.4.1
-#25 113.4  + hf-xet==1.8.0
-#25 113.4  + hpack==4.2.0
-#25 113.4  + httpcore==1.0.9
-#25 113.4  + httpcore2==2.16.2
-#25 113.4  + httpx==0.28.1
-#25 113.4  + httpx2==2.16.2
-#25 113.4  + huggingface-hub==1.33.0
-#25 113.4  + hyperframe==6.1.0
-#25 113.4  + idna==3.20
-#25 113.4  + importlib-metadata==8.9.0
-#25 113.4  + jinja2==3.1.6
-#25 113.4  + jiter==0.14.0
-#25 113.4  + jmespath==1.1.0
-#25 113.4  + jsonref==1.1.0
-#25 113.4  + jsonschema==4.26.0
-#25 113.4  + jsonschema-specifications==2025.9.1
-#25 113.4  + langcodes==3.5.1
-#25 113.4  + langfuse==5.2.0
-#25 113.4  + latex2mathml==3.81.1
-#25 113.4  + litellm==1.109.1
-#25 113.4  + lxml==6.1.3
-#25 113.4  + mail-parser==4.11.0
-#25 113.4  + mako==1.4.3
-#25 113.4  + markdown-it-py==4.3.0
-#25 113.4  + marko==2.2.5
-#25 113.4  + markupsafe==3.0.4
-#25 113.4  + mdurl==0.1.2
-#25 113.4  + mpire==2.10.2
-#25 113.4  + mpmath==1.3.0
-#25 113.4  + multidict==7.2.1
-#25 113.4  + multiprocess==0.70.19
-#25 113.4  + networkx==3.7
-#25 113.4  + numpy==2.5.5
-#25 113.4  + olefile==0.47
-#25 113.4  + omegaconf==2.4.0
-#25 113.4  + openai==3.3.0
-#25 113.4  + opencv-python-headless==5.1.0.95
-#25 113.4  + openinference-instrumentation==0.1.79
-#25 113.4  + openinference-instrumentation-google-adk==1.1.6
-#25 113.4  + openinference-semantic-conventions==0.1.46
-#25 113.4  + openpyxl==3.1.5
-#25 113.4  + opentelemetry-api==1.45.2
-#25 113.4  + opentelemetry-exporter-http-transport==0.66b2
-#25 113.4  + opentelemetry-exporter-otlp-common==0.66b2
-#25 113.4  + opentelemetry-exporter-otlp-proto-common==1.45.2
-#25 113.4  + opentelemetry-exporter-otlp-proto-http==1.45.2
-#25 113.4  + opentelemetry-instrumentation==0.66b2
-#25 113.4  + opentelemetry-proto==1.45.2
-#25 113.4  + opentelemetry-sdk==1.45.2
-#25 113.4  + opentelemetry-semantic-conventions==0.66b2
-#25 113.4  + packaging==26.3
-#25 113.4  + pandas==3.1.1
-#25 113.4  + pillow==13.0.0
-#25 113.4  + pluggy==1.7.0
-#25 113.4  + polyfactory==3.5.0
-#25 113.4  + portalocker==4.4.2
-#25 113.4  + procrastinate==3.12.0
-#25 113.4  + propcache==0.5.4
-#25 113.4  + protobuf==7.36.2
-#25 113.4  + psutil==7.2.2
-#25 113.4  + psycopg==3.3.9
-#25 113.4  + psycopg-pool==3.3.3
-#25 113.4  + pyasn1==0.6.5
-#25 113.4  + pyasn1-modules==0.4.2
-#25 113.4  + pyclipper==1.4.0
-#25 113.4  + pycparser==3.12
-#25 113.4  + pydantic==2.14.3
-#25 113.4  + pydantic-core==2.50.4
-#25 113.4  + pydantic-settings==2.16.3
-#25 113.4  + pygments==2.21.0
-#25 113.4  + pylatexenc==2.11
-#25 113.4  + pypdfium2==5.15.2
-#25 113.4  + python-dateutil==2.9.0.post0
-#25 113.4  + python-docx==1.2.0
-#25 113.4  + python-dotenv==1.2.4
-#25 113.4  + python-oxmsg==0.0.2
-#25 113.4  + python-pptx==1.0.2
-#25 113.4  + pyyaml==6.0.3
-#25 113.4  + qdrant-client==1.20.0
-#25 113.4  + rapidocr==3.10.0
-#25 113.4  + referencing==0.37.0
-#25 113.4  + regex==2026.11.15
-#25 113.4  + requests==2.34.2
-#25 113.4  + rich==14.3.4
-#25 113.4  + rpds-py==2026.9.1
-#25 113.4  + rtree==1.4.1
-#25 113.4  + s3transfer==0.19.3
-#25 113.4  + safetensors==0.8.0
-#25 113.4  + scipy==1.18.1
-#25 113.4  + semchunk==3.2.5
-#25 113.4  + setuptools==84.2.1
-#25 113.4  + shapely==2.2.0
-#25 113.4  + shellingham==1.5.4
-#25 113.4  + six==1.17.0
-#25 113.4  + sniffio==1.3.1
-#25 113.4  + soupsieve==4.1.1
-#25 113.4  + sqlalchemy==2.0.58
-#25 113.4  + sympy==1.14.0
-#25 113.4  + tabulate==0.10.0
-#25 113.4  + tenacity==9.1.4
-#25 113.4  + tiktoken==0.14.0
-#25 113.4  + tokenizers==0.23.3
-#25 113.4  + torch==2.15.0+cpu
-#25 113.4  + torchvision==0.29.2+cpu
-#25 113.4  + tqdm==4.70.1
-#25 113.4  + training-contracts==0.1.0 (from file:///app/packages/contracts)
-#25 113.4  + training-ingestion==0.1.0 (from file:///app/packages/ingestion)
-#25 113.4  + training-lineage==0.1.0 (from file:///app/packages/lineage)
-#25 113.4  + training-llm==0.1.0 (from file:///app/packages/llm)
-#25 113.4  + training-observability==0.1.0 (from file:///app/packages/observability)
-#25 113.4  + training-worker==0.1.0 (from file:///app/apps/worker)
-#25 113.4  + transformers==5.23.0
-#25 113.4  + tree-sitter==0.26.1
-#25 113.4  + tree-sitter-c==0.24.2
-#25 113.4  + tree-sitter-javascript==0.25.0
-#25 113.4  + tree-sitter-python==0.25.0
-#25 113.4  + tree-sitter-typescript==0.23.2
-#25 113.4  + truststore==0.10.5
-#25 113.4  + typer==0.27.3
-#25 113.4  + typing-extensions==4.16.0
-#25 113.4  + typing-inspection==0.4.5
-#25 113.4  + tzdata==2026.6
-#25 113.4  + urllib3==2.8.0
-#25 113.4  + websockets==15.0.1
-#25 113.4  + wrapt==2.5.2
-#25 113.4  + xlsxwriter==3.3.1
-#25 113.4  + yarl==1.25.1
-#25 113.4  + zipp==4.1.2
-#25 DONE 115.3s
-
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]Fetching 13 files:  62%|██████▏   | 8/13 [00:42<00:48,  9.79s/it]Fetching 13 files:  69%|██████▉   | 9/13 [00:51<00:38,  9.53s/it]Fetching 13 files:  77%|███████▋  | 10/13 [01:05<00:32, 11.00s/it]Fetching 13 files:  85%|████████▍ | 11/13 [01:12<00:19,  9.81s/it]
-#28 ...
-
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 117.6  Downloaded scipy
-#27 ...
-
-#29 [worker runtime 2/6] RUN apt-get update &&     apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 libpq5 &&     rm -rf /var/lib/apt/lists/* &&     groupadd --gid 10001 app &&     useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
+#29 [worker builder  8/10] COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
 #29 CACHED
 
-#30 [worker runtime 3/6] WORKDIR /app
+#30 [worker builder  3/10] WORKDIR /app
 #30 CACHED
 
-#31 [worker runtime 4/6] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
-#31 ...
+#31 [worker builder  9/10] COPY evals/pyproject.toml ./evals/pyproject.toml
+#31 CACHED
 
-#27 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
-#27 127.0  Downloaded opencv-python-headless
-#27 ...
+#32 [worker builder  4/10] COPY pyproject.toml uv.lock ./
+#32 CACHED
 
-#31 [worker runtime 4/6] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
-#31 DONE 20.7s
+#33 [worker builder  5/10] COPY packages ./packages
+#33 CACHED
 
-#26 [api builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-api       --package training-observability       --package training-generation       --package training-retrieval       --package training-ingestion       --package training-llm &&     /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
-#26 ...
+#34 [worker builder 10/10] RUN uv sync --frozen --no-dev --no-editable       --package training-worker       --package training-ingestion       --package training-llm       --package training-observability
+#34 CACHED
 
-#28 [api models 3/3] RUN mkdir -p /models/huggingface &&     uv venv /opt/hf-venv &&     uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" &&     /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
-#28 25.56 Fetching 13 files:   8%|▊         | 1/13 [00:03<00:36,  3.06s/it]Fetching 13 files:  15%|█▌        | 2/13 [00:05<00:26,  2.41s/it]Fetching 13 files:  23%|██▎       | 3/13 [00:05<00:14,  1.44s/it]Fetching 13 files:  31%|███       | 4/13 [00:05<00:10,  1.14s/it]Fetching 13 files:  38%|███▊      | 5/13 [00:08<00:11,  1.47s/it]Fetching 13 files:  46%|████▌     | 6/13 [00:10<00:12,  1.72s/it]Fetching 13 files:  54%|█████▍    | 7/13 [00:23<00:33,  5.54s/it]Fetching 13 files:  62%|██████▏   | 8/13 [00:42<00:48,  9.79s/it]Fetching 13 files:  69%|██████▉   | 9/13 [00:51<00:38,  9.53s/it]Fetching 13 files:  77%|███████▋  | 10/13 [01:05<00:32, 11.00s/it]Fetching 13 files:  85%|████████▍ | 11/13 [01:12<00:19,  9.81s/it]Fetching 13 files:  92%|█████████▏| 12/13 [02:40<00:33, 33.52s/it]
+#35 [api] exporting to image
+#35 exporting layers
+#35 ...
+
+#36 [worker runtime 3/6] WORKDIR /app
+#36 CACHED
+
+#37 [worker runtime 2/6] RUN apt-get update &&     apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 libpq5 &&     rm -rf /var/lib/apt/lists/* &&     groupadd --gid 10001 app &&     useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
+#37 CACHED
+
+#38 [worker runtime 4/6] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+#38 CACHED
+
+#39 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+#39 0.337 Using CPython 3.13.11 interpreter at: /usr/local/bin/python
+#39 0.337 Creating virtual environment at: /opt/docling-venv
+#39 0.455 Using Python 3.13.11 environment at: /opt/docling-venv
+#39 37.76 Resolved 108 packages in 37.29s
+#39 37.86 Downloading pygments (1.2MiB)
+#39 37.86 Downloading torchvision (1.6MiB)
+#39 37.89 Downloading torch (199.8MiB)
+#39 37.97 Downloading pypdfium2 (3.8MiB)
+#39 37.97 Downloading tokenizers (3.2MiB)
+#39 37.97 Downloading docling-parse (11.1MiB)
+#39 38.02 Downloading pillow (6.8MiB)
+#39 38.02 Downloading transformers (13.1MiB)
+#39 38.02 Downloading kernels (2.5MiB)
+#39 38.02 Downloading numpy (15.0MiB)
+#39 38.02 Downloading docling-slim (1.2MiB)
+#39 38.02 Downloading lxml (5.0MiB)
+#39 38.02 Downloading hf-xet (4.1MiB)
+#39 38.02 Downloading sympy (6.0MiB)
+#39 38.02 Downloading shapely (2.2MiB)
+#39 38.02 Downloading networkx (2.0MiB)
+#39 38.02 Downloading opencv-python-headless (60.8MiB)
+#39 38.02 Downloading rapidocr (26.0MiB)
+#39 38.02 Downloading pydantic-core (2.2MiB)
+#39 38.02 Downloading pandas (11.4MiB)
+#39 38.07 Downloading scipy (33.7MiB)
+#39 38.07 Downloading faker (2.0MiB)
+#39 42.41  Downloaded pygments
+#39 42.49  Downloaded docling-slim
+#39 44.00  Downloaded faker
+#39 44.08  Downloaded networkx
+#39 44.25  Downloaded pydantic-core
+#39 44.30  Downloaded shapely
+#39 44.86  Downloaded kernels
+#39 45.52  Downloaded torchvision
+#39 45.59  Downloaded tokenizers
+#39 45.92  Downloaded pypdfium2
+#39 46.24  Downloaded hf-xet
+#39 46.81  Downloaded lxml
+#39 47.69  Downloaded sympy
+#39 48.05  Downloaded pillow
+#39 51.28  Downloaded docling-parse
+#39 51.42  Downloaded pandas
+#39 52.23  Downloaded transformers
+#39 53.70  Downloaded numpy
+#39 56.60  Downloaded rapidocr
+#39 57.86  Downloaded scipy
+#39 59.87  Downloaded opencv-python-headless
+#39 ...
+
+#35 [api] exporting to image
+#35 exporting layers 70.8s done
+#35 exporting manifest sha256:58b6d64fb735b18fcb9a542f8006def7b5bb5326c37030e4dd968b3e1db31072 0.1s done
+#35 exporting config sha256:d471827d0357ad2074038a182b1b13330a8e4a2e7e3342ccd084f6cc4a40ecac done
+#35 exporting attestation manifest sha256:a593758e9626b6b66506791201343f4d24b46ce116b9aef927ed8aa3ee7c727c 0.1s done
+#35 exporting manifest list sha256:5f8a1ce7a28af8bb77bb9c9d4e48c99bbde5f99d405faa3172215c6dd4ca62a5
+#35 exporting manifest list sha256:5f8a1ce7a28af8bb77bb9c9d4e48c99bbde5f99d405faa3172215c6dd4ca62a5 done
+#35 naming to ghcr.io/caiquesbrito/training-system/api:t033-local-test done
+#35 unpacking to ghcr.io/caiquesbrito/training-system/api:t033-local-test
+#35 ...
+
+#39 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+#39 96.45  Downloaded torch
+#39 96.45 Prepared 108 packages in 58.69s
+#39 96.95 Installed 108 packages in 495ms
+#39 96.95  + accelerate==1.16.0
+#39 96.95  + annotated-doc==0.0.7
+#39 96.95  + annotated-types==0.8.0
+#39 96.95  + anyio==4.16.0
+#39 96.95  + attrs==26.1.0
+#39 96.95  + beautifulsoup4==4.15.0
+#39 96.95  + certifi==2026.11.20
+#39 96.95  + charset-normalizer==3.5.3
+#39 96.95  + click==8.5.1
+#39 96.95  + colorlog==6.12.0
+#39 96.95  + defusedxml==0.7.1
+#39 96.95  + dill==0.4.1
+#39 96.95  + doclang==0.10.1
+#39 96.95  + docling==2.150.1
+#39 96.95  + docling-core==2.109.0
+#39 96.95  + docling-ibm-models==4.0.5
+#39 96.95  + docling-parse==7.28.0
+#39 96.95  + docling-slim==2.150.1
+#39 96.95  + et-xmlfile==2.0.0
+#39 96.95  + faker==40.69.0
+#39 96.95  + filelock==4.3.2
+#39 96.95  + filetype==1.2.0
+#39 96.95  + fsspec==2026.9.0
+#39 96.95  + h11==0.16.0
+#39 96.95  + hf-xet==1.8.0
+#39 96.95  + httpcore==1.0.9
+#39 96.95  + httpcore2==2.17.0
+#39 96.95  + httpx==0.29.0
+#39 96.95  + httpx2==2.17.0
+#39 96.95  + huggingface-hub==2.5.0
+#39 96.95  + idna==3.20
+#39 96.95  + jinja2==3.1.6
+#39 96.95  + jsonref==1.1.0
+#39 96.95  + jsonschema==4.26.0
+#39 96.95  + jsonschema-specifications==2025.9.1
+#39 96.95  + kernels==0.19.1
+#39 96.95  + langcodes==3.5.1
+#39 96.95  + latex2mathml==3.81.1
+#39 96.95  + lxml==6.2.1
+#39 96.95  + mail-parser==4.13.0
+#39 96.95  + markdown-it-py==4.3.0
+#39 96.95  + marko==2.2.5
+#39 96.95  + markupsafe==3.0.4
+#39 96.95  + mdurl==0.1.2
+#39 96.95  + mpire==2.10.2
+#39 96.95  + mpmath==1.3.0
+#39 96.95  + multiprocess==0.70.19
+#39 96.95  + networkx==3.7
+#39 96.95  + numpy==2.5.5
+#39 96.95  + olefile==0.47
+#39 96.95  + omegaconf==2.4.0
+#39 96.95  + opencv-python-headless==5.1.0.95
+#39 96.95  + openpyxl==3.1.5
+#39 96.95  + packaging==26.4
+#39 96.95  + pandas==3.1.2
+#39 96.95  + pillow==13.0.0
+#39 96.95  + pluggy==1.7.0
+#39 96.95  + polyfactory==3.5.0
+#39 96.95  + psutil==7.2.2
+#39 96.95  + pyclipper==1.4.0
+#39 96.95  + pydantic==2.14.4
+#39 96.95  + pydantic-core==2.50.5
+#39 96.95  + pydantic-settings==2.16.3
+#39 96.95  + pygments==2.21.0
+#39 96.95  + pylatexenc==2.11
+#39 96.95  + pypdfium2==5.15.2
+#39 96.95  + python-dateutil==4.0.0
+#39 96.95  + python-docx==1.2.0
+#39 96.95  + python-dotenv==1.2.4
+#39 96.95  + python-oxmsg==0.0.2
+#39 96.95  + python-pptx==1.0.2
+#39 96.95  + pyyaml==6.0.4
+#39 96.95  + rapidocr==3.10.0
+#39 96.95  + referencing==0.37.0
+#39 96.95  + regex==2026.11.30
+#39 96.95  + requests==2.34.2
+#39 96.95  + rich==15.0.0
+#39 96.95  + rpds-py==2026.9.1
+#39 96.95  + rtree==1.4.1
+#39 96.95  + safetensors==0.8.0
+#39 96.95  + scipy==1.18.1
+#39 96.95  + semchunk==3.2.5
+#39 96.95  + setuptools==84.2.1
+#39 96.95  + shapely==2.2.0
+#39 96.95  + shellingham==1.5.4
+#39 96.95  + six==1.17.0
+#39 96.95  + soupsieve==4.1.4
+#39 96.95  + sympy==1.14.0
+#39 96.95  + tabulate==0.10.0
+#39 96.95  + tokenizers==0.23.3
+#39 96.95  + tomlkit==0.15.3
+#39 96.95  + torch==2.15.0+cpu
+#39 96.95  + torchvision==0.29.2+cpu
+#39 96.95  + tqdm==4.70.1
+#39 96.95  + transformers==5.25.1
+#39 96.95  + tree-sitter==0.26.1
+#39 96.95  + tree-sitter-c==0.24.2
+#39 96.95  + tree-sitter-javascript==0.25.0
+#39 96.95  + tree-sitter-python==0.25.0
+#39 96.95  + tree-sitter-typescript==0.23.2
+#39 96.95  + truststore==0.10.5
+#39 96.95  + typer==0.27.3
+#39 96.95  + typing-extensions==4.16.0
+#39 96.95  + typing-inspection==0.4.5
+#39 96.95  + tzdata==2026.6
+#39 96.95  + urllib3==2.8.0
+#39 96.95  + websockets==17.4
+#39 96.95  + xlsxwriter==3.3.5
+#39 103.5 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#39 ...
+
+#35 [api] exporting to image
+#35 unpacking to ghcr.io/caiquesbrito/training-system/api:t033-local-test 48.0s done
+#35 DONE 119.0s
+
+#39 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+#39 ...
+
+#40 [api] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#39 [worker models 3/3] RUN mkdir -p /models/huggingface /models/docling &&     uv venv /opt/docling-venv &&     uv pip install --python /opt/docling-venv/bin/python       --extra-index-url https://download.pytorch.org/whl/cpu       --index-strategy unsafe-best-match       "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" &&     /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+#39 DONE 253.2s
+
+#41 [worker runtime 5/6] COPY --from=models --chown=10001:10001 /models/huggingface /app/.cache/huggingface
+#41 DONE 1.0s
+
+#42 [worker runtime 6/6] COPY --from=models --chown=10001:10001 /models/docling /app/.cache/docling
+#42 DONE 0.5s
+
+#43 [worker] exporting to image
+#43 exporting layers
+#43 exporting layers 55.3s done
+#43 exporting manifest sha256:11da1117ade9c706f0619244a1b5745f6f303cd51ac960cda745f3ff96b8ea34 done
+#43 exporting config sha256:859199557cc7f948d4fb04f33be4ff24414bb275a761a4839c9963987ceeacf7 done
+#43 exporting attestation manifest sha256:d54f47fe1b20b205aea8bde09cfb8964ba68e590c6a844e5e11393144b7d9051 done
+#43 exporting manifest list sha256:20f8dcec5322fad1fd85975abeb7bbc9daf85c147f041d8222ef47751452ce88 done
+#43 naming to ghcr.io/caiquesbrito/training-system/worker:t033-local-test done
+#43 unpacking to ghcr.io/caiquesbrito/training-system/worker:t033-local-test
+#43 unpacking to ghcr.io/caiquesbrito/training-system/worker:t033-local-test 16.8s done
+#43 DONE 73.5s
+
+#44 [worker] resolving provenance for metadata file
+#44 DONE 0.0s
+ Image ghcr.io/caiquesbrito/training-system/worker:t033-local-test Built 
+ Image ghcr.io/caiquesbrito/training-system/api:t033-local-test Built 
+
+# Data UTC fim: 2026-12-02T18:40:20Z
+# Duração (s): 341
+# Exit code: 0

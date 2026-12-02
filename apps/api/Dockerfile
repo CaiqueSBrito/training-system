@@ -1,6 +1,19 @@
 # Imagem de produção da API e do serviço migrate (DEP-IMG-001, ADR-0019, design.md §2).
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv_bin
 
+# Estágio dedicado aos pesos do reranker (depende só da versão fixada de huggingface-hub e da revisão do modelo).
+FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS models
+
+COPY --from=uv_bin /uv /uvx /usr/local/bin/
+
+ENV UV_PYTHON_DOWNLOADS=never \
+    HF_HOME=/models/huggingface
+
+RUN mkdir -p /models/huggingface && \
+    uv venv /opt/hf-venv && \
+    uv pip install --python /opt/hf-venv/bin/python "huggingface-hub==1.33.0" && \
+    /opt/hf-venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='BAAI/bge-reranker-v2-m3', revision='953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e')"
+
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS builder
 
 COPY --from=uv_bin /uv /uvx /usr/local/bin/
@@ -9,8 +22,7 @@ WORKDIR /app
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never \
-    HF_HOME=/app/.cache/huggingface
+    UV_PYTHON_DOWNLOADS=never
 
 COPY pyproject.toml uv.lock ./
 COPY packages ./packages
@@ -26,11 +38,8 @@ RUN uv sync --frozen --no-dev --no-editable \
       --package training-generation \
       --package training-retrieval \
       --package training-ingestion \
-      --package training-llm
-
-# Baixa os pesos do reranker na revisão fixada em training_retrieval.reranker.REVISION (953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e).
-RUN mkdir -p /app/.cache/huggingface && \
-    /app/.venv/bin/python -c "import sentence_transformers as st, training_retrieval.reranker as rr; assert rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', rr.REVISION; st.CrossEncoder(rr.MODEL, revision=rr.REVISION, device='cpu', max_length=512, trust_remote_code=False)"
+      --package training-llm && \
+    /app/.venv/bin/python -c "import training_retrieval.reranker as rr; assert rr.MODEL == 'BAAI/bge-reranker-v2-m3' and rr.REVISION == '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e', (rr.MODEL, rr.REVISION)"
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS runtime
 
@@ -43,7 +52,7 @@ RUN apt-get update && \
 WORKDIR /app
 
 COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
-COPY --from=builder --chown=10001:10001 /app/.cache/huggingface /app/.cache/huggingface
+COPY --from=models --chown=10001:10001 /models/huggingface /app/.cache/huggingface
 COPY --chown=10001:10001 packages/retrieval/calibration/bge-v1.json /app/packages/retrieval/calibration/bge-v1.json
 COPY --chown=10001:10001 infra/postgres/grants.sql /app/infra/postgres/grants.sql
 COPY --chown=10001:10001 infra/migrate/migrar.py /app/infra/migrate/migrar.py

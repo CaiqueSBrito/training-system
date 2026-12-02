@@ -1,6 +1,23 @@
 # Imagem de produção do worker de ingestão (DEP-IMG-001, ADR-0019, design.md §2).
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv_bin
 
+# Estágio dedicado aos modelos locais do Docling (layout, tableformer e RapidOCR):
+# depende apenas das versões fixadas dos pacotes de modelo, sem invalidar por mudanças no código.
+FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS models
+
+COPY --from=uv_bin /uv /uvx /usr/local/bin/
+
+ENV UV_PYTHON_DOWNLOADS=never \
+    HF_HOME=/models/huggingface
+
+RUN mkdir -p /models/huggingface /models/docling && \
+    uv venv /opt/docling-venv && \
+    uv pip install --python /opt/docling-venv/bin/python \
+      --extra-index-url https://download.pytorch.org/whl/cpu \
+      --index-strategy unsafe-best-match \
+      "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "docling==2.150.1" "rapidocr==3.10.0" && \
+    /opt/docling-venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/models/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS builder
 
 COPY --from=uv_bin /uv /uvx /usr/local/bin/
@@ -9,8 +26,7 @@ WORKDIR /app
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never \
-    HF_HOME=/app/.cache/huggingface
+    UV_PYTHON_DOWNLOADS=never
 
 COPY pyproject.toml uv.lock ./
 COPY packages ./packages
@@ -19,15 +35,12 @@ COPY apps/api/pyproject.toml ./apps/api/pyproject.toml
 COPY tools/governanca/pyproject.toml ./tools/governanca/pyproject.toml
 COPY evals/pyproject.toml ./evals/pyproject.toml
 
-# Sincroniza training-worker e dependências de ingestão/LLM pelo workspace.
+# Sincroniza training-worker e dependências de ingestão/LLM/observabilidade pelo workspace.
 RUN uv sync --frozen --no-dev --no-editable \
       --package training-worker \
       --package training-ingestion \
-      --package training-llm
-
-# Pré-baixa modelos locais do Docling (layout, tableformer e RapidOCR, conforme padrões de PdfPipelineOptions) no build para rodar offline em produção.
-RUN mkdir -p /app/.cache/huggingface /app/.cache/docling && \
-    /app/.venv/bin/python -c "import pathlib, docling.utils.model_downloader as md; md.download_models(output_dir=pathlib.Path('/app/.cache/docling'), with_layout=True, with_tableformer=True, with_rapidocr=True, with_easyocr=False, with_code_formula=False, with_picture_classifier=False)"
+      --package training-llm \
+      --package training-observability
 
 FROM docker.io/library/python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0 AS runtime
 
@@ -40,8 +53,8 @@ RUN apt-get update && \
 WORKDIR /app
 
 COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
-COPY --from=builder --chown=10001:10001 /app/.cache/huggingface /app/.cache/huggingface
-COPY --from=builder --chown=10001:10001 /app/.cache/docling /app/.cache/docling
+COPY --from=models --chown=10001:10001 /models/huggingface /app/.cache/huggingface
+COPY --from=models --chown=10001:10001 /models/docling /app/.cache/docling
 
 ENV PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/app/.cache/huggingface \

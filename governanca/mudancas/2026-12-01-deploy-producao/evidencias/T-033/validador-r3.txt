@@ -1,0 +1,5 @@
+# Validador de governança (T-033 R3)
+# Data UTC: 2026-12-02T18:41:18Z
+
+governança OK: 10 mudança(s), 39 tarefa(s), 65 requisito(s) na spec viva
+# Exit code: 0

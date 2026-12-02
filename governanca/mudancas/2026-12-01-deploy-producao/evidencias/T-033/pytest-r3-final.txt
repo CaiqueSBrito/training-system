@@ -1,0 +1,26 @@
+# Prova focal R3 (N1, N2, worker opentelemetry, imagens api/worker com estágio models)
+# Data UTC início: 2026-12-02T18:40:48Z
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 9 items
+
+infra/tests/test_dep_r2_n1_n2.py::test_n1_pilha_basica_resolve_com_todas_variaveis_langfuse_vazias_e_overlay_recusa PASSED [ 11%]
+infra/tests/test_dep_r2_n1_n2.py::test_n2_redis_endurecido_inicia_saudavel_le_conf_0600_e_exige_auth_sem_senha_em_ps PASSED [ 22%]
+infra/tests/test_dep_r2_n1_n2.py::test_worker_contem_opentelemetry_e_observabilidade_para_record_attempts PASSED [ 33%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] PASSED [ 44%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] PASSED [ 55%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker PASSED [ 66%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] PASSED [ 77%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] PASSED [ 88%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa PASSED [100%]
+
+============================== 9 passed in 21.09s ==============================
+
+# Data UTC fim: 2026-12-02T18:41:10Z
+# Duração (s): 22
+# Exit code: 0
