@@ -1,0 +1,100 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 4 items
+
+infra/tests/test_dep_obs_langfuse.py::test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args FAILED [ 25%]
+infra/tests/test_dep_obs_langfuse.py::test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web PASSED [ 50%]
+infra/tests/test_dep_obs_langfuse.py::test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019 PASSED [ 75%]
+infra/tests/test_dep_obs_langfuse.py::test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativamente PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args _
+
+    def test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args() -> None:
+        """R1 (T-041): diagnósticos do harness nunca imprimem Authorization, chaves, senhas nem passam segredos via -e."""
+        pub = "pk-lf-canary1234567890"
+        sec = "sk-lf-canary9876543210"
+        pwd = "Canary-Pass-2026!#99"
+        pair_b64 = base64.b64encode(f"{pub}:{sec}".encode("utf-8")).decode("ascii")
+    
+        sample = (
+            f"Authorization: Basic {pair_b64}\n"
+            f"Authorization: Bearer tok_super_secret_value_12345\n"
+            f"LF_AUTH_B64={pair_b64}\n"
+            f"keys={pub} {sec}\n"
+            f"password={pwd}\n"
+        )
+        redacted = _sanitize_diagnostic(sample, [pub, sec, pwd, f"{pub}:{sec}"])
+        for leaked in (pub, sec, pwd, pair_b64, "tok_super_secret_value_12345"):
+            assert leaked not in redacted
+        assert "[REDACTED]" in redacted
+    
+        # O próprio módulo de teste não deve passar credenciais via -e em docker compose exec
+        source = Path(__file__).read_text(encoding="utf-8")
+>       assert 'f"LF_AUTH_B64=' not in source
+E       assert 'f"LF_AUTH_B64=' not in '"""Verifica...         )\n'
+E         
+E         'f"LF_AUTH_B64=' is contained here:
+E           """Verificações de DEP-OBS-001 — subida saudável e provisionamento declarativo do Langfuse em produção (T-041)."""
+E           
+E           from __future__ import annotations
+E           
+E           import base64...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+infra/tests/test_dep_obs_langfuse.py:149: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-472e5221-895d-4681-bc29-028b82fa0094'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-acc8ae2c-de49-4551-a3b0-a4c27a78f5fa'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-d58677dd-1d35-4fec-8fa9-81a359b5d735'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_obs_langfuse.py::test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args
+=================== 1 failed, 3 passed, 9 warnings in 50.12s ===================

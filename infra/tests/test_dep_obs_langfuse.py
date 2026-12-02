@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import base64
+from collections.abc import Iterable
+import inspect
 import json
-import os
 from pathlib import Path
 import re
 import secrets
@@ -14,13 +15,10 @@ import pytest
 import yaml
 
 from conftest import (
-    COMPOSE_PROD,
     ENV_PROD_EXAMPLE,
     INFRA_DIR,
-    REPO_ROOT,
     disposable_compose_project,
     parse_memory_bytes,
-    resolve_compose_config,
     run_compose,
     sample_prod_env,
     write_env_file,
@@ -40,6 +38,19 @@ LANGFUSE_INIT_REQUIRED_VARS = (
     "LANGFUSE_SECRET_KEY",
 )
 
+LANGFUSE_SECRET_CANARY_VARS = (
+    "LANGFUSE_INIT_USER_PASSWORD",
+    "LANGFUSE_SECRET_KEY",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_NEXTAUTH_SECRET",
+    "LANGFUSE_SALT",
+    "LANGFUSE_ENCRYPTION_KEY",
+    "LANGFUSE_POSTGRES_PASSWORD",
+    "LANGFUSE_CLICKHOUSE_PASSWORD",
+    "LANGFUSE_REDIS_AUTH",
+    "LANGFUSE_MINIO_ROOT_PASSWORD",
+)
+
 LANGFUSE_SERVICES = (
     "langfuse-postgres",
     "clickhouse",
@@ -57,6 +68,34 @@ BASIC_CONTINUOUS_SERVICES = (
     "web",
     "caddy",
 )
+
+_CREDENTIAL_PATTERNS = (
+    re.compile(r"(Authorization\s*[:=]\s*(?:Basic|Bearer)\s+)[A-Za-z0-9+/=._-]+", re.IGNORECASE),
+    re.compile(r"(\b(?:Basic|Bearer)\s+)[A-Za-z0-9+/=._-]{12,}"),
+    re.compile(r"(\bLF_AUTH_B64=)[A-Za-z0-9+/=]+"),
+    re.compile(r"\b(?:pk|sk)-lf-[A-Za-z0-9_-]+"),
+    re.compile(r"(\b(?:password|passwd|secret|token)\s*[:=]\s*['\"]?)([^'\"\s,&;]+)", re.IGNORECASE),
+)
+
+
+def _sanitize_diagnostic(text: str, secrets_to_redact: Iterable[str] = ()) -> str:
+    """Remove credenciais, chaves, senhas e cabeçalhos Authorization antes de emitir diagnósticos."""
+    sanitized = text
+    for raw_secret in secrets_to_redact:
+        if not raw_secret:
+            continue
+        sanitized = sanitized.replace(raw_secret, "[REDACTED]")
+        b64_secret = base64.b64encode(raw_secret.encode("utf-8")).decode("ascii")
+        if len(b64_secret) >= 8:
+            sanitized = sanitized.replace(b64_secret, "[REDACTED]")
+    for pattern in _CREDENTIAL_PATTERNS:
+        if pattern.groups == 1:
+            sanitized = pattern.sub(r"\1[REDACTED]", sanitized)
+        elif pattern.groups >= 2:
+            sanitized = pattern.sub(r"\1[REDACTED]", sanitized)
+        else:
+            sanitized = pattern.sub("[REDACTED]", sanitized)
+    return sanitized
 
 
 def _sample_langfuse_init_env(**overrides: str | None) -> dict[str, str]:
@@ -87,6 +126,31 @@ def _service_mem_bytes(service_cfg: dict) -> int:
     return parse_memory_bytes(service_cfg["mem_limit"])
 
 
+def test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args() -> None:
+    """R1 (T-041): diagnósticos do harness nunca imprimem Authorization, chaves, senhas nem passam segredos via -e."""
+    pub = "pk-lf-canary1234567890"
+    sec = "sk-lf-canary9876543210"
+    pwd = "Canary-Pass-2026!#99"
+    pair_b64 = base64.b64encode(f"{pub}:{sec}".encode("utf-8")).decode("ascii")
+
+    sample = (
+        f"Authorization: Basic {pair_b64}\n"
+        f"Authorization: Bearer tok_super_secret_value_12345\n"
+        f"LF_AUTH_B64={pair_b64}\n"
+        f"keys={pub} {sec}\n"
+        f"password={pwd}\n"
+    )
+    redacted = _sanitize_diagnostic(sample, [pub, sec, pwd, f"{pub}:{sec}"])
+    for leaked in (pub, sec, pwd, pair_b64, "tok_super_secret_value_12345"):
+        assert leaked not in redacted
+    assert "[REDACTED]" in redacted
+
+    # A função de prova com pilha real não deve passar variáveis/credenciais via `exec -T -e`
+    stack_source = inspect.getsource(test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativamente)
+    assert re.search(r'["\']exec["\']\s*,\s*["\']-T["\']\s*,\s*["\']-e["\']', stack_source) is None
+    assert "LF_AUTH_B64" not in stack_source
+
+
 def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tmp_path: Path) -> None:
     """DEP-OBS-001: compose config com overlay exige todos os segredos/campos LANGFUSE_INIT_* e preserva pilha básica sem eles."""
     # 1. Pilha básica (sem overlay) continua resolvendo sem LANGFUSE_INIT_*
@@ -95,7 +159,8 @@ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tm
         base_env[var] = ""
     base_env_file = write_env_file(tmp_path, base_env, name=".env.base-sem-langfuse")
     base_res = run_compose(base_env_file, ["config", "-q"], check=False, timeout=60)
-    assert base_res.returncode == 0, (
+    base_rc = base_res.returncode
+    assert base_rc == 0, _sanitize_diagnostic(
         f"compose.prod.yaml sem overlay falhou com LANGFUSE_INIT_* vazias:\n{base_res.stdout}\n{base_res.stderr}"
     )
 
@@ -112,15 +177,18 @@ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tm
                 check=False,
                 timeout=60,
             )
+            rc = res.returncode
             combined = f"{res.stdout}\n{res.stderr}"
-            assert res.returncode != 0, (
+            canaries = [env[v] for v in LANGFUSE_SECRET_CANARY_VARS if env.get(v)]
+            assert rc != 0, (
                 f"compose.langfuse.yaml aceitou {missing} {variant_name} no perfil langfuse"
             )
-            assert missing in combined, (
-                f"Erro do compose não nomeou {missing} ({variant_name}):\n{combined}"
+            assert missing in combined, _sanitize_diagnostic(
+                f"Erro do compose não nomeou {missing} ({variant_name}):\n{combined}",
+                canaries,
             )
-            # Nenhum outro segredo pode vazar na saída de erro
-            for secret_var in ("LANGFUSE_INIT_USER_PASSWORD", "LANGFUSE_SECRET_KEY", "LANGFUSE_NEXTAUTH_SECRET"):
+            # Nenhum segredo pode vazar na saída de erro (sem imprimir valores)
+            for secret_var in LANGFUSE_SECRET_CANARY_VARS:
                 if secret_var != missing and env.get(secret_var):
                     assert env[secret_var] not in combined, f"Segredo {secret_var} vazou no erro do compose"
 
@@ -135,7 +203,11 @@ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tm
         check=False,
         timeout=60,
     )
-    assert res_ok.returncode == 0, f"compose config com overlay falhou:\n{res_ok.stdout}\n{res_ok.stderr}"
+    ok_rc = res_ok.returncode
+    assert ok_rc == 0, _sanitize_diagnostic(
+        f"compose config com overlay falhou:\n{res_ok.stdout}\n{res_ok.stderr}",
+        [full_env[v] for v in LANGFUSE_SECRET_CANARY_VARS if full_env.get(v)],
+    )
     merged = yaml.safe_load(res_ok.stdout)
     web_env = merged["services"]["langfuse-web"]["environment"]
 
@@ -167,7 +239,8 @@ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tm
 
 def test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019(tmp_path: Path) -> None:
     """DEP-OBS-001: limites de memória e --max-old-space-size coerentes com o medido (~726 MiB ocioso) e VM de 32 GiB."""
-    env_file = write_env_file(tmp_path, _sample_langfuse_init_env(), name=".env.mem-langfuse")
+    env = _sample_langfuse_init_env()
+    env_file = write_env_file(tmp_path, env, name=".env.mem-langfuse")
     res = run_compose(
         env_file,
         ["config"],
@@ -176,7 +249,11 @@ def test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019(
         check=False,
         timeout=60,
     )
-    assert res.returncode == 0, f"compose config falhou:\n{res.stdout}\n{res.stderr}"
+    rc = res.returncode
+    assert rc == 0, _sanitize_diagnostic(
+        f"compose config falhou:\n{res.stdout}\n{res.stderr}",
+        [env[v] for v in LANGFUSE_SECRET_CANARY_VARS if env.get(v)],
+    )
     merged = yaml.safe_load(res.stdout)
     services = merged["services"]
 
@@ -215,7 +292,7 @@ def test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019(
 
 @pytest.mark.stack
 def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativamente(tmp_path: Path) -> None:
-    """DEP-OBS-001: perfil langfuse sobe com up -d --wait saudável (RestartCount 0) e provisiona org, projeto, chaves e usuário."""
+    """DEP-OBS-001: perfil langfuse sobe saudável (RestartCount 0), provisiona org/projeto/chaves/usuário admin com senha e mantém logs sem segredos."""
     pub_key = f"pk-lf-{secrets.token_hex(12)}"
     sec_key = f"sk-lf-{secrets.token_hex(16)}"
     org_id = f"ts-org-{secrets.token_hex(6)}"
@@ -244,6 +321,11 @@ def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativament
         LANGFUSE_INIT_USER_NAME=user_name,
         LANGFUSE_INIT_USER_PASSWORD=user_pass,
     )
+    canary_map: dict[str, str] = {var: env[var] for var in LANGFUSE_SECRET_CANARY_VARS}
+    canary_map["LANGFUSE_BASIC_AUTH_PAIR"] = f"{pub_key}:{sec_key}"
+    canary_map["LANGFUSE_BASIC_AUTH_B64"] = base64.b64encode(f"{pub_key}:{sec_key}".encode("utf-8")).decode("ascii")
+    canaries = list(canary_map.values())
+
     env_file = write_env_file(tmp_path, env, name=".env.stack-langfuse")
 
     with disposable_compose_project(
@@ -261,9 +343,11 @@ def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativament
             check=False,
             timeout=300,
         )
-        assert up.returncode == 0, (
-            f"Perfil langfuse falhou em `up -d --wait` (exit {up.returncode}):\n"
-            f"STDOUT:\n{up.stdout}\nSTDERR:\n{up.stderr}"
+        up_rc = up.returncode
+        assert up_rc == 0, _sanitize_diagnostic(
+            f"Perfil langfuse falhou em `up -d --wait` (exit {up_rc}):\n"
+            f"STDOUT:\n{up.stdout}\nSTDERR:\n{up.stderr}",
+            canaries,
         )
 
         # 1. Conferir estado, healthcheck, RestartCount == 0 e OOMKilled == False nos 6 serviços
@@ -295,43 +379,125 @@ def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativament
             assert data.get("RestartCount") == 0, f"{svc} reiniciou (RestartCount={data.get('RestartCount')})"
             assert state.get("OOMKilled") is False, f"{svc} sofreu OOMKilled"
 
-        # 2. Conferir provisionamento declarativo de projeto e chaves via API pública autenticada do Langfuse
-        auth_b64 = base64.b64encode(f"{pub_key}:{sec_key}".encode("utf-8")).decode("ascii")
-        probe_js = (
+        # 2. Conferir provisionamento declarativo de projeto e chaves via API pública autenticada
+        # (lê as chaves do ambiente interno do contêiner, sem passar credenciais em argumentos)
+        probe_projects_js = (
             "const host = process.env.HOSTNAME || '127.0.0.1';"
-            "const h = { Authorization: 'Basic ' + process.env.LF_AUTH_B64 };"
-            "fetch(`http://${host}:3000/api/public/projects`, { headers: h })"
+            "const pk = process.env.LANGFUSE_INIT_PROJECT_PUBLIC_KEY;"
+            "const sk = process.env.LANGFUSE_INIT_PROJECT_SECRET_KEY;"
+            "const auth = Buffer.from(`${pk}:${sk}`).toString('base64');"
+            "fetch(`http://${host}:3000/api/public/projects`, { headers: { Authorization: `Basic ${auth}` } })"
             ".then(async r => {"
             "  const body = await r.text();"
             "  console.log(JSON.stringify({ status: r.status, body }));"
             "  process.exit(r.status === 200 ? 0 : 1);"
             "})"
-            ".catch(err => { console.error(err); process.exit(1); });"
+            ".catch(err => { console.error(String(err)); process.exit(1); });"
         )
         api_probe = run_compose(
             env_file,
-            ["exec", "-T", "-e", f"LF_AUTH_B64={auth_b64}", "langfuse-web", "node", "-e", probe_js],
+            ["exec", "-T", "langfuse-web", "node", "-e", probe_projects_js],
             project=project,
             extra_files=(COMPOSE_LANGFUSE,),
             profiles=("langfuse",),
             check=False,
             timeout=30,
         )
-        assert api_probe.returncode == 0, (
-            f"Consulta autenticada GET /api/public/projects falhou:\n"
-            f"STDOUT:\n{api_probe.stdout}\nSTDERR:\n{api_probe.stderr}"
+        api_rc = api_probe.returncode
+        assert api_rc == 0, _sanitize_diagnostic(
+            f"Consulta autenticada GET /api/public/projects falhou (exit {api_rc}):\n"
+            f"STDOUT:\n{api_probe.stdout}\nSTDERR:\n{api_probe.stderr}",
+            canaries,
         )
         probe_payload = json.loads(api_probe.stdout.strip().splitlines()[-1])
         assert probe_payload["status"] == 200
         projects_doc = json.loads(probe_payload["body"])
         projects = projects_doc.get("data") or []
         matching = [p for p in projects if p.get("id") == proj_id]
-        assert matching, f"Projeto {proj_id} não encontrado na resposta de /api/public/projects: {projects_doc}"
+        assert matching, f"Projeto {proj_id} não encontrado na resposta de /api/public/projects"
         assert matching[0].get("name") == proj_name
 
-        # 3. Conferir organização e usuário inicial no Postgres do Langfuse
+        # 3. Comprovar login real do usuário inicial com a senha provisionada, rejeição de senha incorreta
+        # e papel de administrador (OWNER) na organização e no projeto (lendo credenciais do ambiente interno)
+        probe_login_js = (
+            "const host = process.env.HOSTNAME || '127.0.0.1';"
+            "const base = `http://${host}:3000`;"
+            "const email = process.env.LANGFUSE_INIT_USER_EMAIL;"
+            "const goodPass = process.env.LANGFUSE_INIT_USER_PASSWORD;"
+            "const getCookies = (r) => (typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : []);"
+            "async function tryLogin(password) {"
+            "  const csrfRes = await fetch(`${base}/api/auth/csrf`);"
+            "  const csrfJson = await csrfRes.json();"
+            "  const csrfCookies = getCookies(csrfRes).map(c => c.split(';')[0]).join('; ');"
+            "  const form = new URLSearchParams({ csrfToken: csrfJson.csrfToken, email, password, json: 'true' });"
+            "  const loginRes = await fetch(`${base}/api/auth/callback/credentials`, {"
+            "    method: 'POST',"
+            "    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: csrfCookies },"
+            "    body: form.toString(),"
+            "    redirect: 'manual',"
+            "  });"
+            "  const setCookies = getCookies(loginRes);"
+            "  const sessionCookie = setCookies.find(c => /next-auth\\.session-token=[^;]+/.test(c));"
+            "  if (!sessionCookie) {"
+            "    return { ok: false, status: loginRes.status, hasSessionCookie: false };"
+            "  }"
+            "  const sessRes = await fetch(`${base}/api/auth/session`, {"
+            "    headers: { Cookie: sessionCookie.split(';')[0] },"
+            "  });"
+            "  const sess = await sessRes.json();"
+            "  const user = sess && sess.user ? sess.user : null;"
+            "  const orgs = (user && Array.isArray(user.organizations) ? user.organizations : []).map(o => ({"
+            "    id: o.id, name: o.name, role: o.role,"
+            "    projects: (Array.isArray(o.projects) ? o.projects : []).map(p => ({ id: p.id, name: p.name, role: p.role })),"
+            "  }));"
+            "  return { ok: Boolean(user && user.email), status: loginRes.status, hasSessionCookie: true, email: user ? user.email : null, organizations: orgs };"
+            "}"
+            "(async () => {"
+            "  const good = await tryLogin(goodPass);"
+            "  const bad = await tryLogin(`${goodPass}-wrong`);"
+            "  console.log(JSON.stringify({ good, bad }));"
+            "  process.exit(good.ok && !bad.ok ? 0 : 1);"
+            "})().catch(err => { console.error(String(err)); process.exit(1); });"
+        )
+        login_probe = run_compose(
+            env_file,
+            ["exec", "-T", "langfuse-web", "node", "-e", probe_login_js],
+            project=project,
+            extra_files=(COMPOSE_LANGFUSE,),
+            profiles=("langfuse",),
+            check=False,
+            timeout=30,
+        )
+        login_rc = login_probe.returncode
+        assert login_rc == 0, _sanitize_diagnostic(
+            f"Sonda de login do usuário inicial falhou (exit {login_rc}):\n"
+            f"STDOUT:\n{login_probe.stdout}\nSTDERR:\n{login_probe.stderr}",
+            canaries,
+        )
+        login_result = json.loads(login_probe.stdout.strip().splitlines()[-1])
+        assert login_result["good"]["ok"] is True
+        assert login_result["good"]["hasSessionCookie"] is True
+        assert login_result["good"]["email"] == user_email
+        assert login_result["bad"]["ok"] is False
+        assert login_result["bad"]["hasSessionCookie"] is False
+
+        orgs = login_result["good"]["organizations"]
+        org_match = [o for o in orgs if o.get("id") == org_id]
+        assert org_match, f"Organização {org_id} não retornada na sessão autenticada: {orgs}"
+        assert org_match[0].get("name") == org_name
+        assert org_match[0].get("role") in ("OWNER", "ADMIN"), (
+            f"Papel da organização não é administrador: {org_match[0].get('role')!r}"
+        )
+        sess_projects = org_match[0].get("projects") or []
+        sess_proj_match = [p for p in sess_projects if p.get("id") == proj_id]
+        assert sess_proj_match, f"Projeto {proj_id} não listado na sessão do administrador: {sess_projects}"
+        assert sess_proj_match[0].get("role") in ("OWNER", "ADMIN"), (
+            f"Papel no projeto não é administrador: {sess_proj_match[0].get('role')!r}"
+        )
+
+        # 4. Conferir papel de administrador e presença de hash no Postgres do Langfuse (sem selecionar o hash)
         sql = (
-            "SELECT o.id, o.name, u.email "
+            "SELECT o.id, o.name, u.email, m.role, (u.password IS NOT NULL AND length(u.password) > 20) "
             "FROM organizations o "
             "JOIN organization_memberships m ON m.org_id = o.id "
             "JOIN users u ON u.id = m.user_id "
@@ -357,8 +523,32 @@ def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativament
             check=False,
             timeout=30,
         )
-        assert pg_check.returncode == 0, f"Consulta ao langfuse-postgres falhou: {pg_check.stderr}"
-        row = pg_check.stdout.strip()
-        assert row == f"{org_id}|{org_name}|{user_email}", (
-            f"Organização/usuário inicial não provisionados como esperado: {row!r}"
+        pg_rc = pg_check.returncode
+        assert pg_rc == 0, _sanitize_diagnostic(
+            f"Consulta ao langfuse-postgres falhou (exit {pg_rc}): {pg_check.stderr}",
+            canaries,
         )
+        row = pg_check.stdout.strip()
+        assert row == f"{org_id}|{org_name}|{user_email}|OWNER|t", (
+            f"Organização/usuário/papel inicial não provisionados como esperado: {row!r}"
+        )
+
+        # 5. Prova de confidencialidade nos logs reais dos 6 serviços e na saída de subida (sem imprimir canários)
+        logs_res = run_compose(
+            env_file,
+            ["logs", "--no-color", *LANGFUSE_SERVICES],
+            project=project,
+            extra_files=(COMPOSE_LANGFUSE,),
+            profiles=("langfuse",),
+            check=False,
+            timeout=60,
+        )
+        logs_rc = logs_res.returncode
+        assert logs_rc == 0, f"Coleta de `docker compose logs` falhou (exit {logs_rc})"
+        all_runtime_output = f"{up.stdout}\n{up.stderr}\n{logs_res.stdout}\n{logs_res.stderr}"
+        assert len(logs_res.stdout.strip()) > 0, "Logs coletados dos serviços do Langfuse vieram vazios"
+
+        for secret_name, secret_val in canary_map.items():
+            assert secret_val not in all_runtime_output, (
+                f"Vazamento de {secret_name} detectado nos logs ou na saída de inicialização do perfil langfuse"
+            )
