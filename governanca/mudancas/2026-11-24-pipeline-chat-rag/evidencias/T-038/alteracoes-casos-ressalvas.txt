@@ -1,0 +1,113 @@
+Tarefa dona: T-038
+Autorização: despacho ctx_8e5fe6db319f, correção de R1 e ressalvas baixas, testes nos próprios arquivos T-038 ou novos, registrar novos hashes.
+
+Caminho: packages/retrieval/tests/test_vizinhos_subsecao.py
+SHA-256 antigo: 5bbfd2e4971230ce9cb65248aa1269047b6be3af1c0049337f1168ea99fc2994
+SHA-256 novo: 5e8eba02c56118e4873d7bb4e43c747ec492832e3bffd39b88fc073fad7f78d3
+--- packages/retrieval/tests/test_vizinhos_subsecao.py (anterior)
++++ packages/retrieval/tests/test_vizinhos_subsecao.py (atual)
+@@ -128,9 +128,10 @@
+     settings = {'context_token_budget': cost if limit == 'exact' else 1 if limit == 'too_small' else 8192,
+                 'top_n': 1 if limit == 'item_limit' else 5}
+     result = retrieve(engine, neighbors, {seed.chunk_id: .9}, **settings)
++    assert result.chunks == [seed]
++    assert result.context.chunks[0].ref == 'C1'
+     if limit == 'too_small':
+-        assert result.context is None and result.chunks == [] and result.run.selected == []
++        # R1: preserve the pre-T038 selected chunk even if it alone exceeds budget.
++        assert context_cost(result.chunks) > settings['context_token_budget']
+     else:
+-        assert result.chunks == [seed]
+-        assert result.context.chunks[0].ref == 'C1'
+         assert context_cost(result.chunks) <= settings['context_token_budget']
+
+Caminho: packages/retrieval/tests/test_vizinhos_prefixo.py
+SHA-256 antigo: 6c667adc898fe75e3487fc1056931b385e6ac8e1035acce53b237adefcf1b1cb
+SHA-256 novo: 58846b5be6f192654c760edffcf32078a41d9877d4c0f059fa639c5e27208767
+--- packages/retrieval/tests/test_vizinhos_prefixo.py (anterior)
++++ packages/retrieval/tests/test_vizinhos_prefixo.py (atual)
+@@ -64,7 +64,10 @@
+     ordered = sorted(result.chunks, key=lambda c: c.start_offset)
+     seed, sibling = next((a, b) for a, b in zip(ordered, ordered[1:])
+         if a.section_path == ['Biologia', 'Membrana'] and b.section_path == ['Biologia', 'Energia'])
+-    return SimpleNamespace(result=result, seed=seed, sibling=sibling)
++    position=ordered.index(seed)
++    previous=ordered[position-1]
++    assert previous.section_path==seed.section_path
++    return SimpleNamespace(result=result, seed=seed, sibling=sibling, previous=previous)
+ 
+ 
+ def test_RAG_REC_005_sibling_with_common_parent_is_excluded(engine, neighbors, sibling_corpus):
+@@ -75,5 +78,8 @@
+         chat_turn_id='turn-t038-siblings', settings=RetrievalSettings()).retrieve(
+             'sibling-owner', PLAN, QUERY,
+             RetrievalScope((sibling_corpus.result.version.document_version_id,)), 8)
++    # Positive control: exclusion alone would also pass with expansion disabled.
++    assert result.chunks[0] == seed
++    assert sibling_corpus.previous.chunk_id in result.run.selected
+     assert sibling.chunk_id not in result.run.selected
+     assert all(c.section_path == seed.section_path for c in result.chunks)
+
+Caminho: packages/retrieval/tests/test_vizinhos_ressalvas.py
+SHA-256 antigo: Não se aplica — arquivo novo
+SHA-256 novo: 710eb18e439a85ec7af597d4856227503a20cddb3be9a765884ce17142182c8d
+--- packages/retrieval/tests/test_vizinhos_ressalvas.py (anterior)
++++ packages/retrieval/tests/test_vizinhos_ressalvas.py (atual)
+@@ -0,0 +1,57 @@
++"""T-038 review regressions: preserve seeds, bounded roots and stable lineage order.
++
++Cases written before the review correction; integration storage and judge are real.
++"""
++import pytest
++
++from training_retrieval.service import _same_canonical_section
++from test_vizinhos_subsecao import (
++    neighbors, engine, qdrant_url, retrieve, context_cost,
++)
++
++
++@pytest.mark.parametrize(('left', 'right', 'expected'), [
++    ([], [], False),
++    ([], ['Livro', 'Capítulo'], False),
++    (['Livro'], [], False),
++    ([''], ['', 'Capítulo'], False),
++    (['  '], ['  ', 'Capítulo'], False),
++    (['Livro'], ['Outro'], False),
++    (['Livro'], ['Outro', 'Capítulo'], False),
++    (['Livro', 'Capítulo'], ['Outro'], False),
++    (['Livro'], ['Livro'], True),
++    (['Livro'], ['Livro', 'Capítulo'], True),
++    (['Livro', 'Capítulo'], ['Livro'], True),
++    (['Livro', 'Capítulo'], ['Livro', 'Capítulo', 'Subseção'], True),
++    (['Livro', 'Capítulo', 'Subseção'], ['Livro', 'Capítulo'], True),
++    (['Livro', 'Capítulo'], ['Livro', 'Capítulo'], True),
++    (['Livro', 'Capítulo'], ['Livro', 'Capítulo extra'], False),
++    (['Livro', 'A'], ['Livro', 'B'], False),
++])
++def test_short_paths_need_the_same_nonempty_root(left, right, expected):
++    assert _same_canonical_section(left, right) is expected
++
++
++@pytest.mark.parametrize('budget', ['smaller_than_every_seed', 'only_first_seed_fits'])
++def test_budget_never_discards_selected_seeds_for_neighbors(engine, neighbors, budget):
++    a, b = neighbors.group[1], neighbors.group[3]
++    cap = 1 if budget == 'smaller_than_every_seed' else context_cost([a])
++    result = retrieve(engine, neighbors, {a.chunk_id: .95, b.chunk_id: .9}, context_token_budget=cap)
++    assert result.chunks == [a, b]
++    assert [c.text for c in result.context.chunks] == [a.text, b.text]
++    assert context_cost(result.chunks) > cap
++    assert result.run.cutoff == .5
++    assert set(result.run.selected) == {a.chunk_id, b.chunk_id}
++    assert sum(a.count for a in result.allocations) == 8
++
++
++def test_candidates_keep_E5_order_when_context_ranking_changes(engine, neighbors):
++    initial = retrieve(engine, neighbors, {})
++    ids = [c.chunk_id for c in initial.run.candidates]
++    assert len(ids) > 2
++    seeds = {ids[-1]: .95, ids[0]: .9}
++    result = retrieve(engine, neighbors, seeds)
++    assert [c.chunk_id for c in result.run.candidates] == ids
++    assert [c.chunk_id for c in result.chunks[:2]] == [ids[-1], ids[0]]
++    assert set(result.run.selected) == {c.chunk_id for c in result.chunks}
++    assert len(result.run.candidates) == len({c.chunk_id for c in result.run.candidates})

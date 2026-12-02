@@ -64,7 +64,10 @@ def sibling_corpus(engine, neighbors, tmp_path_factory):
     ordered = sorted(result.chunks, key=lambda c: c.start_offset)
     seed, sibling = next((a, b) for a, b in zip(ordered, ordered[1:])
         if a.section_path == ['Biologia', 'Membrana'] and b.section_path == ['Biologia', 'Energia'])
-    return SimpleNamespace(result=result, seed=seed, sibling=sibling)
+    position=ordered.index(seed)
+    previous=ordered[position-1]
+    assert previous.section_path==seed.section_path
+    return SimpleNamespace(result=result, seed=seed, sibling=sibling, previous=previous)
 
 
 def test_RAG_REC_005_sibling_with_common_parent_is_excluded(engine, neighbors, sibling_corpus):
@@ -75,5 +78,8 @@ def test_RAG_REC_005_sibling_with_common_parent_is_excluded(engine, neighbors, s
         chat_turn_id='turn-t038-siblings', settings=RetrievalSettings()).retrieve(
             'sibling-owner', PLAN, QUERY,
             RetrievalScope((sibling_corpus.result.version.document_version_id,)), 8)
+    # Positive control: exclusion alone would also pass with expansion disabled.
+    assert result.chunks[0] == seed
+    assert sibling_corpus.previous.chunk_id in result.run.selected
     assert sibling.chunk_id not in result.run.selected
     assert all(c.section_path == seed.section_path for c in result.chunks)

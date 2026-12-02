@@ -1,0 +1,11 @@
+{
+  "packages/retrieval/src/training_retrieval/service.py": "a6866480720bc7a2159291df5ffc615d8d3ea553809bacd3b6a096ad78f21196",
+  "packages/retrieval/README.md": "5987ba683ca7ada584f0a6689e2ca302bf439190243ab78a723b898049a4334f",
+  "packages/retrieval/tests/test_vizinhos_subsecao.py": "5e8eba02c56118e4873d7bb4e43c747ec492832e3bffd39b88fc073fad7f78d3",
+  "packages/retrieval/tests/test_vizinhos_prefixo.py": "58846b5be6f192654c760edffcf32078a41d9877d4c0f059fa639c5e27208767",
+  "packages/retrieval/tests/test_vizinhos_ressalvas.py": "710eb18e439a85ec7af597d4856227503a20cddb3be9a765884ce17142182c8d",
+  "packages/retrieval/tests/test_vizinhos_observabilidade.py": "87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2",
+  "packages/retrieval/tests/test_retrieval.py": "7610f1de1ed470b936f928be7073b01cc22aa9e2c01130f5cabb6ebfb5262905",
+  "packages/retrieval/calibration/bge-v1.json": "f824b7e67c06fba2110a184569daf40617ca5c316eccab413c9f20ce2923d9e2",
+  "evals/runner_ressalvas.py": "c5122612fefaf1b4bfb59f946ce438b251023fa0694c4a2a280bf3174ce6ed68"
+}

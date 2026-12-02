@@ -96,17 +96,28 @@ Fontes primárias: [BGE](https://huggingface.co/BAAI/bge-reranker-v2-m3),
 
 RAG-REC-005: em consulta, E7 acrescenta um salto de vizinhança a partir dos selecionados
 revalidados: anterior e seguinte na ordem de leitura, com versão idêntica e caminhos canônicos iguais ou um prefixo do outro (por
-componentes completos); seções irmãs não entram apenas por compartilhar um ancestral.
+componentes completos), exigindo a mesma raiz não vazia em ambos. Caminhos vazios
+não são curingas e um H1 isolado só casa com sua própria raiz/descendentes; seções
+irmãs não entram apenas por compartilhar um ancestral.
 A adjacência é determinada antes de excluir chunks usados ou revogados; não pula esses
 chunks para buscar um substituto distante. Os selecionados mantêm prioridade e ordem;
 os vizinhos vêm depois, deduplicados, até `top_n`. A expansão consulta Qdrant mesmo quando
 o vizinho ficou fora dos candidatos da busca e passa pela barreira `authorize_points`.
 
-`RetrievalSettings.context_token_budget` (padrão 8192) limita o contexto serializado completo
-em consulta, incluindo metadados e referências, pelo estimador de ingestão `utf8-4-v1`
-(ceil de bytes UTF-8 / 4). Não é a contagem exata do tokenizer Gemini. Chunks inteiros que
-não cabem são omitidos, sem truncar citações; cobertura mantém sua lógica existente.
-O orçamento de itens de geração continua `count`, distribuído pelas mesmas quotas.
+`RetrievalSettings.context_token_budget` (padrão 8192) limita somente a inclusão de
+vizinhos em consulta. O custo considera o contexto serializado completo, incluindo
+metadados e referências, pelo estimador de ingestão `utf8-4-v1` (ceil de bytes UTF-8 / 4).
+Não é a contagem exata do tokenizer Gemini. Todos os selecionados revalidados por score
+entram primeiro, na ordem do reranker: nenhum é descartado por este orçamento. Se já
+excedem o orçamento sozinhos, são preservados como antes da T-038 e nenhum vizinho entra.
+Vizinhos que não cabem são omitidos inteiros, sem truncar citações; cobertura mantém sua
+lógica existente. O orçamento de itens continua `count`, distribuído pelas mesmas quotas.
+
+`RetrievalRunRecord.candidates` preserva a ordem estável de E5 (RRF em consulta e leitura
+canônica em cobertura), sem mover selecionados à frente. Vizinhos fora dos candidatos de
+E5 são acrescentados ao fim, uma vez, na ordem estável de descoberta. `run.selected` filtra
+essa ordem de candidatos; a ordem de apresentação e das referências é a do contexto,
+com os selecionados pelo reranker antes dos vizinhos.
 
 Os scores e o corte originais permanecem no `RetrievalRunRecord`; vizinhos não ranqueados
 são registrados com score ausente. O contrato atual não tem motivo de inclusão: inferir

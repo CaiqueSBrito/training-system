@@ -128,9 +128,10 @@ def test_RAG_REC_005_exhausted_budget_does_not_break_context(engine, neighbors, 
     settings = {'context_token_budget': cost if limit == 'exact' else 1 if limit == 'too_small' else 8192,
                 'top_n': 1 if limit == 'item_limit' else 5}
     result = retrieve(engine, neighbors, {seed.chunk_id: .9}, **settings)
+    assert result.chunks == [seed]
+    assert result.context.chunks[0].ref == 'C1'
     if limit == 'too_small':
-        assert result.context is None and result.chunks == [] and result.run.selected == []
+        # R1: preserve the pre-T038 selected chunk even if it alone exceeds budget.
+        assert context_cost(result.chunks) > settings['context_token_budget']
     else:
-        assert result.chunks == [seed]
-        assert result.context.chunks[0].ref == 'C1'
         assert context_cost(result.chunks) <= settings['context_token_budget']

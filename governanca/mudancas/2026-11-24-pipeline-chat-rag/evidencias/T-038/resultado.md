@@ -1,5 +1,19 @@
 # T-038 — vizinhos imediatos em consulta
 
+## Correção das ressalvas Anthropic — dispatch ctx_8e5fe6db319f
+
+**Suíte atual: Passou — 39 passed in 31.95s**, em `pytest-ressalvas.txt`, uma única execução de `uv run pytest packages/retrieval -q`. **Validador: Falhou**, em `validador-ressalvas.txt`, apenas pelos hashes antigos de dois casos aprovados alterados sob autorização deste despacho; atualização canônica solicitada ao coordenador. **RAGAS: Bloqueado**, sem nova execução por ordem expressa. Nenhum commit.
+
+- **R1:** o orçamento só limita a inclusão de vizinhos. Todos os selecionados revalidados pelo score são mantidos, na ordem original, mesmo que um ou o conjunto já ultrapasse o orçamento. Nessa situação nenhum vizinho entra, preservando o comportamento anterior à T-038. O caso `too_small` agora exige o selecionado integral em vez de contexto vazio. Dois novos casos mantêm múltiplos selecionados quando nenhum cabe ou quando apenas o primeiro caberia.
+- **R2:** a relação de caminhos exige ambos não vazios, a mesma raiz textual não vazia e igualdade/prefixo por componentes. Caminhos vazios ou com raiz em branco não são curingas. H1 isolado continua válido somente para a própria raiz/descendentes (preservando o caso real EVAL-RES-004), nunca outra raiz; seções irmãs e prefixos de string continuam excluídos. Dezesseis combinações novas cobrem essas relações.
+- **R3:** `RetrievalRunRecord.candidates` volta a preservar a ordem de E5: RRF em consulta, leitura canônica em cobertura. Vizinhos fora da busca original são acrescentados uma única vez ao fim, na ordem de descoberta. Alterar a seleção não move candidatos para a frente. A ordem de apresentação segue o contexto, com selecionados antes dos vizinhos; `run.selected` segue a ordem dos candidatos. Caso novo confere a estabilidade ao inverter os scores de sementes sem mudar a busca.
+- **R4:** o caso de seção irmã exige agora o controle positivo: a semente permanece e o vizinho anterior da mesma seção entra, enquanto o sucessor irmão fica de fora.
+
+Casos escritos/ajustados antes da implementação desta correção, sem execução intermediária da suíte. As alterações atingem somente os testes próprios da T-038 e o arquivo novo `test_vizinhos_ressalvas.py`; o caso congelado da T-018 em `test_retrieval.py` permanece intacto nesta rodada. `alteracoes-casos-ressalvas.txt` registra autorização, caminho, tarefa dona, diff e hashes antigos/novos. `snapshot-ressalvas-antes.json` e `snapshot-ressalvas.json` registram as versões da rodada. O README foi alinhado à correção; nenhum contrato, pacote lineage, calibração, modelo, dataset, limiar ou runner foi alterado.
+
+As seções seguintes preservam os resultados e decisões anteriores. Em particular, o diagnóstico histórico que descrevia descarte de selecionados pelo orçamento foi substituído por R1 acima; não descreve mais o comportamento atual. R5 permanece pendente: os testes de integração e o BGE CPU aprovados não substituem a comparação RAGAS real, ainda dependente do limite OpenRouter e de nova autorização. Revisão independente e G4 continuam pendentes.
+
+
 ## Atualização — caminhos canônicos por prefixo (dispatch ctx_d2f49364247c)
 
 **Casos de prefixo e irmã: Passou. Suíte integral desta retomada: Falhou (histórico preservado); complemento focal: Passou. RAGAS: Bloqueado**, sem nova execução nesta retomada, conforme ordem expressa.

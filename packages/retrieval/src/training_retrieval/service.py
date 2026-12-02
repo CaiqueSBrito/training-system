@@ -94,6 +94,17 @@ def largest_remainder(weights, count):
     return result
 
 
+def _same_canonical_section(left, right):
+    """A real shared root is required before accepting component-wise prefixes.
+
+    An empty path is unknown ancestry, never a wildcard. A sole H1 may only
+    match that same H1 or its descendants, never a different document root.
+    """
+    left, right = tuple(left), tuple(right)
+    return bool(left and right and left[0].strip() and left[0] == right[0]
+                and (left[:len(right)] == right or right[:len(left)] == left))
+
+
 class RetrievalService:
     def __init__(self, engine, index, model_client, reranker, *, chat_turn_id, settings=None, tracer_provider=None):
         if not isinstance(chat_turn_id,str) or not chat_turn_id.strip():
@@ -195,11 +206,12 @@ class RetrievalService:
         Adjacency is measured before excluding used or unauthorized chunks: never
         jump over a revoked chunk, another subsection, or a version boundary.
         """
-        seeds=[]
-        for candidate in selected:
-            if self._fits_context([*seeds,candidate]):
-                seeds.append(candidate)
+        # The budget is solely an expansion constraint. Keep every revalidated
+        # top-N seed, including an oversized one, exactly as before T-038.
+        seeds=list(selected)
         selected=list(seeds)
+        if not seeds or not self._fits_context(seeds):
+            return selected,[],[]
         selected_ids={c.chunk_id for c in selected}
         positions={r['chunk_id']:i for i,r in enumerate(rows)}
         neighbor_ids=[]
@@ -212,8 +224,7 @@ class RetrievalService:
                 cid=row['chunk_id']
                 path=list(row['section_path'])
                 # Compare complete path components, never a shared ancestor alone.
-                same_section=(path[:len(seed.section_path)]==seed.section_path
-                              or seed.section_path[:len(path)]==path)
+                same_section=_same_canonical_section(path,seed.section_path)
                 if (row['document_version_id']==seed.document_version_id
                         and same_section
                         and cid not in selected_ids and cid not in used and cid not in neighbor_ids):
@@ -374,10 +385,11 @@ class RetrievalService:
             context=self._context(selected)
             context_span.set_attribute('training.context_tokens',count_tokens(context.model_dump_json()) if context else 0)
             candidate_scores={c.chunk_id:s for c,s in zip(candidates,scores)}
-            ordered_candidates=[*selected,*(c for c in candidates if c.chunk_id not in selected_ids)]
+            # Retain E5 candidate order (RRF / canonical reading order). New
+            # neighbors outside E5 were appended once in stable discovery order.
             run=RetrievalRunRecord(retrieval_run_id='retrieval-'+uuid4().hex,chat_turn_id=self.chat_turn_id,modo=mode,
                 cutoff=cutoff,candidates=[RetrievalCandidate(chunk_id=c.chunk_id,rrf_score=rrf.get(c.chunk_id),
                     rerank_score=float(candidate_scores[c.chunk_id]) if candidate_scores[c.chunk_id] is not None else None,
-                    selected=c.chunk_id in selected_ids) for c in ordered_candidates])
+                    selected=c.chunk_id in selected_ids) for c in candidates])
             context_span.set_attribute('training.retrieval_run_id',run.retrieval_run_id)
             return RetrievalResult(context,selected,run,allocations,continuation)

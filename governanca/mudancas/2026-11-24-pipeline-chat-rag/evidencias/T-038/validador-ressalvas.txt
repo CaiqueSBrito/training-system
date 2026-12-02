@@ -1,0 +1,3 @@
+governanca/mudancas/2026-11-24-pipeline-chat-rag/tarefas/T-038.md: caso aprovado packages/retrieval/tests/test_vizinhos_subsecao.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governanca/mudancas/2026-11-24-pipeline-chat-rag/tarefas/T-038.md: caso aprovado packages/retrieval/tests/test_vizinhos_prefixo.py mudou depois da aprovação (sha256 registrado ≠ atual); alterar caso aprovado exige o humano
+governança: 2 erro(s)
