@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from threading import Lock
 from uuid import UUID
 import secrets
+import hmac
 
 from anyio import CapacityLimiter, to_thread
 
@@ -131,10 +132,15 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
         return locked
 
 
+def session_csrf(token: str, secret: str) -> str:
+    """Token estável por sessão; segredo independente das chaves de tentativas."""
+    return hmac.new(secret.encode(), token.encode(), 'sha256').hexdigest()
+
+
 class HashedDatabaseStrategy(DatabaseStrategy):
     async def write_token(self, user):
         token = secrets.token_urlsafe(32)
-        self.csrf_token = secrets.token_urlsafe(32)
+        self.csrf_token = session_csrf(token, self.database.settings.csrf_secret)
         await self.database.create({'token': digest(token), 'user_id': user.id,
                                     'csrf_token': digest(self.csrf_token)})
         return token

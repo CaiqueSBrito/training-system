@@ -1,12 +1,14 @@
 """Adaptador de documentos: bytes limitados e pedido/fila na mesma transação."""
+from io import BytesIO
 import logging
 import re
 from urllib.parse import unquote_to_bytes
 from uuid import UUID, uuid4
 
-from anyio import to_thread
+from anyio import fail_after, to_thread
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from training_contracts.documentos import (
     DocumentoPedido, ListaDocumentos, RecusaEnvio, LimitesDocx,
     FormatoRecusado, detectar_formato, normalizar_nome_arquivo,
@@ -23,14 +25,17 @@ _INVALID_PERCENT = re.compile(r'%(?![0-9A-Fa-f]{2})')
 
 
 class DocumentsNoStore:
-    """Cabeçalho também em erros de dependências, validação e 404."""
+    """Respostas privadas de documentos e recuperação CSRF, inclusive erros."""
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        from starlette._utils import get_route_path
-        path = get_route_path(scope) if scope['type'] == 'http' else ''
-        if path != '/documents' and not path.startswith('/documents/'):
+        path = scope.get('path', '') if scope['type'] == 'http' else ''
+        root = scope.get('root_path', '')
+        # ASGI path pode incluir root_path; remove só em fronteira de segmento.
+        if root and (path == root or path.startswith(root + '/')):
+            path = path[len(root):]
+        if path not in ('/documents', '/auth/csrf') and not path.startswith('/documents/'):
             return await self.app(scope, receive, send)
         async def private_send(message):
             if message['type'] == 'http.response.start':
@@ -71,9 +76,33 @@ def store(engine, owner, settings, name, data):
                            format=format, data=data, job_id=job_id)
 
 
+class UploadError(BaseModel):
+    detail: str
+
+
+async def read_upload_body(request: Request, maximum: int) -> bytes | None:
+    """Acumula até teto+1; BytesIO entrega seu buffer como bytes sem cópia no CPython.
+
+    O buffer não é escrito depois de getvalue, evitando copy-on-write de 20 MiB.
+    None sinaliza tamanho excedido sem continuar consumindo o stream.
+    """
+    with BytesIO() as buffer:
+        async for chunk in request.stream():
+            remaining = maximum + 1 - buffer.tell()
+            buffer.write(memoryview(chunk)[:remaining])
+            if buffer.tell() > maximum:
+                return None
+        return buffer.getvalue()
+
+
 @router.post('/documents', status_code=202, response_model=DocumentoPedido,
              dependencies=[Depends(require_csrf)],
-             responses={code: {'model': RecusaEnvio} for code in (400, 413, 415, 429)})
+             responses={**{code: {'model': RecusaEnvio} for code in (400, 413, 415, 429)},
+                        408: {'model': UploadError, 'description': 'Prazo total de recepção excedido'},
+                        503: {'model': UploadError,
+                              'description': 'Orçamento de envios ou banco/fila indisponível',
+                              'headers': {'Retry-After': {'description': 'Segundos até nova tentativa; presente quando o orçamento está cheio',
+                                                          'schema': {'type': 'string'}}}}})
 async def upload_document(request: Request, owner: str = Depends(current_owner_id)):
     settings = request.app.state.settings
     engine = request.app.state.lineage_engine
@@ -87,24 +116,30 @@ async def upload_document(request: Request, owner: str = Depends(current_owner_i
             pass  # Contagem do stream continua obrigatória sem tamanho confiável.
     encoded = request.headers.get('x-file-name', '')
     try:
-        if not encoded or _INVALID_PERCENT.search(encoded):
+        if not encoded or not encoded.isascii() or _INVALID_PERCENT.search(encoded):
             raise ValueError()
         name = normalizar_nome_arquivo(unquote_to_bytes(encoded).decode('utf-8', errors='strict'))
     except (ValueError, UnicodeError):
         return refusal(400, 'nome_arquivo_invalido')
     budget = request.app.state.document_uploads
-    if not budget.acquire(blocking=False):
-        raise HTTPException(503, 'Envios temporariamente indisponíveis', headers={'Retry-After': '1'})
+    # Admissão sem await: o mesmo dono não ocupa outra vaga global.
+    with request.app.state.document_upload_lock:
+        if owner in request.app.state.document_upload_owners:
+            return refusal(429, 'ingestoes_simultaneas')
+        if not budget.acquire(blocking=False):
+            raise HTTPException(503, 'Envios temporariamente indisponíveis', headers={'Retry-After': '1'})
+        request.app.state.document_upload_owners.add(owner)
     try:
         await to_thread.run_sync(precheck, engine, owner, settings)
-        buffer = bytearray()
-        async for chunk in request.stream():
-            # Não copia um bloco gigante para o acumulador; guarda no máximo teto+1.
-            remaining = settings.documents_max_bytes + 1 - len(buffer)
-            buffer.extend(memoryview(chunk)[:remaining])
-            if len(buffer) > settings.documents_max_bytes:
-                return refusal(413, 'tamanho_excedido')
-        return await to_thread.run_sync(store, engine, owner, settings, name, bytes(buffer))
+        try:
+            with fail_after(settings.documents_body_timeout_seconds):
+                data = await read_upload_body(request, settings.documents_max_bytes)
+        except TimeoutError:
+            return JSONResponse({'detail': 'Prazo de recepção do documento excedido'}, status_code=408,
+                                headers={'Cache-Control': 'no-store'})
+        if data is None:
+            return refusal(413, 'tamanho_excedido')
+        return await to_thread.run_sync(store, engine, owner, settings, name, data)
     except LimiteExcedido as exc:
         return refusal(429, exc.motivo)
     except FormatoRecusado as exc:
@@ -114,7 +149,9 @@ async def upload_document(request: Request, owner: str = Depends(current_owner_i
         log.warning('Envio interrompido tipo=%s', type(exc).__name__)
         raise HTTPException(503, 'Não foi possível receber o documento') from None
     finally:
-        budget.release()
+        with request.app.state.document_upload_lock:
+            request.app.state.document_upload_owners.discard(owner)
+            budget.release()
 
 
 def read_documents(engine, owner, request_id=None):
@@ -131,7 +168,11 @@ async def list_documents(request: Request, owner: str = Depends(current_owner_id
 
 
 @router.get('/documents/{pedido_id}', response_model=DocumentoPedido)
-async def get_document(pedido_id: UUID, request: Request, owner: str = Depends(current_owner_id)):
+async def get_document(pedido_id: str, request: Request, owner: str = Depends(current_owner_id)):
+    try:
+        pedido_id = UUID(pedido_id)
+    except ValueError:
+        raise HTTPException(404, 'Not Found') from None
     result = await to_thread.run_sync(read_documents, request.app.state.lineage_engine, owner, pedido_id)
     if result is None:
         raise HTTPException(404, 'Not Found')

@@ -1,0 +1,5 @@
+Comando: uv run validar-governanca
+Após ampliação A1/O2.
+governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva
+Exit: 0
+Status: Passou

@@ -5,7 +5,7 @@ import secrets
 from fastapi import Depends, HTTPException, Request
 from fastapi_users.authentication.strategy.db import DatabaseStrategy
 
-from .auth import SESSION_COOKIE, current_user, get_strategy
+from .auth import SESSION_COOKIE, current_user, get_strategy, session_csrf
 from .database import User
 from .limits import digest
 
@@ -20,6 +20,14 @@ async def require_csrf(
     token = await strategy.database.get_by_token(request.cookies[SESSION_COOKIE])
     await strategy.database.session.commit()
     supplied = request.headers.get('X-CSRF-Token', '')
-    if (token is None or not supplied or len(supplied) > 64
-            or not secrets.compare_digest(digest(supplied), token.csrf_token)):
+    if token is None or not supplied or len(supplied) > 64:
+        raise HTTPException(403, 'CSRF token inválido')
+    # Compara digests ASCII de tamanho fixo, inclusive para entrada não ASCII.
+    supplied_digest = digest(supplied)
+    derived_digest = digest(session_csrf(request.cookies[SESSION_COOKIE],
+                                         request.app.state.settings.csrf_secret))
+    derived_valid = secrets.compare_digest(supplied_digest, derived_digest)
+    # Compatibilidade com sessões anteriores: recuperar não revoga tokens de abas.
+    stored_valid = secrets.compare_digest(supplied_digest, token.csrf_token)
+    if not (derived_valid | stored_valid):
         raise HTTPException(403, 'CSRF token inválido')

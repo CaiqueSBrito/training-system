@@ -1,0 +1,10 @@
+Comando: uv run pytest apps/api -q
+Execução única após ampliação A1/O2 (msg_332c3d57fa94); primeira prova preservada em pytest-inicial.txt.
+Segredos API_ATTEMPT_KEY_SECRET e API_CSRF_SECRET efêmeros; valores não registrados.
+........................................................................ [ 34%]
+........................................................................ [ 69%]
+................................................................         [100%]
+208 passed in 115.66s (0:01:55)
+
+Exit: 0
+Status: Passou

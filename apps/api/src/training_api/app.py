@@ -18,13 +18,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from .auth import (
     SESSION_COOKIE, PasswordBudget, PasswordBudgetExceeded, UserCreate, UserManager, UserRead, cookie_transport,
-    current_user, get_strategy, get_user_manager,
+    current_user, get_strategy, get_user_manager, session_csrf,
 )
 from .config import ApiSettings
 from .csrf import require_csrf
 from .database import AccessToken, User, get_session
 from .limits import release_login, reserve_login, register_attempt
 from .browser import require_same_origin
+
+
+class CsrfResponse(BaseModel):
+    csrf_token: str
 
 
 class PasswordChange(BaseModel):
@@ -80,6 +84,8 @@ def create_app(settings: ApiSettings) -> FastAPI:
     app.add_middleware(DocumentsNoStore)
     app.include_router(documents_router)
     app.state.document_uploads = BoundedSemaphore(settings.documents_max_uploads_in_flight)
+    app.state.document_upload_owners = set()
+    app.state.document_upload_lock = Lock()
     app.state.chat_workers = ChatWorkers(settings.chat_max_active_global)
     app.state.lineage_engine = create_engine(url, pool_pre_ping=True, hide_parameters=True,
         connect_args={'connect_timeout': 5, 'options': '-c timezone=UTC'})
@@ -111,7 +117,7 @@ def create_app(settings: ApiSettings) -> FastAPI:
                 raise HTTPException(400, 'REGISTER_USER_ALREADY_EXISTS') from None
             raise
 
-    @app.post('/auth/login', dependencies=[Depends(require_same_origin)])
+    @app.post('/auth/login', response_model=CsrfResponse, dependencies=[Depends(require_same_origin)])
     async def login(
         request: Request, credentials: OAuth2PasswordRequestForm = Depends(),
         manager: UserManager = Depends(get_user_manager),
@@ -139,6 +145,16 @@ def create_app(settings: ApiSettings) -> FastAPI:
                 with CancelScope(shield=True):
                     await manager.user_db.session.rollback()
                     await release_login(request, reservations)
+
+    @app.get('/auth/csrf', response_model=CsrfResponse,
+             dependencies=[Depends(require_same_origin)],
+             responses={401: {'description': 'Sessão ausente ou inválida'},
+                        403: {'description': 'Origem recusada'}})
+    async def recover_csrf(request: Request, response: Response,
+                           user: User = Depends(current_user)):
+        response.headers['cache-control'] = 'no-store'
+        return CsrfResponse(csrf_token=session_csrf(request.cookies[SESSION_COOKIE],
+                                                   settings.csrf_secret))
 
     @app.get('/users/me', response_model=UserRead)
     async def me(response: Response, user: User = Depends(current_user)):
