@@ -10,23 +10,27 @@ interface AccountHeaderProps {
   email: string;
 }
 
+const MSG_ERRO_SAIR =
+  "Não foi possível encerrar a sessão. Sua sessão continua aberta; tente novamente.";
+
 export function AccountHeader({ email }: AccountHeaderProps) {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   async function handleLogout() {
+    setLogoutError(null);
     setSigningOut(true);
     try {
       const { response } = await apiClient.POST("/auth/logout");
-      clearCsrfToken();
-      if (response.status === 403) {
-        router.replace("/entrar?sessao_expirada=1");
+      if (response.ok || response.status === 401) {
+        clearCsrfToken();
+        router.replace("/entrar");
         return;
       }
-      router.replace("/entrar");
+      setLogoutError(MSG_ERRO_SAIR);
     } catch {
-      clearCsrfToken();
-      router.replace("/entrar");
+      setLogoutError(MSG_ERRO_SAIR);
     } finally {
       setSigningOut(false);
     }
@@ -56,6 +60,14 @@ export function AccountHeader({ email }: AccountHeaderProps) {
           </button>
         </div>
       </div>
+
+      {logoutError ? (
+        <div className="app-header-inner">
+          <div role="alert" className="alert">
+            {logoutError}
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }

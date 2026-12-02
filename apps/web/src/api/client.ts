@@ -1,20 +1,10 @@
 import createClient, { type Middleware } from "openapi-fetch";
-import { getCsrfToken } from "./csrf";
+import { clearCsrfToken, getCsrfToken, setCsrfToken } from "./csrf";
 import type { paths } from "./schema";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-
-const csrfMiddleware: Middleware = {
-  onRequest({ request }) {
-    if (MUTATING_METHODS.has(request.method.toUpperCase())) {
-      const token = getCsrfToken();
-      if (token) {
-        request.headers.set("X-CSRF-Token", token);
-      }
-    }
-    return request;
-  },
-};
+const PRE_AUTH_PATHS = new Set(["/api/auth/login", "/api/auth/register"]);
+const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/;
 
 function resolveBaseUrl(baseUrl?: string): string {
   if (baseUrl) {
@@ -30,13 +20,79 @@ function resolveBaseUrl(baseUrl?: string): string {
   return "http://localhost/api";
 }
 
+function isPreAuthRequest(requestUrl: string): boolean {
+  try {
+    const parsed = new URL(requestUrl, "http://localhost");
+    return PRE_AUTH_PATHS.has(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
+export async function refreshCsrfToken(baseUrl?: string): Promise<string | null> {
+  const target = `${resolveBaseUrl(baseUrl)}/auth/csrf`;
+  try {
+    const resp = await globalThis.fetch(
+      new Request(target, {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+      }),
+    );
+    if (!resp.ok) {
+      if (resp.status === 401) {
+        clearCsrfToken();
+      }
+      return null;
+    }
+    const body: unknown = await resp.json();
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "csrf_token" in body &&
+      typeof (body as { csrf_token: unknown }).csrf_token === "string" &&
+      (body as { csrf_token: string }).csrf_token.length > 0
+    ) {
+      const token = (body as { csrf_token: string }).csrf_token;
+      setCsrfToken(token);
+      return token;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function ensureCsrfToken(baseUrl?: string): Promise<string | null> {
+  const existing = getCsrfToken();
+  if (existing) {
+    return existing;
+  }
+  return refreshCsrfToken(baseUrl);
+}
+
+function createCsrfMiddleware(baseUrl?: string): Middleware {
+  return {
+    async onRequest({ request }) {
+      if (MUTATING_METHODS.has(request.method.toUpperCase()) && !isPreAuthRequest(request.url)) {
+        const token = await ensureCsrfToken(baseUrl);
+        if (token) {
+          request.headers.set("X-CSRF-Token", token);
+        }
+      }
+      return request;
+    },
+  };
+}
+
 export function createApiClient(baseUrl?: string) {
+  const resolvedBaseUrl = resolveBaseUrl(baseUrl);
   const client = createClient<paths>({
-    baseUrl: resolveBaseUrl(baseUrl),
+    baseUrl: resolvedBaseUrl,
     credentials: "same-origin",
     fetch: (input: Request) => globalThis.fetch(input),
   });
-  client.use(csrfMiddleware);
+  client.use(createCsrfMiddleware(resolvedBaseUrl));
   return client;
 }
 
@@ -60,9 +116,34 @@ export function readErrorDetail(error: unknown): { code?: string; reason?: strin
   return {};
 }
 
-export function sanitizeNextPath(nextPath: string | null): string {
-  if (!nextPath || !nextPath.startsWith("/") || nextPath.startsWith("//")) {
+export function sanitizeNextPath(nextPath: string | null, publicOrigin?: string): string {
+  if (!nextPath) {
     return "/documentos";
   }
-  return nextPath;
+  if (
+    CONTROL_CHARS_RE.test(nextPath) ||
+    nextPath.includes("\\") ||
+    !nextPath.startsWith("/") ||
+    nextPath.startsWith("//")
+  ) {
+    return "/documentos";
+  }
+  const origin =
+    publicOrigin ??
+    (typeof window !== "undefined" && window.location?.origin && window.location.origin !== "null"
+      ? window.location.origin
+      : "http://localhost:3000");
+  try {
+    const base = new URL(origin);
+    const resolved = new URL(nextPath, base);
+    if (resolved.origin !== base.origin) {
+      return "/documentos";
+    }
+    if (CONTROL_CHARS_RE.test(resolved.pathname) || resolved.pathname.includes("\\")) {
+      return "/documentos";
+    }
+    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return "/documentos";
+  }
 }

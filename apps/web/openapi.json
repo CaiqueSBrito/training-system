@@ -286,6 +286,19 @@
         "title": "CitationLineage",
         "type": "object"
       },
+      "CsrfResponse": {
+        "properties": {
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csrf_token"
+        ],
+        "title": "CsrfResponse",
+        "type": "object"
+      },
       "DeliveredItem": {
         "additionalProperties": false,
         "description": "Item entregue, com o ID que permite navegar a linhagem (OBS-LIN-001).",
@@ -798,6 +811,19 @@
         "title": "Source",
         "type": "object"
       },
+      "UploadError": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "UploadError",
+        "type": "object"
+      },
       "UserCreate": {
         "properties": {
           "email": {
@@ -967,6 +993,30 @@
         "summary": "Change Password"
       }
     },
+    "/auth/csrf": {
+      "get": {
+        "operationId": "recover_csrf_auth_csrf_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sessão ausente ou inválida"
+          },
+          "403": {
+            "description": "Origem recusada"
+          }
+        },
+        "summary": "Recover Csrf"
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "login_auth_login_post",
@@ -984,7 +1034,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -1130,6 +1182,16 @@
             },
             "description": "Bad Request"
           },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadError"
+                }
+              }
+            },
+            "description": "Prazo total de recepção excedido"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -1159,6 +1221,24 @@
               }
             },
             "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadError"
+                }
+              }
+            },
+            "description": "Orçamento de envios ou banco/fila indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até nova tentativa; presente quando o orçamento está cheio",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "summary": "Upload Document"
@@ -1173,7 +1253,6 @@
             "name": "pedido_id",
             "required": true,
             "schema": {
-              "format": "uuid",
               "title": "Pedido Id",
               "type": "string"
             }

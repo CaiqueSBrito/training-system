@@ -26,6 +26,10 @@ const pythonCode = [
 const stdout = execFileSync("uv", ["run", "--package", "training-api", "python", "-c", pythonCode], {
   cwd: repoRoot,
   encoding: "utf-8",
+  env: {
+    ...process.env,
+    API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi",
+  },
 });
 
 writeFileSync(outputPath, stdout.endsWith("\n") ? stdout : `${stdout}\n`, "utf-8");

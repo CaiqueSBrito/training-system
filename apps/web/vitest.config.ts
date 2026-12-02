@@ -14,6 +14,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    env: {
+      API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-so-para-gerar-openapi",
+    },
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
     exclude: ["e2e/**", "node_modules/**", ".next/**"],

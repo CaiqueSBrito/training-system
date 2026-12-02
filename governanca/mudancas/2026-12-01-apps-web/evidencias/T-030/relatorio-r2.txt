@@ -1,0 +1,45 @@
+# Relatório R2 — T-030 (correções das revisões OpenAI e seguranca-llm)
+
+Data: 2026-12-02
+Tarefa: T-030 (`2026-12-01-apps-web`)
+Papel: `frontend` (google)
+Dispatch: `ctx_613dbfafd672`
+Dependência integrada: T-037 (`1ddf10d`, `GET /auth/csrf` e `CsrfResponse` no OpenAPI)
+
+## Correções realizadas por achado
+
+| Achado | Correção aplicada | Arquivos |
+| --- | --- | --- |
+| F1 / S1 (corpo ilimitado no proxy) | Validação de `Content-Length` antes de abrir conexão e encaminhamento em stream (`request.body.getReader()`) contando bytes sem `arrayBuffer()`, abortando com `413` ao exceder `TRAINING_PROXY_MAX_BODY_BYTES` (padrão 21 MiB). Adicionado backpressure básico no stream de resposta. | `apps/web/src/app/api/[...path]/route.ts` |
+| F3 / S2 (Host e cabeçalhos encaminhados forjáveis) | Removidos `Host`, `Forwarded`, `X-Real-IP` e todos os `X-Forwarded-*` vindos do cliente; `Host` e `X-Forwarded-Proto` construídos exclusivamente a partir de `TRAINING_PUBLIC_ORIGIN` (validado `http:`/`https:`, assim como `TRAINING_API_ORIGIN`). `playwright.config.ts` configura `TRAINING_PUBLIC_ORIGIN`. | `apps/web/src/app/api/[...path]/route.ts`, `apps/web/playwright.config.ts` |
+| F4 (hop-by-hop em `Connection`) | Coleta de tokens declarados no cabeçalho `Connection` e remoção junto da lista hop-by-hop nas duas direções (requisição e resposta). | `apps/web/src/app/api/[...path]/route.ts` |
+| F5 (build sem guarda de OpenAPI) | Criado `scripts/check-openapi.mjs` (compara `openapi.json` e `src/api/schema.d.ts` contra a API atual sem regenerar silenciosamente) e conectado a `prebuild` em `package.json`. `openapi.json` e `src/api/schema.d.ts` atualizados com a T-037 (`GET /auth/csrf`, `CsrfResponse`). | `apps/web/scripts/check-openapi.mjs`, `apps/web/package.json`, `apps/web/openapi.json`, `apps/web/src/api/schema.d.ts` |
+| F6 / S3 (open redirect em `proximo`) | `sanitizeNextPath` rejeita `\`, caracteres de controle (`[\u0000-\u001F\u007F]`), prefixo `//`, resolve contra a origem pública com `new URL(...)`, exige igualdade de `origin` e retorna somente `pathname + search + hash`. | `apps/web/src/api/client.ts` |
+| F2 / S4 (perda de CSRF após reload/nova aba e Sair inseguro) | `ensureCsrfToken`/`refreshCsrfToken` recuperam CSRF via `GET /api/auth/csrf` (`cache: "no-store"`) quando falta em memória antes de requisições mutáveis autenticadas. `AccountHeader` ("Sair") só conclui saída após `2xx` ou `401`; em erro informa que a sessão continua aberta. `PublicOnlyShell` não redireciona em loop quando `?sessao_expirada=1` ou sem CSRF recuperável. `LoginForm` usa `data?.csrf_token` tipado por `CsrfResponse`. | `apps/web/src/api/client.ts`, `apps/web/src/components/auth/AccountHeader.tsx`, `apps/web/src/components/auth/PublicOnlyShell.tsx`, `apps/web/src/components/auth/LoginForm.tsx` |
+| Cabeçalhos de segurança | `headers()` em `next.config.ts` com `Content-Security-Policy` (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, sem `'unsafe-eval'` em produção), `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`. | `apps/web/next.config.ts` |
+| Aviso de lint (`RegisterForm.tsx:56`) | Removido fallback `window.location.assign(...)`, eliminando o aviso `@next/next/no-location-assign-relative-destination`. | `apps/web/src/components/auth/RegisterForm.tsx` |
+| Carência persistente npm | Adicionado `apps/web/.npmrc` com `before=2026-11-24` (ADR-0007). | `apps/web/.npmrc` |
+
+## Regressões adicionadas (escritas antes do código)
+
+- `apps/web/tests/regressao-t030.test.tsx`: 10 casos cobrindo F1/S1 (413 por Content-Length e stream), F3/S2 (descarte de Host/X-Forwarded-*/Forwarded forjados), F4 (`Connection` nas duas direções), F2/S4 (recuperação via `GET /api/auth/csrf`, falha de Sair mantendo sessão aberta, ausência de loop em `PublicOnlyShell`), F5 (`prebuild` falhando em divergência), F6/S3 (`sanitizeNextPath`) e cabeçalhos de segurança.
+- `apps/web/e2e/regressao-t030.spec.ts`: 4 casos E2E contra a API real cobrindo reload + Sair, nova aba + troca de senha, bloqueio de `proximo=/\example.org` após login e cabeçalhos de segurança nas respostas HTTP do build de produção (`next start`).
+- Os 7 arquivos congelados da T-030 permanecem 100% intactos (`evidencias/T-030/casos-intactos-r2.txt` idêntico a `casos-intactos.txt`); nenhum arquivo da T-031 foi editado.
+
+## Resultados da prova única R2
+
+| Verificação | Status | Evidência | Detalhes |
+| --- | --- | --- | --- |
+| ESLint (`npm run lint`) | Passou | `evidencias/T-030/lint-r2.txt` | 0 erros, 0 avisos |
+| Vitest (`npm test`) | Passou | `evidencias/T-030/vitest-r2.txt` | 6 arquivos, 40/40 casos |
+| Build (`npm run build`) | Passou | `evidencias/T-030/build-r2.txt` | `prebuild` (`check-openapi.mjs`) + Next.js 16.4.6 + TS estrito |
+| Playwright E2E (`npm run test:e2e`) | Passou | `evidencias/T-030/e2e-r2.txt` | 13/13 casos contra `next start` (produção) + API real + Postgres descartável; banco removido (`DBs e2e restantes: []`) |
+| Casos congelados | Passou | `evidencias/T-030/casos-intactos-r2.txt` | 7/7 SHA-256 idênticos a `casos-intactos.txt` |
+| Validador (`uv run validar-governanca`) | Passou | `evidencias/T-030/validador-r2.txt` | `governança OK: 10 mudança(s), 38 tarefa(s), 48 requisito(s) na spec viva` |
+
+## Evidência por requisito
+
+- **WEB-TIP-001**: `Passou` — `vitest-r2.txt`, `build-r2.txt` (incluindo guarda `prebuild`).
+- **WEB-TXT-001**: `Passou` — `lint-r2.txt`, `vitest-r2.txt`.
+- **WEB-CTA-001**: `Passou` — `vitest-r2.txt`, `e2e-r2.txt` (incluindo reload, nova aba, `GET /auth/csrf`, Sair seguro e `sanitizeNextPath`).
+- **WEB-ACS-001**: `Passou` — `e2e-r2.txt` (3/3 axe WCAG 2.2 A/AA + 360 px nas telas de conta).

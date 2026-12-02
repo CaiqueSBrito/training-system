@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-openapi.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "openapi:export": "node scripts/export-openapi.mjs",
     "openapi:types": "openapi-typescript openapi.json -o src/api/schema.d.ts",
+    "openapi:check": "node scripts/check-openapi.mjs",
     "openapi:generate": "npm run openapi:export && npm run openapi:types",
     "test": "vitest run",
     "test:e2e": "playwright test"

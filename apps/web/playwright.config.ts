@@ -38,10 +38,11 @@ export default defineConfig({
       env: {
         ...process.env,
         E2E_API_PORT: apiPort,
+        API_CSRF_SECRET: process.env.API_CSRF_SECRET || "segredo-csrf-e2e-descartavel-t030",
       },
     },
     {
-      command: `npx next dev --hostname localhost --port ${webPort}`,
+      command: `npx next start --hostname localhost --port ${webPort}`,
       cwd: here,
       port: Number(webPort),
       reuseExistingServer: false,
@@ -49,6 +50,7 @@ export default defineConfig({
       env: {
         ...process.env,
         TRAINING_API_ORIGIN: `http://127.0.0.1:${apiPort}`,
+        TRAINING_PUBLIC_ORIGIN: `http://localhost:${webPort}`,
       },
     },
   ],

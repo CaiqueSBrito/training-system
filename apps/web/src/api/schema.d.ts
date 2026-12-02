@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/csrf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recover Csrf */
+        get: operations["recover_csrf_auth_csrf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -315,6 +332,11 @@ export interface components {
             /** Section Path */
             section_path?: string[];
         };
+        /** CsrfResponse */
+        CsrfResponse: {
+            /** Csrf Token */
+            csrf_token: string;
+        };
         /**
          * DeliveredItem
          * @description Item entregue, com o ID que permite navegar a linhagem (OBS-LIN-001).
@@ -544,6 +566,11 @@ export interface components {
             /** Section Path */
             section_path?: string[];
         };
+        /** UploadError */
+        UploadError: {
+            /** Detail */
+            detail: string;
+        };
         /** UserCreate */
         UserCreate: {
             /**
@@ -650,6 +677,40 @@ export interface operations {
             };
         };
     };
+    recover_csrf_auth_csrf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsrfResponse"];
+                };
+            };
+            /** @description Sessão ausente ou inválida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Origem recusada */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     login_auth_login_post: {
         parameters: {
             query?: never;
@@ -669,7 +730,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["CsrfResponse"];
                 };
             };
             /** @description Validation Error */
@@ -814,6 +875,15 @@ export interface operations {
                     "application/json": components["schemas"]["RecusaEnvio"];
                 };
             };
+            /** @description Prazo total de recepção excedido */
+            408: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadError"];
+                };
+            };
             /** @description Content Too Large */
             413: {
                 headers: {
@@ -839,6 +909,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecusaEnvio"];
+                };
+            };
+            /** @description Orçamento de envios ou banco/fila indisponível */
+            503: {
+                headers: {
+                    /** @description Segundos até nova tentativa; presente quando o orçamento está cheio */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadError"];
                 };
             };
         };

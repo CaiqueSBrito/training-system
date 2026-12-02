@@ -50,11 +50,7 @@ export function RegisterForm() {
       });
 
       if (response.status === 201 || response.ok) {
-        if (router) {
-          router.replace("/entrar?cadastrado=1");
-        } else {
-          window.location.assign("/entrar?cadastrado=1");
-        }
+        router?.replace("/entrar?cadastrado=1");
         return;
       }
 

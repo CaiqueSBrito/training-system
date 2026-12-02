@@ -10,14 +10,6 @@ const MSG_CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos.";
 const MSG_MUITAS_TENTATIVAS = "Muitas tentativas. Tente novamente mais tarde.";
 const MSG_INDISPONIVEL = "Serviço temporariamente indisponível. Tente novamente em instantes.";
 
-function extractCsrfToken(data: unknown): string | null {
-  if (typeof data !== "object" || data === null || !("csrf_token" in data)) {
-    return null;
-  }
-  const value = (data as { csrf_token: unknown }).csrf_token;
-  return typeof value === "string" && value.length > 0 ? value : null;
-}
-
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -65,7 +57,7 @@ export function LoginForm() {
       });
 
       if (response.ok) {
-        const token = extractCsrfToken(data);
+        const token = data?.csrf_token;
         if (!token) {
           setError(MSG_INDISPONIVEL);
           return;
