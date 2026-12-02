@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 11 items
+
+infra/tests/test_dep_ci_workflow.py::test_workflow_existe_e_e_valido PASSED [  9%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_dispara_em_push_e_pull_request_para_main PASSED [ 18%]
+infra/tests/test_dep_ci_workflow.py::test_workflow_configura_concurrency PASSED [ 27%]
+infra/tests/test_dep_ci_workflow.py::test_job_validador_governanca PASSED [ 36%]
+infra/tests/test_dep_ci_workflow.py::test_job_pytest_com_servicos_postgres_17_e_qdrant PASSED [ 45%]
+infra/tests/test_dep_ci_workflow.py::test_job_web_lint_test_build_com_npm_ci_e_carencia PASSED [ 54%]
+infra/tests/test_dep_ci_workflow.py::test_jobs_constroem_as_tres_imagens_das_apps PASSED [ 63%]
+infra/tests/test_dep_ci_workflow.py::test_publicacao_ghcr_so_em_push_para_main_apos_verificacoes PASSED [ 72%]
+infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_caracteres PASSED [ 81%]
+infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job PASSED [ 90%]
+infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm PASSED [100%]
+
+============================== 11 passed in 0.10s ==============================
