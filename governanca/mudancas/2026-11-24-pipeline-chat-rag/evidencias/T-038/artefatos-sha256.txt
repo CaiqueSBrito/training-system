@@ -1,0 +1,15 @@
+1d324432a94d897ca440e04eb13b14461139e7a0b099abb88aa39b6530a5f0de  packages/retrieval/src/training_retrieval/service.py
+ef8764b898c0df452c4252d5a4b9ba417bf35a1b01aa5917478a3d4cc17ab690  packages/retrieval/README.md
+5bbfd2e4971230ce9cb65248aa1269047b6be3af1c0049337f1168ea99fc2994  packages/retrieval/tests/test_vizinhos_subsecao.py
+87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2  packages/retrieval/tests/test_vizinhos_observabilidade.py
+d9bdb263c3f697a5f682ca5689239fbb3ff23fde1d0c4fd8969f72718d793796  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/comando.txt
+8d9b1ba3d3f42ff24f24790a5a5d3804d24edf3323e9e2e1c5ea870b32cd9c6b  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/comparacao.json
+dc1f0fb91d2c46bae3085da296a181b589edcb0dae6a32c6c363461f9903fa15  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/e7-vizinhos.jsonl
+94b35acafca47f6d2e083577be0aae6449af87265924795f2c5a72f9608ccec9  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/pytest-red.txt
+f08e26159f3623c357c67e51b319e82efb16f676527c3a13e36a33393e8da7b3  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/pytest-telemetry-red.txt
+c83f67bc84714b2a62a23b186ad5238065f0dc0139aa48f5fb54795ce9c3b7c6  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/pytest.txt
+c083d2a36fc5a641f8ccca2c3ecfbbc27dc4fc77a94a6f2a6ff42f2a16b08f80  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/ragas-cli.txt
+2e4eaf1bd4cae19d40de4062856a09e8010c75e1069c119412702c9c5b2db0cc  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/resultado.md
+f5233e7625c6db1f4aca65c20d57cee9d55d95b1906629c3ccdbfedbb3600b6c  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/snapshot.json
+089fed37a21d847d898e2f836218034c634c60bb396f48d399f1d2e91b0b378f  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/trace_setup/sitecustomize.py
+13df422158aaa8b1c96114e063123b53083e0c1ac2eb119395d572d3dbf783d0  governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/validador.txt

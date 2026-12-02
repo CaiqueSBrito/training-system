@@ -4,6 +4,8 @@ Autor: `arquiteto` (anthropic), 2026-12-01. Inspeção do próprio autor; a revi
 
 Arquivos inspecionados: `docs/adr/0019-topologia-producao.md`, `docs/adr/0020-papeis-banco.md`, `governanca/mudancas/2026-12-01-deploy-producao/design.md`.
 
+> **Revisão R2 (2026-12-02)**: a revisão google reprovou a R1. As correções da matriz do DEP-BD-001 (UPDATE em `document_version`, `chunk` e `chat_continuation`; `chat_rate_event` e `document_request_content` reduzidos) e do backup estão em `correcoes-r2.md`, com a sonda sobre o esquema real em `sonda-privilegios-pg17-r2.txt`. As linhas do DEP-BD-001 abaixo valem com a matriz R2.
+
 Escopo do status: "Passou (inspeção)" diz que a decisão escrita cobre o requisito e o cenário. O comportamento em execução (pilha subindo, Caddy, papéis no banco) é da T-033 e da T-035 e fica **Não executado** nesta tarefa. A sonda `sonda-privilegios-pg17.txt` é execução real, mas só das premissas do Postgres em que a ADR-0020 se apoia.
 
 ## Itens pedidos pelo despacho
@@ -41,7 +43,7 @@ Escopo do status: "Passou (inspeção)" diz que a decisão escrita cobre o requi
 | DEP-BD-001: api/worker com papel de execução sem DDL nem desligar gatilhos | ADR-0020 §1 (não é dono de nada), §2 (sem `TRUNCATE`/`TRIGGER`/`REFERENCES`/`CREATE`/`TEMPORARY`), §4 (verificação no `migrate`); design §4, §5 (variáveis por serviço) | Passou (inspeção) |
 | DEP-BD-001: migrações com papel de migração distinto | ADR-0020 §1, §4; design §4 (`migrate` recebe só as credenciais de migração) | Passou (inspeção) |
 | DEP-BD-001, cenário 1: `ALTER TABLE document_request DISABLE TRIGGER ALL` e `DROP TABLE` recusados | premissa provada em Postgres 17.11 descartável: `42501 must be owner of table document_request` para os dois; também `TRUNCATE`, `CREATE TABLE`, `CREATE TEMP TABLE`, `SET session_replication_role`, `CREATE TRIGGER` e `EXECUTE` fora da lista recusados com `42501` (`sonda-privilegios-pg17.txt`) | Passou (sonda das premissas); com a pilha e a matriz definitiva Não executado (T-033) |
-| DEP-BD-001, cenário 2: jornada completa sem recusa legítima | ADR-0020 §2 (matriz inicial) e §5 (prova com a jornada); a sonda mostra que gatilhos disparam e as funções da Procrastinate rodam com direitos de quem chama sem `EXECUTE` nas funções de gatilho (`defer_jobs_v2` gravou evento por gatilho; `has_function_privilege` = f) e que o esquema vendorizado aplica com dono não superusuário | Passou (sonda das premissas); jornada Não executado (T-033/T-035) |
+| DEP-BD-001, cenário 2: jornada completa sem recusa legítima | ADR-0020 §2 (matriz inicial) e §5 (prova com a jornada); a sonda mostra que gatilhos disparam e as funções da Procrastinate rodam com direitos de quem chama sem `EXECUTE` nas funções de gatilho (`defer_jobs_v2` gravou evento por gatilho; `has_function_privilege` = f) e que o esquema vendorizado aplica com dono não superusuário | Passou (sonda das premissas, R1); R2: matriz aplicada ao esquema real (0008, 33 tabelas) e instruções de bloqueio e upsert do código executadas como papel de execução, `sonda-privilegios-pg17-r2.txt`; jornada Não executado (T-033/T-035) |
 
 ## Conferências de coerência
 

@@ -40,19 +40,33 @@ Fatos do Postgres 17 que sustentam a decisão:
 
 ### 2. Privilégios do papel de execução
 
-Regra: **nada é concedido por padrão**. Cada tabela recebe só os privilégios que o código usa, conforme a sua natureza:
+Regra: **nada é concedido por padrão**. Cada tabela recebe só os privilégios que o código usa. A matriz foi levantada no código de `packages/lineage`, `packages/ingestion`, `packages/generation`, `packages/retrieval`, `apps/api` e `apps/worker` (todo `INSERT`, `UPDATE`, `DELETE`, `ON CONFLICT`, `SELECT … FOR UPDATE/FOR SHARE`) e nos corpos das funções de gatilho, que rodam com os direitos de quem chama.
 
-| Natureza da tabela | Privilégios | Exemplos |
-| --- | --- | --- |
-| histórico imutável (gatilho recusa `UPDATE`/`DELETE`/`TRUNCATE`) | `SELECT, INSERT` | `document_version`, `chunk`, `canonical_text`, `canonical_span`, `chunk_provenance`, `embedding_input`, `ingestion_audit_event`, `chat_turn`, `chat_plan`, `chat_retrieval`, `chat_candidate`, `chat_item`, `chat_citation`, `chat_verdict`, `chat_generation_attempt`, `chat_generation_call`, `chat_input_audit`, `chat_continuation` |
-| estado operacional com transições controladas | `SELECT, INSERT, UPDATE` | `document_request` (sem `DELETE`; o gatilho já recusa), `ingestion_reservation`, `reconciliation_job`, `effective_chunk_decision`, `index_ack`, `app_user` |
-| estado efêmero com purga pela aplicação | `SELECT, INSERT, UPDATE, DELETE` | `auth_access_token`, `auth_attempt`, `chat_rate_event`, `document_request_content` (os bytes são apagados na transação de encerramento) |
-| fila Procrastinate | `SELECT, INSERT, UPDATE, DELETE` | `procrastinate_jobs`, `procrastinate_events`, `procrastinate_periodic_defers`, `procrastinate_workers` |
-| controle do Alembic | `SELECT` | `alembic_version` (as apps conferem a revisão e recusam banco diferente) |
+Duas regras do Postgres decidem linhas da matriz, ambas provadas na sonda R2 (`evidencias/T-032/sonda-privilegios-pg17-r2.txt`):
+
+- `SELECT … FOR UPDATE`/`FOR SHARE` exige o privilégio `UPDATE` na tabela bloqueada. Sem ele, o bloqueio é recusado com `42501`.
+- `INSERT … ON CONFLICT DO UPDATE` exige `UPDATE`; `ON CONFLICT DO NOTHING` só exige `INSERT`.
+
+| Natureza da tabela | Privilégios | Tabelas | Por quê |
+| --- | --- | --- | --- |
+| histórico imutável, só anexado | `SELECT, INSERT` | `canonical_text`, `canonical_span`, `chunk_provenance`, `embedding_input`, `ingestion_audit_event`, `chat_turn`, `chat_plan`, `chat_retrieval`, `chat_candidate`, `chat_item`, `chat_citation`, `chat_verdict`, `chat_input_audit`, `chat_generation_call`, `chat_generation_attempt` | só `INSERT` e leitura; gatilhos recusam `UPDATE`/`DELETE`/`TRUNCATE` |
+| histórico imutável **bloqueado por linha** | `SELECT, INSERT, UPDATE` | `document_version`, `chunk` | `SELECT … FOR UPDATE` em `document_version` (`repository.py:78`, via `_owned_version(lock=True)`); `FOR UPDATE`/`FOR SHARE OF chunk` em `repository.py:89`, `:558`, `:643`; e o gatilho `t011_audit_insert` (migração 0003) faz `SELECT … FROM chunk … FOR UPDATE` com os direitos de quem insere a auditoria. O `UPDATE` serve **só para o bloqueio**: os gatilhos `document_version_immutable_rows` e `chunk_immutable_rows` recusam qualquer alteração de conteúdo (`23514`), e `DELETE`/`TRUNCATE` continuam sem privilégio |
+| só anexado, sem gatilho de imutabilidade | `SELECT, INSERT` | `chat_rate_event` | contagem e `INSERT` (`chat.py:329-333`, `chat_execution.py:64-68`); nenhum código apaga ou altera |
+| estado operacional | `SELECT, INSERT, UPDATE` | `document_request` | `FOR UPDATE` (`documentos.py:96`, `:144` com `FOR UPDATE OF r SKIP LOCKED`) e `UPDATE` das transições; `DELETE`/`TRUNCATE` sem privilégio e também recusados por gatilho |
+| | `SELECT, INSERT, UPDATE` | `ingestion_reservation`, `reconciliation_job` | `FOR UPDATE` e `UPDATE` (`repository.py:327-404`, `:449-520`); `ON CONFLICT DO NOTHING` da reserva (`:345`) |
+| | `SELECT, INSERT, UPDATE` | `effective_chunk_decision`, `index_ack` | `ON CONFLICT DO UPDATE` (`repository.py:280`, `:553`) |
+| | `SELECT, INSERT, UPDATE` | `chat_continuation` | `ON CONFLICT (owner_id, session_id) DO UPDATE` (`chat.py:432-435`); não tem gatilho de imutabilidade |
+| | `SELECT, INSERT, UPDATE` | `app_user` | cadastro, troca de senha pelo `fastapi-users` e `FOR UPDATE NOWAIT` (`auth.py:117`, `app.py:206`); exclusão de conta não está montada |
+| efêmero com purga pela aplicação | `SELECT, INSERT, UPDATE, DELETE` | `auth_access_token` | `UPDATE last_seen_at` (`database.py:79`), logout e revogação (`database.py:90`, `app.py:220`), purga com `FOR UPDATE SKIP LOCKED` (`limits.py:53-57`) |
+| | `SELECT, INSERT, UPDATE, DELETE` | `auth_attempt` | reserva e remoção (`limits.py:103`, `:140`); purga com `FOR UPDATE SKIP LOCKED` (`limits.py:44-48`), que exige `UPDATE` |
+| | `SELECT, INSERT, DELETE` | `document_request_content` | bytes gravados no envio e apagados no encerramento (`documentos.py:79`, `:124`); nunca alterados |
+| fila Procrastinate | `SELECT, INSERT, UPDATE, DELETE` | `procrastinate_jobs`, `procrastinate_events`, `procrastinate_periodic_defers`, `procrastinate_workers` | as funções da fila rodam com os direitos de quem chama e escrevem nessas tabelas |
+| controle do Alembic | `SELECT` | `alembic_version` | as apps conferem a revisão e recusam banco diferente (`apps/worker/.../app.py:20`) |
 
 - Sequências das tabelas em que o papel insere: `USAGE, SELECT`.
 - Esquema `public`: `USAGE`. Banco: `CONNECT`.
-- A tabela de exemplos acima é a **matriz inicial**. A matriz definitiva fica num arquivo SQL versionado que a T-033 escreve a partir do código e prova com a jornada completa (cenário 2 do DEP-BD-001). Toda tabela presente no banco na cabeça do Alembic precisa ter uma linha na matriz; tabela sem decisão faz o `migrate` falhar (ver item 4).
+- Esta é a matriz da revisão R2. Na sonda R2 ela foi aplicada ao esquema real migrado até a 0008 e cobriu as 33 tabelas, sem nenhuma tabela sem decisão. A T-033 transcreve a matriz para o arquivo SQL versionado e a prova com a jornada completa (cenário 2 do DEP-BD-001). Toda tabela presente no banco na cabeça do Alembic precisa ter uma linha na matriz; tabela sem decisão faz o `migrate` falhar (ver item 4).
+- Migração nova que adiciona `FOR UPDATE`/`FOR SHARE`, `ON CONFLICT DO UPDATE` ou `DELETE` numa tabela precisa revisar a linha dela.
 
 ### 3. Funções da Procrastinate
 
@@ -95,6 +109,6 @@ Regra: **nada é concedido por padrão**. Cada tabela recebe só os privilégios
 
 - Um comprometimento da `api` ou do `worker` fica limitada ao DML da matriz: não desliga gatilhos, não apaga histórico imutável, não muda esquema. Continua podendo enfileirar tarefas registradas e escrever dados de qualquer dono, o que os testes de isolamento por dono e a revisão de segurança continuam cobrindo.
 - Toda migração nova que cria tabela ou função precisa atualizar a matriz de grants na mesma mudança; a verificação do `migrate` e o teste da prova do DEP-BD-001 falham se faltar. Isso entra nas instruções do papel `rag-backend` (dono das migrações) pela mudança que arquiva este delta.
-- O backup é feito com o papel de migração (dono de tudo, sem superusuário); a restauração recria os papéis pelo script de inicialização antes do `pg_restore` (design da mudança).
+- O backup é feito com o papel de migração (dono de tudo, sem superusuário). Na restauração, o script de inicialização recria os papéis antes do `pg_restore`. O `pg_restore` roda com `--no-owner --no-acl`, e o `migrate` reaplica e verifica os grants (design da mudança, §9).
 - Bancos de desenvolvimento existentes continuam com o papel único; produção nasce com os três papéis. Passar um banco existente para este modelo é `REASSIGN OWNED BY <papel antigo> TO training_migrator` seguido do `migrate`, descrito no runbook.
 - `APP_POSTGRES_USER`/`APP_POSTGRES_PASSWORD` continuam sendo as variáveis que as apps leem; em produção elas recebem o papel de execução. O `migrate` recebe as credenciais do papel de migração pelas mesmas variáveis no seu próprio ambiente. Nenhuma mudança de código é necessária nas apps.

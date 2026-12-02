@@ -1,0 +1,73 @@
+{
+  "status": "Bloqueado",
+  "artifact_origin": "Registro diagnóstico complementar produzido pelo worker; a CLI abortou antes de produzir seu relatório RAGAS, portanto este arquivo não é um resultado de métricas do runner.",
+  "command_ref": "comando.txt",
+  "cli_exit_code": 1,
+  "executions": 1,
+  "retry": false,
+  "retrieval_backend": "retrieval_service",
+  "baseline_run_id": "ragas-run-b647f4ac987c",
+  "calibration_run_id": "ragas-calib-0fd37cd1aae7",
+  "dataset_id": "ressalvas-recuperacao-segura-v1",
+  "dataset_version": "1.0.1",
+  "dataset_sha256": "8f0d3582ffca643727089879959982f25c87387b56db93fb2a95f1ce339bae8d",
+  "judge_model": "openrouter/openai/gpt-6.1-sol",
+  "judge_config_sha256": "971ac792457900a8fbb8a8919004be7028e5600c53bf52bb88845194c282f099",
+  "blocker": {
+    "provider": "OpenRouter",
+    "http_status": 402,
+    "kind": "openrouter_key_limit",
+    "requested_max_tokens": 65536,
+    "affordable_tokens_reported": 64919,
+    "attempts_reported_by_sdk": 1
+  },
+  "metric_diffs": {
+    "context_precision_with_reference": {
+      "baseline": 0.9999999999333333,
+      "candidate": null,
+      "delta": null,
+      "status": "Bloqueado",
+      "reason": "Juiz RAGAS indisponível por limite da chave; sem score agregado candidato."
+    },
+    "context_recall": {
+      "baseline": 1.0,
+      "candidate": null,
+      "delta": null,
+      "status": "Bloqueado",
+      "reason": "Juiz RAGAS indisponível por limite da chave; sem score agregado candidato."
+    }
+  },
+  "faithfulness": {
+    "status": "Não se aplica",
+    "reason": "Mesmo escopo sem geração da baseline e da T-036."
+  },
+  "deterministic_provenance_hit_rate": {
+    "baseline": 1.0,
+    "candidate": null,
+    "delta": null,
+    "status": "Bloqueado",
+    "reason": "Runner abortou antes de publicar o relatório; não inferido de testes."
+  },
+  "e7_spans_collected": 6,
+  "neighbor_sources_ref": "e7-vizinhos.jsonl",
+  "semantic_observation": {
+    "case_id": "EVAL-RES-004",
+    "source": "baseline-inicial-v1.0.1.json e comparacao-retrieval-service-v1.0.1.json históricos, sem nova execução",
+    "primary_offsets": [
+      1252,
+      1852
+    ],
+    "primary_section_path": [
+      "Índices Vetoriais Derivados e Reconciliação"
+    ],
+    "neighbor_offsets": [
+      1852,
+      1946
+    ],
+    "neighbor_section_path": [
+      "Índices Vetoriais Derivados e Reconciliação",
+      "Autoridade da Linhagem e Reconciliação Idempotente"
+    ],
+    "note": "Compartilham subseção pelos spans canônicos, mas não têm o mesmo ChunkRecord.section_path; a expansão literal solicitada não os une. Mudar para interseção de subseções canônicas exige decisão de escopo."
+  }
+}

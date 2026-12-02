@@ -1,0 +1,10 @@
+{
+  "packages/retrieval/src/training_retrieval/service.py": "1d324432a94d897ca440e04eb13b14461139e7a0b099abb88aa39b6530a5f0de",
+  "packages/retrieval/tests/test_vizinhos_subsecao.py": "5bbfd2e4971230ce9cb65248aa1269047b6be3af1c0049337f1168ea99fc2994",
+  "packages/retrieval/tests/test_vizinhos_observabilidade.py": "87d5770347a3751c60d52ac897b7d526be5be8018e3e5d7c46a0478e224c00c2",
+  "packages/retrieval/calibration/bge-v1.json": "f824b7e67c06fba2110a184569daf40617ca5c316eccab413c9f20ce2923d9e2",
+  "evals/runner_ressalvas.py": "c5122612fefaf1b4bfb59f946ce438b251023fa0694c4a2a280bf3174ce6ed68",
+  "packages/retrieval/tests/test_retrieval.py": "54dfba321f4a0d0335883def45282b87747f33c58b4ce1a3deadb7bc24398de2",
+  "governanca/mudancas/2026-11-24-correcao-integral-ressalvas/evidencias/T-015/calibracao-real-v1.0.1.json": "0c17e436e36343d38b7e7b2432d98851e68a724ad76b3b959cf7162e65ade99b",
+  "governanca/mudancas/2026-11-24-correcao-integral-ressalvas/evidencias/T-015/baseline-inicial-v1.0.1.json": "f0b5e3b60373fa30d9da2c65ef580f1c42a682b9af634b2925b5e2cc75e4edad"
+}

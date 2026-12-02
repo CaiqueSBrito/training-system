@@ -1,0 +1,390 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 32 items
+
+infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem FAILED [  3%]
+infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo FAILED [  6%]
+infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_sao_executaveis FAILED [  9%]
+infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados FAILED [ 12%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] FAILED [ 15%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] FAILED [ 18%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2] FAILED [ 21%]
+infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker FAILED [ 25%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] FAILED [ 28%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] FAILED [ 31%]
+infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web] FAILED [ 34%]
+infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa FAILED [ 37%]
+infra/tests/test_dep_prx_caddy.py::test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts FAILED [ 40%]
+infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental FAILED [ 43%]
+infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo FAILED [ 46%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] FAILED [ 50%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] FAILED [ 53%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] FAILED [ 56%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] FAILED [ 59%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] FAILED [ 62%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] FAILED [ 65%]
+infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] FAILED [ 68%]
+infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file FAILED [ 71%]
+infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false FAILED [ 75%]
+infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis FAILED [ 78%]
+infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios FAILED [ 81%]
+infra/tests/test_dep_top_compose.py::test_apenas_caddy_publica_portas_80_e_443 FAILED [ 84%]
+infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_proxy_confiavel FAILED [ 87%]
+infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento FAILED [ 90%]
+infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker FAILED [ 93%]
+infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero FAILED [ 96%]
+infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_artefatos_papeis_e_grants_existem ____________________
+infra/tests/test_dep_bd_papeis.py:39: in test_artefatos_papeis_e_grants_existem
+    assert artifact.is_file(), f"Artefato ausente: {artifact.relative_to(REPO_ROOT)}"
+E   AssertionError: Artefato ausente: infra/postgres/initdb/10-papeis.sh
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/postgres/initdb/10-papeis.sh').is_file
+_ test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo _
+infra/tests/test_dep_bd_papeis.py:93: in test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo
+    ensure_api_image_built(tmp_path)
+infra/tests/conftest.py:221: in ensure_api_image_built
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+__________ test_scripts_backup_e_restaurar_existem_e_sao_executaveis ___________
+infra/tests/test_dep_bkp_backup.py:147: in test_scripts_backup_e_restaurar_existem_e_sao_executaveis
+    assert script.is_file(), f"Script ausente: {script.relative_to(REPO_ROOT)}"
+E   AssertionError: Script ausente: infra/backup/backup.sh
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/backup/backup.sh').is_file
+_____ test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados _____
+infra/tests/test_dep_bkp_backup.py:154: in test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
+    ensure_api_image_built(tmp_path)
+infra/tests/conftest.py:221: in ensure_api_image_built
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_ test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0] _
+infra/tests/test_dep_img_imagens.py:45: in test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root
+    assert dockerfile.is_file(), f"Dockerfile ausente: {dockerfile.relative_to(REPO_ROOT)}"
+E   AssertionError: Dockerfile ausente: apps/api/Dockerfile
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/apps/api/Dockerfile').is_file
+_ test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1] _
+infra/tests/test_dep_img_imagens.py:45: in test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root
+    assert dockerfile.is_file(), f"Dockerfile ausente: {dockerfile.relative_to(REPO_ROOT)}"
+E   AssertionError: Dockerfile ausente: apps/worker/Dockerfile
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/apps/worker/Dockerfile').is_file
+_ test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2] _
+infra/tests/test_dep_img_imagens.py:45: in test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root
+    assert dockerfile.is_file(), f"Dockerfile ausente: {dockerfile.relative_to(REPO_ROOT)}"
+E   AssertionError: Dockerfile ausente: apps/web/Dockerfile
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/apps/web/Dockerfile').is_file
+______ test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker ______
+infra/tests/test_dep_img_imagens.py:81: in test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker
+    assert dockerfile.is_file(), f"Dockerfile ausente: {dockerfile.relative_to(REPO_ROOT)}"
+E   AssertionError: Dockerfile ausente: apps/api/Dockerfile
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/apps/api/Dockerfile').is_file
+_ test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api] _
+infra/tests/test_dep_img_imagens.py:102: in test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_ test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker] _
+infra/tests/test_dep_img_imagens.py:102: in test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_ test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web] _
+infra/tests/test_dep_img_imagens.py:102: in test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+______________ test_imagem_api_carrega_reranker_sem_rede_externa _______________
+infra/tests/test_dep_img_imagens.py:167: in test_imagem_api_carrega_reranker_sem_rede_externa
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_______ test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts _______
+infra/tests/test_dep_prx_caddy.py:95: in test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts
+    assert CADDYFILE.is_file(), f"Arquivo ausente: {CADDYFILE.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/Caddyfile
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/Caddyfile').is_file
+___ test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental ____
+infra/tests/test_dep_prx_caddy.py:117: in test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+__________ test_env_production_example_existe_sem_valores_de_segredo ___________
+infra/tests/test_dep_seg_env.py:39: in test_env_production_example_existe_sem_valores_de_segredo
+    assert ENV_PROD_EXAMPLE.is_file(), f"Arquivo ausente: {ENV_PROD_EXAMPLE.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: .env.production.example
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.env.production.example').is_file
+_ test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD] _
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_ test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD] _
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+__ test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD] __
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_______ test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY] ________
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_____ test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY] ______
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+___ test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET] ____
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_______ test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET] _______
+infra/tests/test_dep_seg_env.py:81: in test_compose_recusa_segredo_obrigatorio_ausente
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_____________ test_compose_isola_segredos_por_servico_sem_env_file _____________
+infra/tests/test_dep_seg_env.py:99: in test_compose_isola_segredos_por_servico_sem_env_file
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_______________ test_api_fixa_cookie_secure_true_e_recusa_false ________________
+infra/tests/test_dep_seg_env.py:153: in test_api_fixa_cookie_secure_true_e_recusa_false
+    resolved = resolve_compose_config(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_____________ test_dockerignore_bloqueia_env_e_artefatos_sensiveis _____________
+infra/tests/test_dep_seg_env.py:174: in test_dockerignore_bloqueia_env_e_artefatos_sensiveis
+    assert DOCKERIGNORE_ROOT.is_file(), f"Arquivo ausente: {DOCKERIGNORE_ROOT.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: .dockerignore
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/.dockerignore').is_file
+___________ test_compose_prod_config_valido_e_servicos_obrigatorios ____________
+infra/tests/test_dep_top_compose.py:50: in test_compose_prod_config_valido_e_servicos_obrigatorios
+    resolved = resolve_compose_config(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+__________________ test_apenas_caddy_publica_portas_80_e_443 ___________________
+infra/tests/test_dep_top_compose.py:64: in test_apenas_caddy_publica_portas_80_e_443
+    resolved = resolve_compose_config(tmp_path, profiles=("ops", "langfuse"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+___________ test_redes_isolamento_backend_interno_e_proxy_confiavel ____________
+infra/tests/test_dep_top_compose.py:79: in test_redes_isolamento_backend_interno_e_proxy_confiavel
+    resolved = resolve_compose_config(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+_________ test_limites_de_memoria_healthchecks_restart_e_endurecimento _________
+infra/tests/test_dep_top_compose.py:107: in test_limites_de_memoria_healthchecks_restart_e_endurecimento
+    resolved = resolve_compose_config(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+____________ test_ordem_dependencias_migrate_antes_de_api_e_worker _____________
+infra/tests/test_dep_top_compose.py:148: in test_ordem_dependencias_migrate_antes_de_api_e_worker
+    resolved = resolve_compose_config(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:174: in resolve_compose_config
+    result = run_compose(env_file, ["config"], profiles=profiles, check=False, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+infra/tests/conftest.py:145: in run_compose
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+__________ test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero ___________
+infra/tests/test_dep_top_compose.py:174: in test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero
+    ensure_api_image_built(tmp_path)
+infra/tests/conftest.py:221: in ensure_api_image_built
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+____________ test_migracao_com_falha_impede_subida_de_api_e_worker _____________
+infra/tests/test_dep_top_compose.py:215: in test_migracao_com_falha_impede_subida_de_api_e_worker
+    ensure_api_image_built(tmp_path)
+infra/tests/conftest.py:221: in ensure_api_image_built
+    require_compose_prod()
+infra/tests/conftest.py:131: in require_compose_prod
+    assert COMPOSE_PROD.is_file(), f"Arquivo ausente: {COMPOSE_PROD.relative_to(REPO_ROOT)}"
+E   AssertionError: Arquivo ausente: infra/compose.prod.yaml
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/caique-brito/Documentos/Caique/Training System/infra/compose.prod.yaml').is_file
+=========================== short test summary info ============================
+FAILED infra/tests/test_dep_bd_papeis.py::test_artefatos_papeis_e_grants_existem
+FAILED infra/tests/test_dep_bd_papeis.py::test_papel_execucao_bloqueia_ddl_truncate_disable_trigger_e_executa_dml_legitimo
+FAILED infra/tests/test_dep_bkp_backup.py::test_scripts_backup_e_restaurar_existem_e_sao_executaveis
+FAILED infra/tests/test_dep_bkp_backup.py::test_backup_gera_manifesto_e_restauracao_em_pilha_nova_devolve_dados
+FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[api-dockerfile0]
+FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[worker-dockerfile1]
+FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_existem_multi_stage_com_digest_e_usuario_nao_root[web-dockerfile2]
+FAILED infra/tests/test_dep_img_imagens.py::test_dockerfiles_python_configuram_modo_offline_e_revisao_reranker
+FAILED infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[api]
+FAILED infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[worker]
+FAILED infra/tests/test_dep_img_imagens.py::test_imagem_construida_nao_roda_como_root_nem_contem_segredos_ou_testes[web]
+FAILED infra/tests/test_dep_img_imagens.py::test_imagem_api_carrega_reranker_sem_rede_externa
+FAILED infra/tests/test_dep_prx_caddy.py::test_caddyfile_existe_e_configura_sse_sem_buffer_timeouts_e_hsts
+FAILED infra/tests/test_dep_prx_caddy.py::test_caddy_redireciona_http_aplica_cabecalhos_e_entrega_sse_incremental
+FAILED infra/tests/test_dep_seg_env.py::test_env_production_example_existe_sem_valores_de_segredo
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_ADMIN_PASSWORD]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_MIGRATOR_PASSWORD]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[APP_POSTGRES_APP_PASSWORD]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[GEMINI_API_KEY]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[OPENROUTER_API_KEY]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_ATTEMPT_KEY_SECRET]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_recusa_segredo_obrigatorio_ausente[API_CSRF_SECRET]
+FAILED infra/tests/test_dep_seg_env.py::test_compose_isola_segredos_por_servico_sem_env_file
+FAILED infra/tests/test_dep_seg_env.py::test_api_fixa_cookie_secure_true_e_recusa_false
+FAILED infra/tests/test_dep_seg_env.py::test_dockerignore_bloqueia_env_e_artefatos_sensiveis
+FAILED infra/tests/test_dep_top_compose.py::test_compose_prod_config_valido_e_servicos_obrigatorios
+FAILED infra/tests/test_dep_top_compose.py::test_apenas_caddy_publica_portas_80_e_443
+FAILED infra/tests/test_dep_top_compose.py::test_redes_isolamento_backend_interno_e_proxy_confiavel
+FAILED infra/tests/test_dep_top_compose.py::test_limites_de_memoria_healthchecks_restart_e_endurecimento
+FAILED infra/tests/test_dep_top_compose.py::test_ordem_dependencias_migrate_antes_de_api_e_worker
+FAILED infra/tests/test_dep_top_compose.py::test_migrate_sobe_banco_vazio_ate_head_e_termina_com_zero
+FAILED infra/tests/test_dep_top_compose.py::test_migracao_com_falha_impede_subida_de_api_e_worker
+============================== 32 failed in 1.08s ==============================

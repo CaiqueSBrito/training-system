@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_E7_records_exact_neighbor_seed_pairs ___________________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7f2abc91b2724c57a51f585fe5ef1c8b)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x77998b05a900>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+
+    def test_E7_records_exact_neighbor_seed_pairs(engine, neighbors):
+        exporter = InMemorySpanExporter()
+        provider = TracerProvider()
+        provider.add_span_processor(SimpleSpanProcessor(exporter))
+        a, b, c = neighbors.group[:3]
+        try:
+            result = RetrievalService(engine, neighbors.index, neighbors.model, SeedScores({b.chunk_id: .9}),
+                chat_turn_id='turn-t038-telemetry', settings=RetrievalSettings(), tracer_provider=provider).retrieve(
+                    'neighbors-owner', PLAN, QUERY,
+                    RetrievalScope((neighbors.versions[0].version.document_version_id,)), 8)
+            span = next(s for s in exporter.get_finished_spans() if s.name == 'E7_context')
+>           assert json.loads(span.attributes['training.neighbor_sources']) == [
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                {'chunk_id': a.chunk_id, 'seed_chunk_id': b.chunk_id},
+                {'chunk_id': c.chunk_id, 'seed_chunk_id': b.chunk_id}]
+
+packages/retrieval/tests/test_vizinhos_observabilidade.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = {'langfuse.observation.type': 'span', 'langfuse.observation.metadata.mode': '"consulta"', 'training.duration_seconds': 0.055156925000005685}
+key = 'training.neighbor_sources'
+
+    def __getitem__(self, key: str) -> types.AnyValue:
+>       return self._dict[key]
+               ^^^^^^^^^^^^^^^
+E       KeyError: 'training.neighbor_sources'
+
+.venv/lib/python3.13/site-packages/opentelemetry/attributes/__init__.py:166: KeyError
+=========================== short test summary info ============================
+FAILED packages/retrieval/tests/test_vizinhos_observabilidade.py::test_E7_records_exact_neighbor_seed_pairs
+1 failed in 7.07s

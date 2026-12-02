@@ -1,0 +1,124 @@
+F.FFF                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_RAG_REC_005_short_neighbors_exact_citations_order_and_dedup _______
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+
+    def test_RAG_REC_005_short_neighbors_exact_citations_order_and_dedup(engine, neighbors):
+        a, b, c, d = neighbors.group[:4]
+        # Two adjacent seeds, in reverse reading order: expansion cannot reorder them.
+        result = retrieve(engine, neighbors, {c.chunk_id: .95, b.chunk_id: .9}, top_n=5)
+        expected = [c, b, d, a]
+>       assert [x.chunk_id for x in result.chunks] == [x.chunk_id for x in expected]
+E       AssertionError: assert ['a7b18aa689c...5ec83a468adf'] == ['a7b18aa689c...ad0c53e0a145']
+E         
+E         Right contains 2 more items, first extra item: 'dbd98ee778b2986f4835929cb8d90bfd42191e5f75b77e4845103d9a5c6fa082'
+E         Use -v to get more diff
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:87: AssertionError
+_______ test_RAG_REC_005_exhausted_budget_does_not_break_context[exact] ________
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+limit = 'exact'
+
+    @pytest.mark.parametrize('limit', ['exact', 'too_small', 'item_limit'])
+    def test_RAG_REC_005_exhausted_budget_does_not_break_context(engine, neighbors, limit):
+        seed = neighbors.group[2]
+        cost = context_cost([seed])
+        settings = {'context_token_budget': cost if limit == 'exact' else 1 if limit == 'too_small' else 8192,
+                    'top_n': 1 if limit == 'item_limit' else 5}
+>       result = retrieve(engine, neighbors, {seed.chunk_id: .9}, **settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+corpus = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+seeds = {'a7b18aa689cbac88eddcf316c693c66e9c7b5c532817aac6ba41ef71f0953513': 0.9}
+mode = Classification(intencao=<Intent.GERAR_FLASHCARDS: 'gerar_flashcards'>, modo=<RetrievalMode.CONSULTA: 'consulta'>, escopo=None)
+settings = {'context_token_budget': 79, 'top_n': 5}
+
+    def retrieve(engine, corpus, seeds, *, mode=QUERY, **settings):
+        return RetrievalService(engine, corpus.index, corpus.model, SeedScores(seeds),
+>           chat_turn_id='turn-t038', settings=RetrievalSettings(**settings)).retrieve(
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                'neighbors-owner', PLAN, mode,
+                RetrievalScope(tuple(v.version.document_version_id for v in corpus.versions)), 8)
+E       TypeError: RetrievalSettings.__init__() got an unexpected keyword argument 'context_token_budget'
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:71: TypeError
+_____ test_RAG_REC_005_exhausted_budget_does_not_break_context[too_small] ______
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+limit = 'too_small'
+
+    @pytest.mark.parametrize('limit', ['exact', 'too_small', 'item_limit'])
+    def test_RAG_REC_005_exhausted_budget_does_not_break_context(engine, neighbors, limit):
+        seed = neighbors.group[2]
+        cost = context_cost([seed])
+        settings = {'context_token_budget': cost if limit == 'exact' else 1 if limit == 'too_small' else 8192,
+                    'top_n': 1 if limit == 'item_limit' else 5}
+>       result = retrieve(engine, neighbors, {seed.chunk_id: .9}, **settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+corpus = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+seeds = {'a7b18aa689cbac88eddcf316c693c66e9c7b5c532817aac6ba41ef71f0953513': 0.9}
+mode = Classification(intencao=<Intent.GERAR_FLASHCARDS: 'gerar_flashcards'>, modo=<RetrievalMode.CONSULTA: 'consulta'>, escopo=None)
+settings = {'context_token_budget': 1, 'top_n': 5}
+
+    def retrieve(engine, corpus, seeds, *, mode=QUERY, **settings):
+        return RetrievalService(engine, corpus.index, corpus.model, SeedScores(seeds),
+>           chat_turn_id='turn-t038', settings=RetrievalSettings(**settings)).retrieve(
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                'neighbors-owner', PLAN, mode,
+                RetrievalScope(tuple(v.version.document_version_id for v in corpus.versions)), 8)
+E       TypeError: RetrievalSettings.__init__() got an unexpected keyword argument 'context_token_budget'
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:71: TypeError
+_____ test_RAG_REC_005_exhausted_budget_does_not_break_context[item_limit] _____
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+neighbors = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+limit = 'item_limit'
+
+    @pytest.mark.parametrize('limit', ['exact', 'too_small', 'item_limit'])
+    def test_RAG_REC_005_exhausted_budget_does_not_break_context(engine, neighbors, limit):
+        seed = neighbors.group[2]
+        cost = context_cost([seed])
+        settings = {'context_token_budget': cost if limit == 'exact' else 1 if limit == 'too_small' else 8192,
+                    'top_n': 1 if limit == 'item_limit' else 5}
+>       result = retrieve(engine, neighbors, {seed.chunk_id: .9}, **settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+engine = Engine(postgresql+psycopg://training_app:***@127.0.0.1:5432/test_t018_7999b0bb954e4b14ac583cec199c71e3)
+corpus = namespace(index=<training_ingestion.indexing.QdrantIndex object at 0x7cea4c7d9160>, model=<test_vizinhos_subsecao.Embe...nismo 5.\n\nEnergia\n\nA mitocôndria produz ATP na versão primeira.', injection_flagged=False, injection_reason=None)])
+seeds = {'a7b18aa689cbac88eddcf316c693c66e9c7b5c532817aac6ba41ef71f0953513': 0.9}
+mode = Classification(intencao=<Intent.GERAR_FLASHCARDS: 'gerar_flashcards'>, modo=<RetrievalMode.CONSULTA: 'consulta'>, escopo=None)
+settings = {'context_token_budget': 8192, 'top_n': 1}
+
+    def retrieve(engine, corpus, seeds, *, mode=QUERY, **settings):
+        return RetrievalService(engine, corpus.index, corpus.model, SeedScores(seeds),
+>           chat_turn_id='turn-t038', settings=RetrievalSettings(**settings)).retrieve(
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                'neighbors-owner', PLAN, mode,
+                RetrievalScope(tuple(v.version.document_version_id for v in corpus.versions)), 8)
+E       TypeError: RetrievalSettings.__init__() got an unexpected keyword argument 'context_token_budget'
+
+packages/retrieval/tests/test_vizinhos_subsecao.py:71: TypeError
+=========================== short test summary info ============================
+FAILED packages/retrieval/tests/test_vizinhos_subsecao.py::test_RAG_REC_005_short_neighbors_exact_citations_order_and_dedup
+FAILED packages/retrieval/tests/test_vizinhos_subsecao.py::test_RAG_REC_005_exhausted_budget_does_not_break_context[exact]
+FAILED packages/retrieval/tests/test_vizinhos_subsecao.py::test_RAG_REC_005_exhausted_budget_does_not_break_context[too_small]
+FAILED packages/retrieval/tests/test_vizinhos_subsecao.py::test_RAG_REC_005_exhausted_budget_does_not_break_context[item_limit]
+4 failed, 1 passed in 6.04s

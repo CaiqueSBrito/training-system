@@ -1,0 +1,40 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 393/393 [00:00<00:00, 13358.52it/s]
+API call failed on attempt 1: litellm.APIError: APIError: OpenrouterException - {"error":{"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit","code":402,"metadata":{"limit_source":"openrouter_key_limit","remedy_hint":"Raise or remove this API key's usage limit at https://openrouter.ai/workspaces/default/keys/[REDACTED], or use a key without a limit.","scope":"key_limit","manage_url":"https://openrouter.ai/workspaces/default/keys/[REDACTED]","provider_name":null,"previous_errors":[{"code":402,"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit"},{"code":402,"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit"}]}},"user_id":"[REDACTED]"}
+Max retries exceeded. Total attempts: 1, Last error: litellm.APIError: APIError: OpenrouterException - {"error":{"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit","code":402,"metadata":{"limit_source":"openrouter_key_limit","remedy_hint":"Raise or remove this API key's usage limit at https://openrouter.ai/workspaces/default/keys/[REDACTED], or use a key without a limit.","scope":"key_limit","manage_url":"https://openrouter.ai/workspaces/default/keys/[REDACTED]","provider_name":null,"previous_errors":[{"code":402,"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit"},{"code":402,"message":"This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 64919. To increase, visit https://openrouter.ai/workspaces/default/keys/[REDACTED] and adjust the key's total limit"}]}},"user_id":"[REDACTED]"}
+Traceback (most recent call last):
+  File "/home/caique-brito/Documentos/Caique/Training System/.venv/bin/executar-avaliacao-ressalvas", line 12, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/caique-brito/Documentos/Caique/Training System/evals/runner_ressalvas.py", line 2052, in main
+    result_report = execute_isolated_evaluation_or_calibration(
+        mode=mode,
+    ...<9 lines>...
+        reranker_calibration_path=args.reranker_calibration,
+    )
+  File "/home/caique-brito/Documentos/Caique/Training System/evals/runner_ressalvas.py", line 1783, in execute_isolated_evaluation_or_calibration
+    return run_ragas_evaluation(
+        dataset_spec=dataset_spec,
+    ...<7 lines>...
+        retrieval_backend=retrieval_backend,
+    )
+  File "/home/caique-brito/Documentos/Caique/Training System/evals/runner_ressalvas.py", line 1345, in run_ragas_evaluation
+    scores = asyncio.run(
+        _ascore_case_metrics(
+    ...<4 lines>...
+        )
+    )
+  File "/home/caique-brito/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/caique-brito/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/caique-brito/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/caique-brito/Documentos/Caique/Training System/evals/runner_ressalvas.py", line 995, in _ascore_case_metrics
+    raise _sanitize_provider_exception(exc) from None
+evals.runner_ressalvas.EvalProviderError: Falha sanitizada no juiz RAGAS: provider

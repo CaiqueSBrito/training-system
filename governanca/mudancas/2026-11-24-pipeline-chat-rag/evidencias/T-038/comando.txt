@@ -1,0 +1,14 @@
+Execução única da comparação; sem repetição. Mesma CLI e opções da T-036, alterando apenas o destino e acrescentando um coletor OpenTelemetry local por sitecustomize (nenhuma chamada/modelo/dataset interceptado).
+
+T038_E7_EVIDENCE="$PWD/governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/e7-vizinhos.jsonl" \
+PYTHONPATH="$PWD/governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/trace_setup${PYTHONPATH:+:$PYTHONPATH}" \
+uv run executar-avaliacao-ressalvas --execute \
+  --retrieval-backend retrieval_service \
+  --reranker-calibration packages/retrieval/calibration/bge-v1.json \
+  --approval-ref governanca/mudancas/2026-11-24-correcao-integral-ressalvas/evidencias/T-015/aprovacao-calibracao.md \
+  --calibration-report governanca/mudancas/2026-11-24-correcao-integral-ressalvas/evidencias/T-015/calibracao-real-v1.0.1.json \
+  --baseline-report governanca/mudancas/2026-11-24-correcao-integral-ressalvas/evidencias/T-015/baseline-inicial-v1.0.1.json \
+  --output governanca/mudancas/2026-11-24-pipeline-chat-rag/evidencias/T-038/comparacao.json
+
+Decisão do coordenador (msg_67f3cd19062b), respondendo msg_0a235118fada:
+"Siga no contrato atual, sem campo novo: registre os IDs exatos dos vizinhos (e o chunk selecionado que originou cada um) como atributo do span E7 e na evidência T-038, e documente a limitação de inferência em evidencias/T-038/resultado.md. Campo explícito de origem fica para depois, se a linhagem exigir; não altere packages/contracts nem lineage."

@@ -1,0 +1,114 @@
+Sonda R2 da ADR-0020 — Postgres 17 descartável com o ESQUEMA REAL, T-032 R2, 2026-12-02
+Imagem: postgres:17.11-alpine (a mesma da infra/compose.yaml); porta só em 127.0.0.1; contêiner removido no fim.
+Papéis: admin (superusuário da imagem), mig (dono do banco; NOSUPERUSER NOCREATEDB NOCREATEROLE), app (NOSUPERUSER NOINHERIT, sem objeto próprio).
+Preparação como admin: banco appdb com dono mig; REVOKE CONNECT, TEMPORARY ON DATABASE appdb FROM PUBLIC.
+
+Migrações reais aplicadas como mig com training_lineage.migrate(engine, 'head'):
+  head 0008
+  33 tabelas: alembic_version, app_user, auth_access_token, auth_attempt, canonical_span, canonical_text,
+  chat_candidate, chat_citation, chat_continuation, chat_generation_attempt, chat_generation_call,
+  chat_input_audit, chat_item, chat_plan, chat_rate_event, chat_retrieval, chat_turn, chat_verdict, chunk,
+  chunk_provenance, document_request, document_request_content, document_version, effective_chunk_decision,
+  embedding_input, index_ack, ingestion_audit_event, ingestion_reservation, procrastinate_events,
+  procrastinate_jobs, procrastinate_periodic_defers, procrastinate_workers, reconciliation_job
+  => as oito migrações, inclusive o esquema vendorizado da Procrastinate, rodam com dono não superusuário.
+
+Matriz R2 aplicada como mig (texto integral abaixo, "grants-r2.sql"); depois:
+  tabelas sem SELECT para app: nenhuma
+
+Saída literal das sondas (como app, salvo onde indicado):
+== setup como app (INSERT)
+INSERT document_version -> OK
+INSERT chunk -> OK
+INSERT chat_turn -> ERROR:  23514: new row for relation "chat_turn" violates check constraint "chat_response_keys"
+== bloqueios de linha nas tabelas imutáveis (repository.py:78,89,558,643; gatilho t011_audit_insert)
+SELECT document_version FOR UPDATE -> OK
+SELECT chunk JOIN document_version FOR UPDATE OF chunk -> OK
+SELECT chunk FOR SHARE -> OK
+SELECT chunk JOIN document_version FOR SHARE OF chunk -> OK
+== alteração de conteúdo recusada pelo gatilho apesar do UPDATE
+UPDATE document_version -> ERROR:  23514: document_version is immutable
+UPDATE chunk -> ERROR:  23514: chunk is immutable
+DELETE chunk (sem privilégio) -> ERROR:  42501: permission denied for table chunk
+TRUNCATE chunk (sem privilégio) -> ERROR:  42501: permission denied for table chunk
+ALTER TABLE chunk DISABLE TRIGGER ALL -> ERROR:  42501: must be owner of table chunk
+ALTER TABLE document_request DISABLE TRIGGER ALL -> ERROR:  42501: must be owner of table document_request
+DROP TABLE document_request -> ERROR:  42501: must be owner of table document_request
+SET session_replication_role -> ERROR:  42501: permission denied to set parameter "session_replication_role"
+== upsert de chat_continuation (chat.py:432-435)
+INSERT chat_continuation ON CONFLICT DO UPDATE (1º) -> ERROR:  23503: insert or update on table "chat_continuation" violates foreign key constraint "c
+INSERT chat_continuation ON CONFLICT DO UPDATE (2º, atualiza) -> ERROR:  23503: insert or update on table "chat_continuation" violates foreign key constraint "c
+== outros caminhos com bloqueio/purga
+SELECT document_request FOR UPDATE OF r SKIP LOCKED com procrastinate_jobs (documentos.py:144) -> OK
+DELETE auth_attempt ctid FOR UPDATE SKIP LOCKED (limits.py:44) -> OK
+DELETE auth_access_token ctid FOR UPDATE SKIP LOCKED (limits.py:53) -> OK
+SELECT app_user FOR UPDATE NOWAIT (auth.py:117, app.py:206) -> OK
+SELECT ingestion_reservation FOR UPDATE -> OK
+SELECT reconciliation_job FOR UPDATE -> OK
+DELETE document_request_content -> OK
+UPDATE document_request_content (não concedido) -> ERROR:  42501: permission denied for table document_request_content
+DELETE chat_rate_event (não concedido) -> ERROR:  42501: permission denied for table chat_rate_event
+SELECT alembic_version -> OK
+== contraprova: sem UPDATE, FOR UPDATE/FOR SHARE e ON CONFLICT DO UPDATE são recusados
+SELECT document_version FOR UPDATE sem UPDATE -> ERROR:  42501: permission denied for table document_version
+SELECT chunk FOR SHARE sem UPDATE -> ERROR:  42501: permission denied for table chunk
+chat_continuation ON CONFLICT DO UPDATE sem UPDATE -> ERROR:  42501: permission denied for table chat_continuation
+UPDATE reconcedido
+== nova tentativa do upsert com chat_turn válido
+INSERT chat_turn (válido) -> OK
+INSERT chat_continuation ON CONFLICT DO UPDATE (1º, insere) -> OK
+INSERT chat_continuation ON CONFLICT DO UPDATE (2º, atualiza) -> OK
+estado após o 2º upsert: {"n": 2}
+UPDATE chat_turn (gatilho) -> ERROR:  42501: permission denied for table chat_turn
+contraprova: chat_continuation ON CONFLICT DO UPDATE sem UPDATE (com conflito) -> ERROR:  42501: permission denied for table chat_continuation
+UPDATE reconcedido
+== gatilho t011_audit_insert faz SELECT ... FROM chunk FOR UPDATE como invocador
+has_table_privilege(app, chunk, UPDATE) = t
+== verificação do catálogo
+objetos com dono app: 0
+tabelas com TRUNCATE/TRIGGER/REFERENCES para app: 0
+funções com EXECUTE para app: 10 (procrastinate_cancel_job_v1,procrastinate_defer_jobs_v2,procrastinate_defer_periodic_job_v3,procrastinate_fetch_job_v2,procrastinate_finish_job_v1,procrastinate_prune_stalled_workers_v1,procrastinate_register_worker_v1,procrastinate_retry_job_v2,procrastinate_unregister_worker_v1,procrastinate_update_heartbeat_v1)
+contêiner da sonda removido
+
+Leitura das linhas que não passaram de primeira (registradas sem reinterpretar):
+- "INSERT chat_turn -> 23514 chat_response_keys": erro meu no dado de preparação (JSON sem as chaves exigidas),
+  não de privilégio. Por isso os dois upserts seguintes falharam com 23503 (FK para chat_turn inexistente).
+  Com chat_turn válido, os dois upserts passaram (bloco "nova tentativa").
+- "UPDATE chat_turn (gatilho) -> 42501": chat_turn não recebe UPDATE na matriz; a recusa vem do privilégio,
+  antes do gatilho. Para document_version e chunk, que recebem UPDATE, a recusa vem do gatilho (23514).
+
+Conclusões:
+- Sem UPDATE, SELECT ... FOR UPDATE/FOR SHARE e ON CONFLICT DO UPDATE são recusados com 42501 (contraprova).
+- Com UPDATE em document_version e chunk, os bloqueios usados pelo código funcionam e a alteração de conteúdo
+  continua recusada pelos gatilhos de imutabilidade (23514); DELETE/TRUNCATE seguem sem privilégio (42501).
+- chat_continuation precisa de SELECT, INSERT, UPDATE para o upsert de chat.py:432-435.
+- O papel de execução não é dono de nada, não tem TRUNCATE/TRIGGER/REFERENCES em nenhuma tabela e tem EXECUTE
+  exatamente nas 10 funções da Procrastinate da ADR-0020 §3.
+
+Escopo: prova a matriz contra o esquema real e as instruções SQL que o código usa, executadas à mão.
+Não é a jornada completa da aplicação conectada como papel de execução (cenário 2 do DEP-BD-001), que é da T-033/T-035.
+
+=== grants-r2.sql ===
+-- Matriz R2 da ADR-0020 (rascunho de sonda; o arquivo definitivo é da T-033)
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO app;
+GRANT SELECT ON alembic_version TO app;
+-- histórico imutável sem bloqueio de linha
+GRANT SELECT, INSERT ON canonical_text, canonical_span, chunk_provenance, embedding_input, ingestion_audit_event,
+  chat_turn, chat_plan, chat_retrieval, chat_candidate, chat_item, chat_citation, chat_verdict,
+  chat_input_audit, chat_generation_call, chat_generation_attempt, chat_rate_event TO app;
+-- histórico imutável com SELECT ... FOR UPDATE/FOR SHARE (UPDATE só para o bloqueio; gatilho recusa a alteração)
+GRANT SELECT, INSERT, UPDATE ON document_version, chunk TO app;
+-- estado operacional
+GRANT SELECT, INSERT, UPDATE ON document_request, ingestion_reservation, reconciliation_job,
+  effective_chunk_decision, index_ack, chat_continuation, app_user TO app;
+-- efêmero com purga
+GRANT SELECT, INSERT, UPDATE, DELETE ON auth_access_token, auth_attempt TO app;
+GRANT SELECT, INSERT, DELETE ON document_request_content TO app;
+-- fila
+GRANT SELECT, INSERT, UPDATE, DELETE ON procrastinate_jobs, procrastinate_events, procrastinate_periodic_defers, procrastinate_workers TO app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app;
+GRANT EXECUTE ON FUNCTION procrastinate_defer_jobs_v2, procrastinate_defer_periodic_job_v3, procrastinate_fetch_job_v2,
+  procrastinate_finish_job_v1, procrastinate_retry_job_v2, procrastinate_cancel_job_v1, procrastinate_register_worker_v1,
+  procrastinate_unregister_worker_v1, procrastinate_update_heartbeat_v1, procrastinate_prune_stalled_workers_v1 TO app;
