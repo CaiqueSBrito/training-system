@@ -15,4 +15,4 @@ infra/tests/test_dep_jornada_prod.py:298
     @pytest.mark.jornada_prod
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 2 passed, 1 deselected, 1 warning in 0.05s ==================
+================== 2 passed, 1 deselected, 1 warning in 0.06s ==================

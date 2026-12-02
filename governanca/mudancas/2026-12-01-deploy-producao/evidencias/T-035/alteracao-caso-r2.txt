@@ -1,0 +1,113 @@
+Autorização: coordenador por delegação do humano (msg_7b25e94b51bf, 2026-12-02)
+Arquivo: infra/tests/test_dep_jornada_prod.py
+Motivo: alinhamento do harness de backup/auditoria/restauração ao contrato R2 da T-033 (89bea71: age-keygen efêmero, artefatos .age com 0700/0600, decifragem sem pipe, restaurar.sh com BACKUP_AGE_IDENTITY e PGUSER/PGPASSWORD do migrator; nenhuma asserção removida).
+sha256_antigo: 96fb811531ab14b4589a8ecd2a70a12c0f6d365c7c1c9c7bde2a467ce4a1784e
+sha256_novo:   d12cfd7b0b00abd1c404ea94e6fbb50de9642780bf212d91765075a162848440
+
+=== git diff ===
+diff --git a/infra/tests/test_dep_jornada_prod.py b/infra/tests/test_dep_jornada_prod.py
+index 3e161f2..099c1ee 100644
+--- a/infra/tests/test_dep_jornada_prod.py
++++ b/infra/tests/test_dep_jornada_prod.py
+@@ -345,6 +345,33 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+     env = sample_prod_env(**env_overrides)
+     env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
+ 
++    # Gera par de chaves age efêmero via contêiner backup (pública no backup; privada só na auditoria/restauração)
++    with disposable_compose_project("jornada-bkp-keygen", env_file, profiles=("ops",)) as project_kg:
++        kg = run_compose(
++            env_file,
++            ["run", "--rm", "--no-deps", "--entrypoint", "age-keygen", "backup"],
++            project=project_kg,
++            profiles=("ops",),
++            check=False,
++            timeout=60,
++        )
++    assert kg.returncode == 0, f"age-keygen falhou:\n{kg.stdout}\n{kg.stderr}"
++    age_recipient = ""
++    age_identity = ""
++    for line in f"{kg.stdout}\n{kg.stderr}".splitlines():
++        if line.startswith("# public key: "):
++            age_recipient = line.split(": ", 1)[1].strip()
++        elif line.startswith("AGE-SECRET-KEY-1"):
++            age_identity = line.strip()
++    assert age_recipient.startswith("age1") and age_identity.startswith("AGE-SECRET-KEY-1"), (
++        "age-keygen não retornou par de chaves age válido"
++    )
++
++    env = sample_prod_env(**{**env_overrides, "BACKUP_AGE_RECIPIENT": age_recipient})
++    env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
++    mig_user = env["APP_POSTGRES_MIGRATOR_USER"]
++    mig_pass = env["APP_POSTGRES_MIGRATOR_PASSWORD"]
++
+     user_email = f"jornada.{uuid4().hex[:10]}@example.com"
+     user_password = f"JornadaProd#{uuid4().hex[:12]}!9"
+     session_id = f"sess-jornada-{uuid4().hex[:10]}"
+@@ -596,22 +623,31 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+                 timeout=60,
+             )
+ 
+-    # Auditoria do backup via contêiner `backup` (USER 70:70) com /backup:ro, sem relaxar permissões 0700/0600
++    # Auditoria do backup cifrado com age via contêiner `backup` (USER 70:70) com /backup:ro, sem relaxar 0700/0600
+     audit_backup_sh = (
+-        "set -eu; "
++        "set -euo pipefail; set -f; "
+         "dirs=$(find /backup -mindepth 1 -maxdepth 1 -type d); "
+         "test \"$(printf '%s\\n' \"$dirs\" | grep -c .)\" -eq 1; "
+         "d=\"$dirs\"; "
+         "test \"$(stat -c '%a' \"$d\")\" = '700'; "
+-        "test -s \"$d/app-postgres.dump\" && test \"$(stat -c '%a' \"$d/app-postgres.dump\")\" = '600'; "
++        "test ! -e \"$d/app-postgres.dump\"; "
++        "test -s \"$d/app-postgres.dump.age\" && test \"$(stat -c '%a' \"$d/app-postgres.dump.age\")\" = '600'; "
+         "test -s \"$d/manifest.json\" && test \"$(stat -c '%a' \"$d/manifest.json\")\" = '600'; "
+-        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot'); "
++        "jq -e '.encryption == \"age\"' \"$d/manifest.json\" >/dev/null; "
++        "head -c 5 \"$d/app-postgres.dump.age\" | grep -qv '^PGDMP$'; "
++        "snaps=$(find \"$d/qdrant\" -type f -name '*.snapshot.age'); "
+         "test -n \"$snaps\"; "
+-        "for f in \"$d/app-postgres.dump\" $snaps; do "
++        "for f in \"$d/app-postgres.dump.age\" $snaps; do "
+         "  test -s \"$f\" && test \"$(stat -c '%a' \"$f\")\" = '600'; "
+         "  sha=$(sha256sum \"$f\" | awk '{print $1}'); "
+         "  jq -e --arg s \"$sha\" '.files | to_entries | any(.value == $s)' \"$d/manifest.json\" >/dev/null; "
+         "done; "
++        "keyfile=$(mktemp /tmp/audit-age-XXXXXX); decfile=$(mktemp /tmp/audit-dec-XXXXXX); "
++        "trap 'rm -f \"$keyfile\" \"$decfile\"' EXIT; "
++        "chmod 0600 \"$keyfile\" \"$decfile\"; "
++        "printf '%s\\n' \"$BACKUP_AGE_IDENTITY\" > \"$keyfile\"; "
++        "age -d -i \"$keyfile\" -o \"$decfile\" \"$d/app-postgres.dump.age\"; "
++        "test \"$(head -c 5 \"$decfile\")\" = 'PGDMP'; "
+         "jq -e '(.alembic_revision | type == \"string\" and length > 0) and (.collections | type == \"array\" and length > 0)' \"$d/manifest.json\" >/dev/null; "
+         "jq -c --arg name \"$(basename \"$d\")\" '{backup_name: $name, alembic_revision: .alembic_revision, collections: .collections}' \"$d/manifest.json\""
+     )
+@@ -622,6 +658,8 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+                 "run",
+                 "--rm",
+                 "--no-deps",
++                "-e",
++                f"BACKUP_AGE_IDENTITY={age_identity}",
+                 "-v",
+                 f"{backup_root}:/backup:ro",
+                 "--entrypoint",
+@@ -636,7 +674,7 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+             timeout=60,
+         )
+     assert audit.returncode == 0, (
+-        f"Auditoria de backup (0700/0600 + manifest.json + SHA-256) via contêiner backup falhou:\n"
++        f"Auditoria de backup (age + 0700/0600 + manifest.json + SHA-256) via contêiner backup falhou:\n"
+         f"STDOUT:\n{audit.stdout}\nSTDERR:\n{audit.stderr}"
+     )
+     audit_summary = json.loads(audit.stdout.strip().splitlines()[-1])
+@@ -675,6 +713,12 @@ def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+             [
+                 "run",
+                 "--rm",
++                "-e",
++                f"PGUSER={mig_user}",
++                "-e",
++                f"PGPASSWORD={mig_pass}",
++                "-e",
++                f"BACKUP_AGE_IDENTITY={age_identity}",
+                 "-v",
+                 f"{backup_root}:/backup:ro",
+                 "backup",

@@ -1,0 +1,28 @@
+{"level":"info","ts":1796231686.636421,"msg":"maxprocs: Leaving GOMAXPROCS=12: CPU quota undefined"}
+{"level":"info","ts":1796231686.6365175,"msg":"GOMEMLIMIT is updated","package":"github.com/KimMachineGun/automemlimit/memlimit","GOMEMLIMIT":241591910,"previous":9223372036854775807}
+{"level":"info","ts":1796231686.6366665,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1796231686.637692,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"info","ts":1796231686.6389556,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//localhost:2019","//[::1]:2019","//127.0.0.1:2019"]}
+{"level":"info","ts":1796231686.639561,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0xc00052f680"}
+{"level":"info","ts":1796231686.6449487,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1796231686.644961,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"warn","ts":1796231686.6459863,"logger":"pki.ca.local","msg":"installing root certificate (you might be prompted for password)","path":"storage:pki/authorities/local/root.crt"}
+{"level":"info","ts":1796231686.6467946,"msg":"warning: \"certutil\" is not available, install \"certutil\" with \"apt install libnss3-tools\" or \"yum install nss-tools\" and try again"}
+{"level":"info","ts":1796231686.6468,"msg":"define JAVA_HOME environment variable to use the Java trust"}
+{"level":"info","ts":1796231686.6472294,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+{"level":"info","ts":1796231686.6479728,"logger":"tls","msg":"finished cleaning storage units"}
+{"level":"error","ts":1796231686.6500587,"logger":"pki.ca.local","msg":"failed to install root certificate","error":"failed to execute tee: exit status 1","certificate_file":"storage:pki/authorities/local/root.crt"}
+{"level":"info","ts":1796231686.6504626,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2"]}
+{"level":"warn","ts":1796231686.6504812,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"warn","ts":1796231686.6504834,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"info","ts":1796231686.650485,"logger":"http.log","msg":"server running","name":"remaining_auto_https_redirects","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1796231686.6504872,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["localhost"]}
+{"level":"info","ts":1796231686.6506727,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+{"level":"info","ts":1796231686.6506763,"msg":"serving initial configuration"}
+{"level":"info","ts":1796231686.6513233,"logger":"tls.obtain","msg":"acquiring lock","identifier":"localhost"}
+{"level":"info","ts":1796231686.6519115,"logger":"tls.obtain","msg":"lock acquired","identifier":"localhost"}
+{"level":"info","ts":1796231686.651931,"logger":"tls.obtain","msg":"obtaining certificate","identifier":"localhost"}
+{"level":"info","ts":1796231686.6551042,"logger":"tls.obtain","msg":"certificate obtained successfully","identifier":"localhost","issuer":"local"}
+{"level":"info","ts":1796231686.6551402,"logger":"tls.obtain","msg":"releasing lock","identifier":"localhost"}
+{"level":"warn","ts":1796231686.6554608,"logger":"tls","msg":"stapling OCSP","identifiers":["localhost"]}
+{"level":"info","ts":1796231691.477441,"logger":"admin.api","msg":"received request","method":"GET","host":"127.0.0.1:2019","uri":"/config/","remote_ip":"127.0.0.1","remote_port":"45466","headers":{"Accept":["*/*"],"Connection":["close"],"User-Agent":["Wget"]}}

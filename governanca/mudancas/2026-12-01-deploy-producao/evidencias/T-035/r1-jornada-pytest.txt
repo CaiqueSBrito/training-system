@@ -1,0 +1,322 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 3 items / 2 deselected / 1 selected
+
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao ____
+
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-39/test_jornada_completa_producao0')
+
+    @pytest.mark.jornada_prod
+    def test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao(
+        tmp_path: Path,
+    ) -> None:
+        """DEP-RUN-001, DEP-PRX-001, DEP-BKP-001: jornada real completa através do Caddy + backup e restauração em pilha nova."""
+        require_compose_prod()
+    
+        llm_env = _resolve_real_llm_env()
+        gemini_key = llm_env.get("GEMINI_API_KEY", "")
+        if not gemini_key or gemini_key.startswith("test-"):
+            pytest.skip(
+                "GEMINI_API_KEY ausente no .env/ambiente: chamada real ao Gemini não executada (sem dublê no produto)."
+            )
+    
+        if _needs_openrouter(llm_env):
+            openrouter_key = llm_env.get("OPENROUTER_API_KEY", "")
+            if not openrouter_key or openrouter_key.startswith("test-"):
+                pytest.skip(
+                    "OPENROUTER_API_KEY ausente no .env/ambiente para o modelo OpenRouter configurado "
+                    "(ex.: OUTPUT_JUDGE_MODEL): chamada real não executada (sem dublê no produto)."
+                )
+    
+        image_tag = os.environ.get("T035_IMAGE_TAG", "").strip()
+        if not image_tag:
+            pytest.skip(
+                "T035_IMAGE_TAG não definido: informe a etiqueta das imagens da pilha de produção para executar a jornada completa."
+            )
+    
+        backup_root = tmp_path / "backups"
+        backup_root.mkdir(mode=0o777)
+        os.chmod(backup_root, 0o777)
+    
+        # Segredos distintos e válidos (>= 32 bytes) para a pilha descartável
+        attempt_secret = secrets.token_hex(32)
+        csrf_secret = secrets.token_hex(32)
+    
+        env_overrides: dict[str, str | None] = {
+            "IMAGE_TAG": image_tag,
+            "SITE_ADDRESS": "localhost",
+            "CADDY_TLS": "internal",
+            "API_COOKIE_SECURE": "true",
+            "API_DOCS_ENABLED": "false",
+            "API_ATTEMPT_KEY_SECRET": attempt_secret,
+            "API_CSRF_SECRET": csrf_secret,
+            "BACKUP_HOST_DIR": str(backup_root),
+            **llm_env,
+        }
+        env = sample_prod_env(**env_overrides)
+        env_file = write_env_file(tmp_path, env, name=".env.prod.jornada")
+    
+        user_email = f"jornada.{uuid4().hex[:10]}@example.com"
+        user_password = f"JornadaProd#{uuid4().hex[:12]}!9"
+        session_id = f"sess-jornada-{uuid4().hex[:10]}"
+    
+        pedido_id: str
+        document_version_id: str
+        chat_turn_id: str
+        first_item_id: str
+        backup_name: str
+    
+        # =========================================================================
+        # PILHA A: subida completa, jornada pelo Caddy (HTTP->HTTPS, cadastro,
+        # login com __Host-, upload, worker até pronto, chat SSE incremental,
+        # linhagem) e backup (parando worker -> backup -> religando worker).
+        # =========================================================================
+        http_port_a = find_free_port()
+        https_port_a = find_free_port()
+        override_a = _write_caddy_ports_override(tmp_path, "override-jornada-a.yaml", http_port_a, https_port_a)
+    
+        with disposable_compose_project(
+            "jornada-src",
+            env_file,
+            extra_files=(override_a,),
+            profiles=("ops",),
+        ) as project_a:
+            up_a = run_compose(
+                env_file,
+                ["up", "-d", "--wait"],
+                project=project_a,
+                extra_files=(override_a,),
+                check=False,
+                timeout=480,
+            )
+            assert up_a.returncode == 0, f"Subida da pilha A falhou:\nSTDOUT:\n{up_a.stdout}\nSTDERR:\n{up_a.stderr}"
+    
+            ca_cert_a = _extract_caddy_internal_ca(env_file, project_a, override_a, tmp_path / "caddy-root-a.crt")
+    
+            # 1. Redirecionamento HTTP -> HTTPS (DEP-PRX-001)
+            with httpx.Client(follow_redirects=False, timeout=15.0) as plain:
+                resp_http = plain.get(f"http://127.0.0.1:{http_port_a}/", headers={"Host": "localhost"})
+                assert resp_http.status_code in (301, 308), (
+                    f"Esperado redirecionamento HTTP->HTTPS, obtido {resp_http.status_code}"
+                )
+                assert resp_http.headers.get("location", "").startswith("https://localhost")
+    
+            origin_a = f"https://localhost:{https_port_a}"
+            with httpx.Client(verify=str(ca_cert_a), timeout=60.0) as client_a:
+                # 2. Front-end web servido via HTTPS com HSTS (DEP-PRX-001)
+                resp_web = client_a.get(f"{origin_a}/")
+                assert resp_web.status_code == 200, f"Web retornou {resp_web.status_code}"
+                assert "max-age=31536000" in resp_web.headers.get("strict-transport-security", "")
+    
+                # 3. Cadastro e login com cookie __Host-training_session (DEP-RUN-001)
+                resp_reg = client_a.post(
+                    f"{origin_a}/api/auth/register",
+                    json={"email": user_email, "password": user_password},
+                    headers={"Origin": origin_a},
+                )
+                assert resp_reg.status_code == 201, f"Cadastro falhou ({resp_reg.status_code}): {resp_reg.text}"
+    
+                resp_login = client_a.post(
+                    f"{origin_a}/api/auth/login",
+                    data={"username": user_email, "password": user_password},
+                    headers={"Origin": origin_a},
+                )
+                assert resp_login.status_code == 200, f"Login falhou ({resp_login.status_code}): {resp_login.text}"
+                _assert_host_session_cookie(resp_login.headers.get_list("set-cookie"))
+                csrf_token = resp_login.json().get("csrf_token", "")
+                assert csrf_token, "Login deve retornar csrf_token não vazio"
+    
+                resp_me = client_a.get(f"{origin_a}/api/users/me")
+                assert resp_me.status_code == 200
+                assert resp_me.json()["email"].lower() == user_email.lower()
+    
+                # 4. Envio de documento real pequeno e espera do worker até 'pronto'
+                resp_upload = client_a.post(
+                    f"{origin_a}/api/documents",
+                    content=_SAMPLE_DOCUMENT_BYTES,
+                    headers={
+                        "X-CSRF-Token": csrf_token,
+                        "X-File-Name": quote(_SAMPLE_DOCUMENT_FILENAME),
+                        "Content-Type": "text/markdown; charset=utf-8",
+                    },
+                )
+                assert resp_upload.status_code == 202, (
+                    f"Upload falhou ({resp_upload.status_code}): {resp_upload.text}"
+                )
+                upload_payload = resp_upload.json()
+                pedido_id = str(upload_payload["pedido_id"])
+    
+                deadline = time.monotonic() + 240.0
+                doc_status: dict[str, Any] = upload_payload
+                while time.monotonic() < deadline:
+                    poll = client_a.get(f"{origin_a}/api/documents/{pedido_id}")
+                    assert poll.status_code == 200, f"Polling de documento falhou ({poll.status_code}): {poll.text}"
+                    doc_status = poll.json()
+                    estado = doc_status["estado"]
+                    if estado == "pronto":
+                        break
+                    assert estado not in ("recusado", "falhou"), (
+                        f"Ingestão terminou em estado inesperado: {doc_status}"
+                    )
+                    time.sleep(2.0)
+    
+                assert doc_status["estado"] == "pronto", (
+                    f"Documento não ficou pronto no prazo: ultimo estado={doc_status}"
+                )
+                document_version_id = str(doc_status["document_version_id"])
+                assert document_version_id, "Documento pronto deve informar document_version_id"
+    
+                # 5. Chat SSE pelo Caddy: mede chegada incremental dos eventos (DEP-PRX-001, DEP-RUN-001)
+                t_chat_start = time.monotonic()
+                with client_a.stream(
+                    "POST",
+                    f"{origin_a}/api/chat",
+                    json={
+                        "session_id": session_id,
+                        "mensagem": (
+                            "Crie 2 flashcards sobre a funcao das mitocondrias e a sintese de ATP "
+                            "com base no documento enviado."
+                        ),
+                    },
+                    headers={
+                        "X-CSRF-Token": csrf_token,
+                        "Accept": "text/event-stream",
+                    },
+                    timeout=240.0,
+                ) as sse_resp:
+                    if sse_resp.status_code != 200:
+                        body_preview = sse_resp.read().decode("utf-8", errors="replace")[:1000]
+                        api_logs = _recent_api_logs_sanitized(env_file, project_a, override_a)
+                        raise AssertionError(
+                            f"POST /api/chat falhou com HTTP {sse_resp.status_code}: {body_preview}\n"
+                            f"Logs recentes da api:\n{api_logs}"
+                        )
+                    assert "text/event-stream" in sse_resp.headers.get("content-type", "")
+                    assert "content-encoding" not in {k.lower() for k in sse_resp.headers.keys()}, (
+                        "Stream SSE em /api/chat não deve ser comprimido pelo proxy"
+                    )
+                    sse_events = _parse_sse_stream(sse_resp)
+    
+                # Registra tempos relativos e deltas de cada evento SSE para auditoria de streaming sem buffer
+                sse_timings: list[dict[str, Any]] = []
+                prev_ts = t_chat_start
+                for name, payload, ts in sse_events:
+                    entry: dict[str, Any] = {
+                        "event": name,
+                        "t_rel_s": round(ts - t_chat_start, 4),
+                        "delta_prev_s": round(ts - prev_ts, 4),
+                    }
+                    if name == "progress":
+                        entry["stage"] = payload.get("stage")
+                        entry["sequence"] = payload.get("sequence")
+                    elif name == "final":
+                        entry["status"] = payload.get("status")
+                    sse_timings.append(entry)
+                    prev_ts = ts
+    
+                timings_record = {
+                    "events": sse_timings,
+                    "first_progress_to_final_s": None,
+                }
+    
+                progress_events = [(payload, ts) for name, payload, ts in sse_events if name == "progress"]
+                final_events = [(payload, ts) for name, payload, ts in sse_events if name == "final"]
+                assert progress_events, f"Nenhum evento SSE 'progress' recebido no chat. Tempos: {sse_timings}"
+                assert len(final_events) == 1, f"Esperado exatamente 1 evento 'final', recebidos {len(final_events)}"
+    
+                sequences = [int(ev["sequence"]) for ev, _ in progress_events]
+                assert sequences == sorted(sequences) and len(set(sequences)) == len(sequences), (
+                    f"Sequência de eventos progress fora de ordem: {sequences}"
+                )
+    
+                first_progress_ts = progress_events[0][1]
+                final_payload, final_ts = final_events[0]
+                sse_span = final_ts - first_progress_ts
+                timings_record["first_progress_to_final_s"] = round(sse_span, 4)
+    
+                timings_json = json.dumps(timings_record, indent=2, ensure_ascii=False) + "\n"
+                (tmp_path / "sse-timings.json").write_text(timings_json, encoding="utf-8")
+                timings_out_env = os.environ.get("T035_SSE_TIMINGS_OUT", "").strip()
+                if timings_out_env:
+                    Path(timings_out_env).write_text(timings_json, encoding="utf-8")
+    
+                # Falha real explícita (nunca skip silencioso) em caso de erro de provedor/402/crédito ou recusa
+                if final_payload.get("status") != "ok":
+                    api_logs = _recent_api_logs_sanitized(env_file, project_a, override_a)
+>                   raise AssertionError(
+                        f"Turno de chat não concluiu com status='ok' (causa real preservada): {final_payload}\n"
+                        f"Tempos SSE: {sse_timings}\n"
+                        f"Logs recentes da api:\n{api_logs}"
+                    )
+E                   AssertionError: Turno de chat não concluiu com status='ok' (causa real preservada): {'status': 'erro', 'mensagem': 'Não foi possível concluir o turno.', 'itens': [], 'omissoes': [], 'fontes': [], 'motivo_recusa': None, 'chat_turn_id': '3e31a85f7afb432281ad0c853a9d4557', 'trace_id': '4999c99f7263c1e668659d1e941c55d1'}
+E                   Tempos SSE: [{'event': 'progress', 't_rel_s': 0.0417, 'delta_prev_s': 0.0417, 'stage': 'E1', 'sequence': 1}, {'event': 'progress', 't_rel_s': 3.2296, 'delta_prev_s': 3.1879, 'stage': 'E2', 'sequence': 2}, {'event': 'progress', 't_rel_s': 7.7686, 'delta_prev_s': 4.539, 'stage': 'E3', 'sequence': 3}, {'event': 'progress', 't_rel_s': 16.0712, 'delta_prev_s': 8.3026, 'stage': 'E4', 'sequence': 4}, {'event': 'progress', 't_rel_s': 16.0796, 'delta_prev_s': 0.0084, 'stage': 'E12', 'sequence': 5}, {'event': 'final', 't_rel_s': 16.0797, 'delta_prev_s': 0.0001, 'status': 'erro'}]
+E                   Logs recentes da api:
+E                   api-1  | INFO:     Started server process [7]
+E                   api-1  | INFO:     Waiting for application startup.
+E                   api-1  | INFO:     Application startup complete.
+E                   api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+E                   api-1  | INFO:     127.0.0.1:44860 - "GET /openapi.json HTTP/1.1" 200 OK
+E                   api-1  | INFO:     127.0.0.1:60708 - "GET /openapi.json HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "POST /auth/register HTTP/1.1" 201 Created
+E                   api-1  | INFO:     172.30.10.1:0 - "POST /auth/login HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /users/me HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "POST /documents HTTP/1.1" 202 Accepted
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /documents/21cd94c0-9ffa-4416-9ba8-ae6e531660f4 HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /documents/21cd94c0-9ffa-4416-9ba8-ae6e531660f4 HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /documents/21cd94c0-9ffa-4416-9ba8-ae6e531660f4 HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /documents/21cd94c0-9ffa-4416-9ba8-ae6e531660f4 HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "GET /documents/21cd94c0-9ffa-4416-9ba8-ae6e531660f4 HTTP/1.1" 200 OK
+E                   api-1  | INFO:     172.30.10.1:0 - "POST /chat HTTP/1.1" 200 OK
+E                   api-1  | INFO:     127.0.0.1:54186 - "GET /openapi.json HTTP/1.1" 200 OK
+E                   api-1  | INFO:     127.0.0.1:44476 - "GET /openapi.json HTTP/1.1" 200 OK
+E                   api-1  | Falha de chat categoria=provider http_status=503
+
+infra/tests/test_dep_jornada_prod.py:535: AssertionError
+=============================== warnings summary ===============================
+infra/tests/test_dep_jornada_prod.py:298
+  /home/caique-brito/Documentos/Caique/Training System/infra/tests/test_dep_jornada_prod.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.jornada_prod - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.jornada_prod
+
+infra/tests/test_dep_jornada_prod.py::test_jornada_completa_producao_caddy_sse_linhagem_backup_e_restauracao
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/httpx/_config.py:51: DeprecationWarning: `verify=<str>` is deprecated. Use `verify=ssl.create_default_context(cafile=...)` or `verify=ssl.create_default_context(capath=...)` instead.
+    warnings.warn(message, DeprecationWarning)
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-7fb9afa0-4988-4b25-9769-3c6de68b8a45'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f1bc90f7-1dc5-495c-9715-c3b672efceb5'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 1 failed, 2 deselected, 8 warnings in 49.45s =================

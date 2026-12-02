@@ -2,7 +2,7 @@
 
 Este documento é o runbook operacional completo da pilha de produção do Training System (requisito `DEP-RUN-001`, [ADR-0019](../adr/0019-topologia-producao.md) e [ADR-0020](../adr/0020-papeis-banco.md)).
 
-Todos os comandos abaixo correspondem diretamente aos artefatos versionados em `infra/compose.prod.yaml`, `infra/Caddyfile`, `infra/migrate/migrar.py`, `infra/postgres/initdb/10-papeis.sh`, `infra/postgres/grants.sql`, `infra/backup/` e `.env.production.example`.
+Todos os comandos abaixo correspondem diretamente aos artefatos versionados em `infra/compose.prod.yaml`, `infra/compose.langfuse.yaml`, `infra/Caddyfile`, `infra/migrate/migrar.py`, `infra/postgres/initdb/10-papeis.sh`, `infra/postgres/grants.sql`, `infra/backup/` e `.env.production.example`.
 
 ---
 
@@ -76,12 +76,14 @@ Preencha em `/etc/training-system/.env.production` (o `infra/compose.prod.yaml` 
 | --- | --- | --- |
 | Versão das imagens | `IMAGE_TAG` | SHA completo do commit publicado em `ghcr.io/caiquesbrito/training-system/{api,worker,web,backup}` |
 | Borda Caddy | `SITE_ADDRESS`, `ACME_EMAIL`, `CADDY_TLS` | Em produção, deixe `CADDY_TLS=` vazio (ACME automático). Na prova local sem domínio, use `SITE_ADDRESS=localhost` e `CADDY_TLS=internal`. |
-| Postgres (3 papéis, ADR-0020) | `APP_POSTGRES_DB`, `APP_POSTGRES_ADMIN_USER`, `APP_POSTGRES_ADMIN_PASSWORD`, `APP_POSTGRES_MIGRATOR_USER`, `APP_POSTGRES_MIGRATOR_PASSWORD`, `APP_POSTGRES_APP_USER`, `APP_POSTGRES_APP_PASSWORD` | Três senhas distintas. `APP_POSTGRES_ADMIN_PASSWORD` vai só para `app-postgres`; `MIGRATOR` para `migrate`/`backup`; `APP` para `api`/`worker`. |
+| Postgres (4 papéis, ADR-0020) | `APP_POSTGRES_DB`, `APP_POSTGRES_ADMIN_USER`, `APP_POSTGRES_ADMIN_PASSWORD`, `APP_POSTGRES_MIGRATOR_USER`, `APP_POSTGRES_MIGRATOR_PASSWORD`, `APP_POSTGRES_APP_USER`, `APP_POSTGRES_APP_PASSWORD`, `APP_POSTGRES_BACKUP_USER`, `APP_POSTGRES_BACKUP_PASSWORD` | Quatro senhas distintas. `ADMIN` vai só para `app-postgres`; `MIGRATOR` para `migrate` e `pg_restore` na restauração; `APP` para `api`/`worker`; `BACKUP` (somente leitura) para o serviço `backup` no `pg_dump`. |
+| Qdrant | `QDRANT_API_KEY` | Obrigatória (`openssl rand -hex 32`); protege a API HTTP do Qdrant e é compartilhada apenas por `qdrant`, `api`, `worker` e `backup`. |
 | Provedores de LLM | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | Chaves obtidas nos painéis do Google e OpenRouter. |
 | Modelos | `GENERATION_MODEL`, `INPUT_JUDGE_MODEL`, `OUTPUT_JUDGE_MODEL`, `INGESTION_JUDGE_MODEL`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`, `EMBEDDING_FORMAT_VERSION`, `RERANKER_MODEL` | Manter os valores validados do `.env.production.example`; troca de modelo exige aprovação humana. |
 | Segurança da API | `API_ATTEMPT_KEY_SECRET`, `API_CSRF_SECRET`, `API_COOKIE_SECURE`, `API_DOCS_ENABLED`, `API_PASSWORD_HASH_CONCURRENCY`, `API_CHAT_TURN_TIMEOUT_SECONDS` | `API_ATTEMPT_KEY_SECRET` e `API_CSRF_SECRET` **distintos** e ≥ 32 bytes; `API_COOKIE_SECURE=true` e `API_DOCS_ENABLED=false` fixados em produção; `API_PASSWORD_HASH_CONCURRENCY=2`. |
 | Worker | `WORKER_CONCURRENCY`, `WORKER_MEMORY_BYTES`, `WORKER_DOCX_*`, `WORKER_CPU_SECONDS`, `WORKER_FILE_BYTES`, `WORKER_WALL_SECONDS`, `WORKER_DOCUMENT_TIMEOUT`, `WORKER_MAX_NUM_PAGES`, `WORKER_MAX_FILE_SIZE` | `WORKER_MEMORY_BYTES` (`4294967296`, 4 GiB) deve permanecer abaixo do `mem_limit` de `5g` do serviço `worker`. |
-| Backup | `BACKUP_HOST_DIR`, `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | Padrões: `/var/backups/training-system`, `7` diários, `4` semanais. |
+| Backup cifrado (`age`) | `BACKUP_HOST_DIR`, `BACKUP_AGE_RECIPIENT`, `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | `BACKUP_AGE_RECIPIENT` recebe **somente a chave pública** (`age1...`); a chave privada fica com o humano fora da VM e entra apenas na restauração (`BACKUP_AGE_IDENTITY_FILE`). Padrões: `/var/backups/training-system`, `7` diários, `4` semanais. |
+| Langfuse (perfil opcional) | `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_NEXTAUTH_SECRET`, `LANGFUSE_SALT`, `LANGFUSE_ENCRYPTION_KEY`, `LANGFUSE_POSTGRES_*`, `LANGFUSE_CLICKHOUSE_*`, `LANGFUSE_REDIS_AUTH`, `LANGFUSE_MINIO_ROOT_*` | Todos os segredos são **obrigatórios** (sem valores padrão) quando o perfil `langfuse` está ativo. |
 
 > **Regra de manutenção do Caddy (`infra/Caddyfile`)**: se `API_CHAT_TURN_TIMEOUT_SECONDS` for alterado acima de `180`, aumente `read_timeout` e `write_timeout` em `infra/Caddyfile` no mesmo deploy para manter `>= API_CHAT_TURN_TIMEOUT_SECONDS + 120`.
 
@@ -138,29 +140,35 @@ Para validar a pilha localmente sem domínio público:
 
 ### 4.5 Observabilidade opcional (`--profile langfuse`)
 
-Somente em VM com **32 GiB de RAM ou mais**:
+Somente em VM com **32 GiB de RAM ou mais** e com todos os segredos `LANGFUSE_*` preenchidos em `/etc/training-system/.env.production` (não há senhas padrão no Compose):
 
 ```bash
-docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production \
+docker compose \
+  -f infra/compose.prod.yaml \
+  -f infra/compose.langfuse.yaml \
+  --env-file /etc/training-system/.env.production \
   --profile langfuse up -d --wait
 ```
 
-O `langfuse-web` não publica porta no host; acesse via túnel SSH apontando para a rede interna/contêiner conforme a política de administração da VM.
+O overlay `infra/compose.langfuse.yaml` conecta `api` e `worker` à rede interna `observability`, aguarda `langfuse-web` saudável e injeta `LANGFUSE_HOST=http://langfuse-web:3000`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_TRACING_ENVIRONMENT=production` e `LANGFUSE_RELEASE=${IMAGE_TAG}`. O `langfuse-web` não publica porta no host; acesse a UI administrativamente via túnel SSH na VM apontando para o IP interno de `langfuse-web:3000`.
 
 ### 4.6 Medição de memória na prova local
 
-Medição obtida via `docker stats --no-stream` (amostragem a cada 2 s) durante a prova local da T-035 em 2026-12-02 (`T035_IMAGE_TAG=t033-local-test`, evidência `governanca/mudancas/2026-12-01-deploy-producao/evidencias/T-035/docker-stats.jsonl`), cobrindo subida completa, cadastro, login, upload, ingestão real pelo `worker` até `pronto` e chat SSE até a etapa E4 (interrompido por HTTP `503` externo do provedor Gemini antes do reranker E7):
+Medições obtidas via `docker stats --no-stream` (amostragem a cada 2 s) nas provas locais da T-035 em 2026-12-02 (`T035_IMAGE_TAG=t033-local-test`):
 
-| Serviço | Pico medido | Limite (`compose.prod.yaml`) | % do limite | Amostras |
+- **R1** (`evidencias/T-035/r1-docker-stats.jsonl`): cobriu subida completa, cadastro, login, upload, ingestão real até `pronto` e chat SSE até E4 (interrompido por HTTP `503` externo do Gemini antes do reranker E7).
+- **R2 com PyTorch CPU** (`evidencias/T-035/docker-stats.jsonl`, imagens do commit `89bea71`): cobriu subida completa (com 4 papéis Postgres e `QDRANT_API_KEY`), cadastro, login, upload e tentativa de ingestão pelo `worker` (interrompida em ~5,5 s por `estado='falhou', motivo='erro_interno'`).
+
+| Serviço | Pico R1 | Pico R2 (PyTorch CPU) | Limite (`compose.prod.yaml`) | Maior % do limite |
 | --- | --- | --- | --- | --- |
-| `api` | `390.7 MiB` | `4 GiB` | `9.54%` | 10 |
-| `worker` | `785.1 MiB` | `5 GiB` | `15.33%` | 10 |
-| `web` | `36.23 MiB` | `512 MiB` | `7.08%` | 9 |
-| `caddy` | `17.66 MiB` | `256 MiB` | `6.90%` | 7 |
-| `app-postgres` | `48.93 MiB` | `2 GiB` | `2.39%` | 12 |
-| `qdrant` | `72.61 MiB` | `2 GiB` | `3.55%` | 12 |
+| `api` | `390.7 MiB` | `215.5 MiB` | `4 GiB` | `9.54%` |
+| `worker` | `785.1 MiB` | `618.6 MiB` | `5 GiB` | `15.33%` |
+| `web` | `36.23 MiB` | `94.99 MiB` | `512 MiB` | `18.55%` |
+| `caddy` | `17.66 MiB` | `49.49 MiB` | `256 MiB` | `19.33%` |
+| `app-postgres` | `48.93 MiB` | `54.41 MiB` | `2 GiB` | `2.66%` |
+| `qdrant` | `72.61 MiB` | `98.13 MiB` | `2 GiB` | `4.79%` |
 
-Nenhum serviço ultrapassou 16% do seu `mem_limit` durante a fase executada (soma dos picos: ~1,35 GiB frente aos 16 GiB da VM mínima). O pico da `api` com o reranker BGE ativo em E7 deve ser reconfirmado quando o provedor LLM permitir concluir um turno completo até E12.
+Nenhum serviço ultrapassou 20% do seu `mem_limit` nas fases executadas (soma dos picos R2: ~1,13 GiB frente aos 16 GiB da VM mínima). O pico da `api` com o reranker BGE ativo em E7 deve ser reconfirmado quando a jornada concluir um turno completo até E12.
 
 ---
 
@@ -211,24 +219,36 @@ Nenhum serviço ultrapassou 16% do seu `mem_limit` durante a fase executada (som
 
 ---
 
-## 7. Backup e restauração (`DEP-BKP-001`)
+## 7. Backup cifrado (`age`) e restauração (`DEP-BKP-001`)
 
-### 7.1 Execução do backup no host
+### 7.1 Geração e guarda da chave `age` (ação do humano)
+
+Os backups são cifrados assimetricamente com `age` antes de tocar `/var/backups/training-system`:
+
+1. **Fora da VM** (estação segura ou cofre do humano), gere o par de chaves:
+   ```bash
+   age-keygen -o backup-age.key
+   chmod 0600 backup-age.key
+   ```
+2. Copie **apenas a chave pública** (`# public key: age1...`) para `BACKUP_AGE_RECIPIENT` em `/etc/training-system/.env.production`.
+3. **Nunca armazene `backup-age.key` (chave privada `AGE-SECRET-KEY-1...`) na VM nem no `.env.production`**. Ela permanece sob custódia do humano e é transferida temporariamente apenas durante um procedimento de restauração (removida logo após concluir).
+
+### 7.2 Execução do backup no host
 
 O script `/opt/training-system/infra/backup/backup-host.sh`:
 
 1. para apenas o serviço `worker` (`docker compose stop worker`, aguardando o job em curso até o `stop_grace_period` de `600s`; a `api` segue recebendo requisições e enfileirando uploads);
 2. executa `docker compose --profile ops run --rm backup` (`infra/backup/backup.sh` dentro do contêiner `backup`, `USER 70:70`, sem socket do Docker):
    - cria `/backup/<AAAAMMDDTHHMMSSZ>/` com modo `0700`;
-   - tira snapshot de cada coleção do Qdrant primeiro, baixa para `qdrant/<colecao>.snapshot` (`0600`), valida checksum e remove o snapshot do servidor num `trap`;
-   - executa `pg_dump -Fc` do Postgres com `APP_POSTGRES_MIGRATOR_USER` em `app-postgres.dump` (`0600`);
-   - grava `manifest.json` (`0600`) com `created_at_utc`, `image_tag`, `alembic_revision`, `qdrant_version`, `collections` e `files` (SHA-256 de cada artefato);
-   - aplica retenção (`BACKUP_KEEP_DAILY=7`, `BACKUP_KEEP_WEEKLY=4`);
+   - autentica no Qdrant com `QDRANT_API_KEY`, tira snapshot de cada coleção primeiro, valida checksum, cifra com `age -r "$BACKUP_AGE_RECIPIENT"` em `qdrant/<colecao>.snapshot.age` (`0600`), apaga o temporário e remove o snapshot remoto do Qdrant num `trap`;
+   - executa `pg_dump -Fc | age -r "$BACKUP_AGE_RECIPIENT"` conectado com o papel somente leitura `APP_POSTGRES_BACKUP_USER` gravando direto em `app-postgres.dump.age` (`0600`, nunca em texto claro em `/backup`);
+   - grava `manifest.json` (`0600`) com `created_at_utc`, `image_tag`, `alembic_revision`, `qdrant_version`, `encryption: "age"`, `collections` e `files` (SHA-256 de cada arquivo `.age`);
+   - aplica retenção portável (`BACKUP_KEEP_DAILY=7`, `BACKUP_KEEP_WEEKLY=4` para domingos);
 3. religa o `worker` automaticamente num `trap` (`EXIT INT TERM`), mesmo se o backup falhar.
 
-- **Espaço livre antes de backup manual**: durante o passo do Qdrant, cada coleção ocupa espaço simultaneamente no volume `qdrant_snapshots` e em `/var/backups/training-system`. Verifique espaço livre antes com `df -h /var/backups/training-system /var/lib/docker`.
+- **Espaço livre antes de backup manual**: durante o passo do Qdrant, cada coleção ocupa espaço temporariamente no volume `qdrant_snapshots`, em `/tmp` durante a cifra e em `/var/backups/training-system`. Verifique espaço livre antes com `df -h /var/backups/training-system /var/lib/docker`.
 
-### 7.2 Agendamento diário via `systemd`
+### 7.3 Agendamento diário via `systemd`
 
 Instale e ative as unidades versionadas em `infra/backup/systemd/`:
 
@@ -242,39 +262,44 @@ systemctl list-timers training-backup.timer
 
 O timer dispara diariamente às `03:30:00 UTC` (`Persistent=true`, `RandomizedDelaySec=15m`) e registra saída no `journald` (`journalctl -u training-backup.service`).
 
-- **Cópia cifrada fora da VM**: configure a replicação cifrada de `/var/backups/training-system` para o repositório externo definido pelo controlador humano.
+- **Cópia fora da VM**: replique `/var/backups/training-system` (já cifrado com `age`) para o armazenamento externo definido pelo controlador humano.
 
-### 7.3 Restauração em pilha nova ou volumes limpos
+### 7.4 Restauração em pilha nova ou volumes limpos
 
-O script `/opt/training-system/infra/backup/restaurar-host.sh` exige confirmação explícita (`CONFIRM_WIPE_VOLUMES=SIM`):
+O script `/opt/training-system/infra/backup/restaurar-host.sh` exige confirmação explícita (`CONFIRM_WIPE_VOLUMES=SIM`) e o caminho no host da chave privada `age` (`BACKUP_AGE_IDENTITY_FILE`, trazida temporariamente pelo humano):
 
 ```bash
 cd /opt/training-system
-CONFIRM_WIPE_VOLUMES=SIM /opt/training-system/infra/backup/restaurar-host.sh <AAAAMMDDTHHMMSSZ>
+CONFIRM_WIPE_VOLUMES=SIM \
+BACKUP_AGE_IDENTITY_FILE=/tmp/backup-age.key \
+/opt/training-system/infra/backup/restaurar-host.sh <AAAAMMDDTHHMMSSZ>
 ```
 
-Etapas executadas automaticamente:
+> Em testes locais que usam a etiqueta `t033-local-test` (fora de SHA-1 de 40 caracteres), é necessário acrescentar `ALLOW_LOCAL_TEST_IMAGE_TAG=1`. Ao final da restauração, remova `/tmp/backup-age.key` da VM (`shred -u /tmp/backup-age.key` ou `rm -f`).
 
-1. `docker compose down -v --remove-orphans` (remove os volumes antigos de dados);
-2. `docker compose up -d --wait app-postgres qdrant` (recria os três papéis via `10-papeis.sh` e sobe Qdrant vazio);
-3. `docker compose --profile ops run --rm backup restaurar.sh /backup/<AAAAMMDDTHHMMSSZ>`:
-   - valida os SHA-256 declarados em `manifest.json`;
+Etapas executadas automaticamente por `restaurar-host.sh`:
+
+1. valida `BACKUP_AGE_IDENTITY_FILE`, `manifest.json` e `image_tag` (SHA-1 completo de 40 caracteres hexadecimais) antes de derrubar a pilha;
+2. executa `docker compose down --remove-orphans` (**nunca** `down -v`) e remove **apenas os 3 volumes de dados** (`app_postgres_data`, `qdrant_data`, `qdrant_snapshots`), preservando `caddy_data`, `caddy_config` e os volumes do Langfuse;
+3. sobe `app-postgres` e `qdrant` vazios (`10-papeis.sh` recria os papéis);
+4. executa `restaurar.sh` dentro do contêiner `backup` com `PGUSER`/`PGPASSWORD` do papel de migração (`APP_POSTGRES_MIGRATOR_*`), `QDRANT_API_KEY` e a chave privada montada `:ro` em `/run/secrets/backup-age.key`:
+   - valida os SHA-256 de `app-postgres.dump.age` e de cada `qdrant/<colecao>.snapshot.age` declarados em `manifest.json`;
    - confere compatibilidade de versão do Qdrant (mesma minor ou minor seguinte);
-   - restaura cada coleção via `POST /collections/{c}/snapshots/upload?priority=snapshot`;
-   - aplica `pg_restore --no-owner --no-acl --exit-on-error --single-transaction` como `APP_POSTGRES_MIGRATOR_USER`;
-4. sobe a pilha completa na `IMAGE_TAG` registrada no `manifest.json` (`migrate` reaplica e valida `grants.sql`, depois sobem `api`, `worker`, `web` e `caddy`).
+   - decifra e restaura cada coleção via `POST /collections/{c}/snapshots/upload?priority=snapshot`;
+   - decifra em streaming `age -d` diretamente para `pg_restore --no-owner --no-acl --exit-on-error --single-transaction`;
+5. sobe a pilha completa na `IMAGE_TAG` registrada no `manifest.json` (`migrate` reaplica e valida `grants.sql`, depois sobem `api`, `worker`, `web` e `caddy`).
 
 Após a restauração, confirme através do Caddy: login de um usuário existente, listagem de documentos prontos (`/api/documents`) e consulta à linhagem de um turno anterior (`/api/lineage/turns/{id}`).
 
-### 7.4 RTO medido
+### 7.5 RTO medido
 
-> **Bloqueado na prova da jornada T-035 (2026-12-02):** a execução única da jornada foi interrompida na etapa de chat (E4) por indisponibilidade externa do provedor Gemini (`Falha de chat categoria=provider http_status=503`, evidência `evidencias/T-035/jornada-pytest.txt`), antes de atingir o passo de backup e restauração em pilha nova. Sem retry nem dublê, o RTO completo da jornada permanece sem valor medido até que uma execução limpa com provedores disponíveis conclua a restauração fim a fim (o mecanismo de backup e restauração isolado foi validado na T-033).
+> **Bloqueado nas provas da jornada T-035 (2026-12-02):** na R1, a jornada foi interrompida na etapa de chat (E4) por HTTP `503` externo do provedor Gemini (`evidencias/T-035/r1-jornada-pytest.txt`); na R2 (`89bea71`, PyTorch CPU + `QDRANT_API_KEY` + backup `age`), a jornada foi interrompida na ingestão do `worker` em ~5,5 s com `estado='falhou', motivo='erro_interno'` (`evidencias/T-035/jornada-pytest.txt`), antes de atingir o backup cifrado e a restauração em pilha nova. Sem retry manual nem dublê, o RTO completo da jornada permanece sem valor cronometrado até que a falha do `worker` na R2 seja diagnosticada e uma execução limpa conclua a restauração fim a fim (o mecanismo de backup cifrado `age` e restauração isolado foi validado na T-033 R2).
 
 ---
 
 ## 8. Rotação de segredos e chaves
 
-### 8.1 Senhas dos papéis do Postgres (`APP_POSTGRES_APP_PASSWORD`, `APP_POSTGRES_MIGRATOR_PASSWORD`)
+### 8.1 Senhas dos papéis do Postgres (`APP_POSTGRES_APP_PASSWORD`, `APP_POSTGRES_MIGRATOR_PASSWORD`, `APP_POSTGRES_BACKUP_PASSWORD`)
 
 1. Altere a senha do papel no Postgres conectado como `APP_POSTGRES_ADMIN_USER`:
    ```bash
@@ -282,7 +307,7 @@ Após a restauração, confirme através do Caddy: login de um usuário existent
      psql -U "$APP_POSTGRES_ADMIN_USER" -d postgres \
      -c "ALTER ROLE training_app PASSWORD '<nova_senha>';"
    ```
-   (Para o papel de migração, substitua `training_app` pelo valor de `APP_POSTGRES_MIGRATOR_USER`.)
+   (Para migração ou backup, substitua `training_app` pelo valor de `APP_POSTGRES_MIGRATOR_USER` ou `APP_POSTGRES_BACKUP_USER`.)
 2. Atualize a variável correspondente em `/etc/training-system/.env.production`.
 3. Recrie os serviços que usam a credencial rotacionada:
    ```bash
@@ -290,9 +315,14 @@ Após a restauração, confirme através do Caddy: login de um usuário existent
    docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production \
      up -d --force-recreate api worker
    ```
-   (`migrate` e `backup` leem `APP_POSTGRES_MIGRATOR_PASSWORD` na execução seguinte; para validar imediatamente, rode `docker compose ... run --rm migrate`.)
+   (`migrate` lê `APP_POSTGRES_MIGRATOR_PASSWORD` e `backup` lê `APP_POSTGRES_BACKUP_PASSWORD` na execução seguinte; para validar imediatamente, rode `docker compose ... run --rm migrate` ou `backup-host.sh`.)
 
-### 8.2 Chaves de provedores de LLM (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`)
+### 8.2 Chave do Qdrant (`QDRANT_API_KEY`) e chave `age` (`BACKUP_AGE_RECIPIENT`)
+
+- **`QDRANT_API_KEY`**: gere novo valor com `openssl rand -hex 32`, atualize `/etc/training-system/.env.production` e recrie os serviços consumidores juntos (`up -d --force-recreate qdrant api worker`).
+- **`BACKUP_AGE_RECIPIENT`**: gere um novo par `age-keygen` fora da VM e substitua apenas a chave pública (`age1...`) em `/etc/training-system/.env.production`. **Mantenha a chave privada anterior arquivada fora da VM** enquanto existirem backups antigos retidos que precisem ser decifrados.
+
+### 8.3 Chaves de provedores de LLM (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`)
 
 1. Emita a nova chave no painel do provedor.
 2. Atualize `/etc/training-system/.env.production`.
@@ -303,7 +333,7 @@ Após a restauração, confirme através do Caddy: login de um usuário existent
    ```
 4. Confirme ingestão/chat funcionando e só então revogue a chave antiga no provedor.
 
-### 8.3 Segredos internos da API (`API_ATTEMPT_KEY_SECRET`, `API_CSRF_SECRET`)
+### 8.4 Segredos internos da API (`API_ATTEMPT_KEY_SECRET`, `API_CSRF_SECRET`)
 
 1. Gere novo segredo com `openssl rand -hex 32` (garantindo que os dois continuem distintos e ≥ 32 bytes).
 2. Atualize `/etc/training-system/.env.production` e recrie a `api`:
@@ -334,7 +364,9 @@ Downgrades de migração podem recusar apagar dados; portanto, o procedimento pa
 
 ```bash
 cd /opt/training-system
-CONFIRM_WIPE_VOLUMES=SIM /opt/training-system/infra/backup/restaurar-host.sh <backup_pre_atualizacao>
+CONFIRM_WIPE_VOLUMES=SIM \
+BACKUP_AGE_IDENTITY_FILE=/tmp/backup-age.key \
+/opt/training-system/infra/backup/restaurar-host.sh <backup_pre_atualizacao>
 ```
 
 O script restaura Postgres e Qdrant e sobe automaticamente a pilha com a `IMAGE_TAG` registrada no `manifest.json` do backup.
@@ -349,5 +381,5 @@ A topologia de VM única permanece válida até que **ao menos um** dos limites 
 - CPU média da VM acima de 70% por 30 minutos em horário de pico;
 - Mais de 1% dos pedidos de turno de chat recusados com HTTP `503` por `API_CHAT_MAX_ACTIVE_GLOBAL` na maior VM disponível na região;
 - Atraso típico de fila do `worker` acima de 1 minuto com CPU ociosa no máximo de `WORKER_CONCURRENCY` que cabe em memória;
-- Requisito de disponibilidade com RTO menor que o tempo de restauração medido na seção 7.4;
+- Requisito de disponibilidade com RTO menor que o tempo de restauração medido na seção 7.5;
 - Volumes acima de 70% de ocupação sem possibilidade de expandir o disco da VM.
