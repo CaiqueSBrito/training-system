@@ -12,7 +12,11 @@ _NATIVE_THREADS = ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS')
 
 
 class ResourceRejected(Exception):
-    """Arquivo não pode ser processado dentro do orçamento configurado."""
+    """Falha de recurso/supervisão; não demonstra conteúdo inválido."""
+
+
+class WallTimeExceeded(ResourceRejected):
+    """Supervisor confirmou vencimento do prazo da ingestão integral."""
 
 
 class _ResourceSignal(BaseException):
@@ -98,29 +102,39 @@ def run_bounded(target, args, settings):
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=_child, args=(sender, target, args, settings, os.getpid()))
     try:
-        # As variáveis precisam existir antes do bootstrap spawn importar numpy.
-        # Janela protegida somente durante start; ambiente original é restaurado.
-        with _SPAWN_ENV_LOCK:
-            previous = {key: os.environ.get(key) for key in _NATIVE_THREADS}
-            try:
-                for key in _NATIVE_THREADS:
-                    os.environ[key] = '1'
-                process.start()
-            finally:
-                for key, value in previous.items():
-                    if value is None:
-                        os.environ.pop(key, None)
-                    else:
-                        os.environ[key] = value
-        sender.close()
-        process.join(settings.wall_seconds)
-        if process.is_alive():
-            process.kill()
-            process.join()
+        try:
+            # As variáveis precisam existir antes do bootstrap spawn importar numpy.
+            # Janela protegida somente durante start; ambiente original é restaurado.
+            with _SPAWN_ENV_LOCK:
+                previous = {key: os.environ.get(key) for key in _NATIVE_THREADS}
+                try:
+                    for key in _NATIVE_THREADS:
+                        os.environ[key] = '1'
+                    process.start()
+                finally:
+                    for key, value in previous.items():
+                        if value is None:
+                            os.environ.pop(key, None)
+                        else:
+                            os.environ[key] = value
+            sender.close()
+            process.join(settings.wall_seconds)
+            if process.is_alive():
+                process.kill()
+                process.join()
+                raise WallTimeExceeded() from None
+            # Não inferir OOM/CPU a partir do sinal: todas as mortes sem
+            # diagnóstico são falhas internas definitivas.
+            if process.exitcode != 0 or not receiver.poll():
+                raise ResourceRejected() from None
+            payload = json.loads(receiver.recv_bytes(16384))
+            if not isinstance(payload, dict):
+                raise ResourceRejected() from None
+        except ResourceRejected:
+            raise
+        except Exception:
+            # Falha de start/join/IPC não comprova timeout nem conteúdo inválido.
             raise ResourceRejected() from None
-        if process.exitcode != 0 or not receiver.poll():
-            raise ResourceRejected() from None
-        payload = json.loads(receiver.recv_bytes(16384))
         if payload.get('resource'):
             raise ResourceRejected() from None
         if 'result' in payload:

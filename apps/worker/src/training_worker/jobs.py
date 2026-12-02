@@ -17,7 +17,7 @@ from training_ingestion.protocol import IngestionBusy, IngestionLeaseLost, Inges
 from training_lineage.documentos import DocumentRequestRepository
 from training_lineage.fila import TAREFA_INGESTAO, FILA_INGESTAO
 from .reconciliation import register_reconciliation
-from .isolation import run_bounded, import_path, ResourceRejected
+from .isolation import run_bounded, import_path, ResourceRejected, WallTimeExceeded
 from .temporary import private_job_directory
 
 log = logging.getLogger(__name__)
@@ -74,8 +74,10 @@ def _failure(category, retryable=False):
 
 
 def classificar_falha(exc: Exception) -> ClassificacaoFalha:
+    if isinstance(exc, WallTimeExceeded):
+        return _failure('timeout', True)
     if isinstance(exc, ResourceRejected):
-        return ClassificacaoFalha('resource_limit', False, EstadoPedido.RECUSADO, MotivoPedido.ARQUIVO_INVALIDO)
+        return _failure('internal')
     if isinstance(exc, FormatoRecusado):
         return ClassificacaoFalha('format', False, EstadoPedido.RECUSADO, exc.motivo)
     if isinstance(exc, IngestionError):

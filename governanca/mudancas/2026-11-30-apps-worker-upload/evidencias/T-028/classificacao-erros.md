@@ -55,7 +55,8 @@ A ordem e as flags de todos os casos acima são verificadas pelos casos novos.
 | PermissionError sem wrapper | conflict | definitivo | falhou / erro_interno |
 | ConnectionError, OSError nos cinco errnos de recurso, sqlalchemy.exc.OperationalError ou psycopg.OperationalError sem wrapper | storage | transitório | mantém; esgotado falhou / indisponibilidade_temporaria |
 | OSError sem errno reconhecido | internal | definitivo | falhou / erro_interno |
-| ResourceRejected (prazo/memória/CPU/FSIZE do filho) | resource_limit | definitivo | recusado / arquivo_invalido |
+| WallTimeExceeded (prazo integral confirmado pelo supervisor) | timeout | transitório | mantém processando e bytes; oitava execução falhou / indisponibilidade_temporaria |
+| ResourceRejected (memória/CPU/FSIZE, morte sem diagnóstico ou falha do supervisor/IPC) | internal | definitivo | falhou / erro_interno |
 | Exceção sem classe reconhecida | internal | definitivo | falhou / erro_interno |
 | Resultado com chunks autorizados | sucesso | fim | pronto / sem motivo, versão mantida |
 | Resultado sem chunks, decisão rule_block/judge_block | decisão bloqueada | fim | recusado / injecao_detectada, versão mantida |
@@ -92,11 +93,22 @@ ENOENT, EISDIR e qualquer outro errno (inclusive ausente) são internal/False.
 A tabela `_CATEGORIAS` vale apenas para IngestionStageError; IngestionBusy e
 IngestionLeaseLost têm ramos específicos transitórios.
 
-O supervisor reconhece prazo/memória/CPU/limite de arquivo e término anormal do
-filho como ResourceRejected: `recusado/arquivo_invalido`, sem nova tentativa.
-Escolha: o arquivo não é processável dentro do orçamento do serviço, e não se
-atribui uma indisponibilidade temporária de fornecedor a entrada venenosa.
-São preservados os limites e a recusa da Docling, inclusive PARTIAL_SUCCESS.
+Decisão R7 (Alternativa A, delegação humana registrada na T-028) substitui a
+classificação de orçamento da R4: o filho continua executando a ingestão inteira
+sob os mesmos limites. Somente o vencimento do prazo confirmado pelo supervisor
+vira `WallTimeExceeded`, categoria timeout transitória dentro das oito tentativas.
+CPU, memória, FSIZE, término sem diagnóstico e falhas de supervisão/IPC são
+`ResourceRejected`, categoria internal definitiva, `falhou/erro_interno`.
+Não se deduz OOM ou CPU do SIGKILL nem indisponibilidade de fornecedor do prazo.
+A palavra Rejected no nome interno preservado não significa recusa do documento.
+
+`recusado/arquivo_invalido` depende de erro específico de conteúdo/parse ou
+validação, não do orçamento. A Docling mantém PARTIAL_SUCCESS como falha_no_parse;
+seu encapsulamento amplo de exceções é limitação adjacente não corrigida aqui.
+Após kill a reserva pode permanecer até a lease vencer; Busy consome tentativas,
+sem liberar reserva à força, reiniciar contadores ou alterar fencing. Bytes ficam
+até o término e são apagados atomicamente; timeout esgotado usa o motivo público
+existente indisponibilidade_temporaria sem afirmar causa do fornecedor.
 
 Falha de persistência no pai deixa o job failed para reconciliação limitada,
 mas só categoria/tipo e JobPersistenceFailure sanitizada entram no log. O filho

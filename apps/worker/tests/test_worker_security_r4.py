@@ -71,7 +71,7 @@ def test_R4_attempt_fencing_and_content_repr(database, product):
 
 
 @pytest.mark.parametrize('kind', ['wall', 'memory', 'cpu', 'file'])
-def test_R4_resource_limits_are_definitive(database, isolated_index, product, tmp_path, kind):
+def test_R4_resource_limits_remain_enforced(database, isolated_index, product, tmp_path, kind):
     from training_worker.isolation import run_bounded, ResourceRejected
     settings = WorkerSettings(database_url=database.url, tmpdir=str(tmp_path/'worker'),
         wall_seconds=1 if kind == 'wall' else 10,
@@ -96,14 +96,14 @@ def resource_probe(kind, filename):
     return {'ok': True}
 
 
-def test_R4_memory_failure_of_model_is_refusal(database, product, isolated_index, monkeypatch):
+def test_R4_memory_failure_of_model_is_internal(database, product, isolated_index, monkeypatch):
     import training_ingestion.indexing as indexing
     from training_worker.app import create_worker_app
     monkeypatch.setattr(indexing, 'GeminiModels', MemoryModels)
     app = create_worker_app(WorkerSettings(database_url=database.url, env_file='/nonexistent-t028.env'), engine=database)
     request, job = create_request(database)
     execute(app, request, job)
-    assert_terminal(database, request, 'recusado', 'arquivo_invalido')
+    assert_terminal(database, request, 'falhou', 'erro_interno')
 
 
 def test_R4_tmpdir_private_stale_removed_active_preserved(tmp_path):

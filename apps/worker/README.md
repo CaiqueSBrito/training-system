@@ -63,11 +63,18 @@ filho ficam com uma thread para conter a memória virtual, sem trocar modelo.
 | WORKER_MAX_FILE_SIZE | 20971520 | max_file_size da conversão |
 | WORKER_TMPDIR | /tmp/training-worker-UID | Raiz privada 0700 |
 
-Valores numéricos devem ser positivos. Um documento que excede prazo, memória,
-CPU ou limite de arquivo é recusado definitivamente como `arquivo_invalido`:
-não pode ser convertido dentro do orçamento do serviço, logo não ganha retries
-por indisponibilidade. `PARTIAL_SUCCESS` continua sendo falha de parse. O filho
-é morto também quando o pai morre (PDEATHSIG); o supervisor sempre recolhe o PID.
+Valores numéricos devem ser positivos. Os limites abrangem toda a ingestão no
+filho, inclusive espera por modelos e indexação. Prazo integral vencido é timeout
+transitório dentro das oito tentativas; mantém os bytes e, ao esgotar, termina
+`falhou/indisponibilidade_temporaria`. CPU, memória, FSIZE, morte sem diagnóstico
+ou falha do supervisor/IPC terminam `falhou/erro_interno`, sem retry automático.
+Nenhum desses eventos demonstra arquivo inválido ou causa de fornecedor.
+`recusado/arquivo_invalido` exige erro específico de conteúdo/parse ou validação;
+`PARTIAL_SUCCESS` continua sendo falha de parse. A Docling ainda encapsula erros
+amplamente como falha_no_parse: a separação desses erros é limitação adjacente.
+Após kill, a reserva pode ficar ativa até vencer a lease; Busy consome tentativas,
+sem liberar reserva à força nem reiniciar contadores. O filho é morto também
+quando o pai morre (PDEATHSIG); o supervisor sempre recolhe o PID.
 Isso limita recursos, sem alegar isolamento de credenciais, syscall ou namespace.
 
 O arquivo temporário usa sempre `documento` + extensão detectada; o nome de envio
