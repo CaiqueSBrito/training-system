@@ -18,4 +18,4 @@ infra/tests/test_dep_ci_workflow.py::test_todas_actions_fixadas_por_sha_40_carac
 infra/tests/test_dep_ci_workflow.py::test_permissions_minimas_por_job PASSED [ 90%]
 infra/tests/test_dep_ci_workflow.py::test_workflows_sem_segredos_em_claro_nem_chaves_llm PASSED [100%]
 
-============================== 11 passed in 0.18s ==============================
+============================== 11 passed in 0.09s ==============================
