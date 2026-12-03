@@ -11,6 +11,7 @@ from typing import Any
 
 from langfuse import Langfuse
 from langfuse._client.resource_manager import LangfuseResourceManager
+from openinference.instrumentation import TraceConfig
 from openinference.instrumentation.google_adk import GoogleADKInstrumentor
 from opentelemetry import trace as trace_api
 from opentelemetry.sdk.resources import Resource
@@ -41,6 +42,7 @@ def instrument_google_adk(
     *,
     instrumentor: Any = None,
     require_adk: bool = False,
+    trace_config: TraceConfig | None = None,
 ) -> bool:
     """Instrumenta o Google ADK via OpenInference usando o TracerProvider informado."""
     if instrumentor is None:
@@ -56,7 +58,8 @@ def instrument_google_adk(
         instrumentor = GoogleADKInstrumentor()
 
     if not getattr(instrumentor, "is_instrumented_by_opentelemetry", False):
-        instrumentor.instrument(tracer_provider=tracer_provider)
+        options = {"config": trace_config} if trace_config is not None else {}
+        instrumentor.instrument(tracer_provider=tracer_provider, **options)
 
     instrumentado = bool(
         getattr(instrumentor, "is_instrumented_by_opentelemetry", False)
@@ -235,6 +238,7 @@ def configure_observability(
     tracer_provider: TracerProvider | None = None,
     span_exporter: SpanExporter | None = None,
     adk_instrumentor: Any = None,
+    adk_trace_config: TraceConfig | None = None,
     set_global_tracer_provider: bool = True,
     **config_overrides: Any,
 ) -> ObservabilityHandle:
@@ -285,6 +289,7 @@ def configure_observability(
         adk_instrumented = instrument_google_adk(
             tracer_provider,
             instrumentor=instrumentor_usado,
+            trace_config=adk_trace_config,
         )
 
     handle = ObservabilityHandle(

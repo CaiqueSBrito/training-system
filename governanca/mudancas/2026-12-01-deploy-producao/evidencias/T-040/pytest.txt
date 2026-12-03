@@ -1,0 +1,491 @@
+FF....FFFFFFFF...................................                        [100%]
+=================================== FAILURES ===================================
+_______________ test_helper_provider_export_and_shutdown[False] ________________
+
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726c49016900>, handles=[])
+enabled = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_helper_provider_export_and_shutdown(tracing, enabled):
+        from training_observability import production_tracer_provider, manual_span
+        with production_tracer_provider(ENV if enabled else {}) as provider:
+            with manual_span('E1', tracer_provider=provider):
+                pass
+            provider.force_flush()
+            assert bool(tracing.handles) is enabled
+            if enabled:
+                assert provider is tracing.handles[0].tracer_provider
+                assert len(tracing.memory.get_finished_spans()) == 1
+            else:
+                assert not tracing.memory.get_finished_spans()
+>       assert provider._shutdown
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:53: AttributeError
+________________ test_helper_provider_export_and_shutdown[True] ________________
+
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726c46ff0e10>, handles=[<training_observability.setup.ObservabilityHandle object at 0x726c44533230>])
+enabled = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_helper_provider_export_and_shutdown(tracing, enabled):
+        from training_observability import production_tracer_provider, manual_span
+        with production_tracer_provider(ENV if enabled else {}) as provider:
+            with manual_span('E1', tracer_provider=provider):
+                pass
+            provider.force_flush()
+            assert bool(tracing.handles) is enabled
+            if enabled:
+                assert provider is tracing.handles[0].tracer_provider
+                assert len(tracing.memory.get_finished_spans()) == 1
+            else:
+                assert not tracing.memory.get_finished_spans()
+>       assert provider._shutdown
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:53: AttributeError
+______________ test_api_uses_shared_provider_and_closes_it[False] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b83d61a50>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_api_uses_shared_provider_0')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726baa7a5260>, handles=[])
+enabled = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_api_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_api.chat_runtime as runtime
+        import training_generation as generation
+        import training_ingestion.indexing as indexing
+        import training_llm as llm
+        import training_retrieval as retrieval
+        import qdrant_client
+        from google import genai
+        from training_generation.settings import GenerationSettings
+        env = tmp_path / 'empty.env'
+        env.write_text('')
+        monkeypatch.setattr(llm, 'read_settings', lambda path: {'CHAT_RERANKER_CALIBRATION': 'cal', **(ENV if enabled else {})})
+        settings = NS(gemini_api_key='test', retry=NS(), timeout_seconds=1)
+        monkeypatch.setattr(GenerationSettings, 'from_env', lambda path: settings)
+        monkeypatch.setattr(llm.ModelSettings, 'from_env', lambda path: NS(qdrant_url='http://localhost', qdrant_api_key=None))
+        monkeypatch.setattr(runtime, 'create_engine', Mock(return_value=Mock()))
+        monkeypatch.setattr(qdrant_client, 'QdrantClient', Mock(return_value=Mock()))
+        monkeypatch.setattr(llm, 'GeminiModels', Mock(return_value=Mock()))
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(indexing, 'IndexingPipeline', Mock(return_value=Mock()))
+        monkeypatch.setattr(indexing, 'QdrantIndex', Mock(return_value=Mock()))
+        monkeypatch.setattr(retrieval, 'LocalReranker', Mock())
+        service = Mock()
+        monkeypatch.setattr(generation, 'GenerationService', service)
+>       obj = runtime.ChatRuntime('postgresql://localhost/test', str(env))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/generation/tests/test_observability_t040.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+apps/api/src/training_api/chat_runtime.py:27: in __init__
+    api_settings = api_settings or ApiSettings(database_url=database_url)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:24: ValueError
+______________ test_api_uses_shared_provider_and_closes_it[True] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b83c04e60>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_api_uses_shared_provider_1')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b82b05e10>, handles=[])
+enabled = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_api_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_api.chat_runtime as runtime
+        import training_generation as generation
+        import training_ingestion.indexing as indexing
+        import training_llm as llm
+        import training_retrieval as retrieval
+        import qdrant_client
+        from google import genai
+        from training_generation.settings import GenerationSettings
+        env = tmp_path / 'empty.env'
+        env.write_text('')
+        monkeypatch.setattr(llm, 'read_settings', lambda path: {'CHAT_RERANKER_CALIBRATION': 'cal', **(ENV if enabled else {})})
+        settings = NS(gemini_api_key='test', retry=NS(), timeout_seconds=1)
+        monkeypatch.setattr(GenerationSettings, 'from_env', lambda path: settings)
+        monkeypatch.setattr(llm.ModelSettings, 'from_env', lambda path: NS(qdrant_url='http://localhost', qdrant_api_key=None))
+        monkeypatch.setattr(runtime, 'create_engine', Mock(return_value=Mock()))
+        monkeypatch.setattr(qdrant_client, 'QdrantClient', Mock(return_value=Mock()))
+        monkeypatch.setattr(llm, 'GeminiModels', Mock(return_value=Mock()))
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(indexing, 'IndexingPipeline', Mock(return_value=Mock()))
+        monkeypatch.setattr(indexing, 'QdrantIndex', Mock(return_value=Mock()))
+        monkeypatch.setattr(retrieval, 'LocalReranker', Mock())
+        service = Mock()
+        monkeypatch.setattr(generation, 'GenerationService', service)
+>       obj = runtime.ChatRuntime('postgresql://localhost/test', str(env))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/generation/tests/test_observability_t040.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+apps/api/src/training_api/chat_runtime.py:27: in __init__
+    api_settings = api_settings or ApiSettings(database_url=database_url)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:24: ValueError
+______________ test_cli_uses_shared_provider_and_closes_it[False] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b829019a0>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_cli_uses_shared_provider_0')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b83cfaa50>, handles=[])
+enabled = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_cli_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_generation.cli as cli
+        from google import genai
+        env = tmp_path / 'cli.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        monkeypatch.setattr(cli.GenerationSettings, 'from_env', lambda path: NS(max_items=20, gemini_api_key='test', retry=None, timeout_seconds=1))
+        monkeypatch.setattr(cli, 'create_lineage_engine', Mock(return_value=Mock()))
+        processor = Mock()
+        processor.index.settings.embedding_key = 'key'
+        monkeypatch.setattr(cli.IndexingPipeline, 'from_env', lambda path: processor)
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(cli, 'LocalReranker', lambda path: NS(manifest={}, manifest_sha256='hash'))
+        service = Mock()
+        monkeypatch.setattr(cli, 'GenerationService', service)
+        providers = []
+        class Pipeline:
+            def __init__(self, *args, **kwargs):
+                providers.append(kwargs['tracer_provider'])
+                self.last_execution = {}
+                self.reranker = args[4]
+            async def run(self, *args, **kwargs):
+                return NS(status=NS(value='ok'), model_dump_json=lambda: '{"status":"ok"}')
+        monkeypatch.setattr(cli, 'ChatPipeline', Pipeline)
+        assert cli.main(['--owner', 'owner', '--session', 'session', '--version', 'v', '--message', CONTENT,
+                         '--calibration', 'cal', '--env-file', str(env)]) == 0
+        provider = providers[0]
+        assert service.call_args.kwargs['tracer_provider'] is provider
+>       assert provider._shutdown
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:194: AttributeError
+----------------------------- Captured stdout call -----------------------------
+{"status":"ok"}
+______________ test_cli_uses_shared_provider_and_closes_it[True] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b82b6c910>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_cli_uses_shared_provider_1')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b83d62d50>, handles=[<training_observability.setup.ObservabilityHandle object at 0x726b82b83a80>])
+enabled = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_cli_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_generation.cli as cli
+        from google import genai
+        env = tmp_path / 'cli.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        monkeypatch.setattr(cli.GenerationSettings, 'from_env', lambda path: NS(max_items=20, gemini_api_key='test', retry=None, timeout_seconds=1))
+        monkeypatch.setattr(cli, 'create_lineage_engine', Mock(return_value=Mock()))
+        processor = Mock()
+        processor.index.settings.embedding_key = 'key'
+        monkeypatch.setattr(cli.IndexingPipeline, 'from_env', lambda path: processor)
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(cli, 'LocalReranker', lambda path: NS(manifest={}, manifest_sha256='hash'))
+        service = Mock()
+        monkeypatch.setattr(cli, 'GenerationService', service)
+        providers = []
+        class Pipeline:
+            def __init__(self, *args, **kwargs):
+                providers.append(kwargs['tracer_provider'])
+                self.last_execution = {}
+                self.reranker = args[4]
+            async def run(self, *args, **kwargs):
+                return NS(status=NS(value='ok'), model_dump_json=lambda: '{"status":"ok"}')
+        monkeypatch.setattr(cli, 'ChatPipeline', Pipeline)
+        assert cli.main(['--owner', 'owner', '--session', 'session', '--version', 'v', '--message', CONTENT,
+                         '--calibration', 'cal', '--env-file', str(env)]) == 0
+        provider = providers[0]
+        assert service.call_args.kwargs['tracer_provider'] is provider
+>       assert provider._shutdown
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:194: AttributeError
+----------------------------- Captured stdout call -----------------------------
+{"status":"ok"}
+_________________ test_worker_provider_lifecycle[False-False] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726baa7d43d0>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_worker_provider_lifecycle0')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b83c05400>, handles=[])
+enabled = False, fail = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    @pytest.mark.parametrize('fail', [False, True])
+    def test_worker_provider_lifecycle(monkeypatch, tmp_path, tracing, enabled, fail):
+        import training_worker.cli as cli
+        import training_worker.reconciliation as reconciliation
+        from training_observability import manual_span
+        env = tmp_path / 'worker.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        providers = []
+        class App:
+            owns_lineage_engine = True
+            lineage_engine = Mock()
+            @asynccontextmanager
+            async def open_async(self):
+                yield self
+            async def run_worker_async(self, **kwargs):
+                with manual_span('worker_ingestion', tracer_provider=providers[0]):
+                    pass
+                if fail:
+                    raise RuntimeError('worker test failure')
+        def create(settings, *, tracer_provider):
+            providers.append(tracer_provider)
+            return App()
+        async def recover(app):
+            pass
+        monkeypatch.setattr(cli, 'create_worker_app', create)
+        monkeypatch.setattr(reconciliation, 'recover_stalled_reconciliation', recover)
+        if fail:
+            with pytest.raises(RuntimeError):
+                asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+        else:
+            asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+>       assert providers[0]._shutdown
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:235: AttributeError
+__________________ test_worker_provider_lifecycle[False-True] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b82bd7a00>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_worker_provider_lifecycle1')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b8173c5f0>, handles=[<training_observability.setup.ObservabilityHandle object at 0x726b8172e9e0>])
+enabled = True, fail = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    @pytest.mark.parametrize('fail', [False, True])
+    def test_worker_provider_lifecycle(monkeypatch, tmp_path, tracing, enabled, fail):
+        import training_worker.cli as cli
+        import training_worker.reconciliation as reconciliation
+        from training_observability import manual_span
+        env = tmp_path / 'worker.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        providers = []
+        class App:
+            owns_lineage_engine = True
+            lineage_engine = Mock()
+            @asynccontextmanager
+            async def open_async(self):
+                yield self
+            async def run_worker_async(self, **kwargs):
+                with manual_span('worker_ingestion', tracer_provider=providers[0]):
+                    pass
+                if fail:
+                    raise RuntimeError('worker test failure')
+        def create(settings, *, tracer_provider):
+            providers.append(tracer_provider)
+            return App()
+        async def recover(app):
+            pass
+        monkeypatch.setattr(cli, 'create_worker_app', create)
+        monkeypatch.setattr(reconciliation, 'recover_stalled_reconciliation', recover)
+        if fail:
+            with pytest.raises(RuntimeError):
+                asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+        else:
+            asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+>       assert providers[0]._shutdown
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:235: AttributeError
+__________________ test_worker_provider_lifecycle[True-False] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b8180a090>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_worker_provider_lifecycle2')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b81713a10>, handles=[])
+enabled = False, fail = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    @pytest.mark.parametrize('fail', [False, True])
+    def test_worker_provider_lifecycle(monkeypatch, tmp_path, tracing, enabled, fail):
+        import training_worker.cli as cli
+        import training_worker.reconciliation as reconciliation
+        from training_observability import manual_span
+        env = tmp_path / 'worker.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        providers = []
+        class App:
+            owns_lineage_engine = True
+            lineage_engine = Mock()
+            @asynccontextmanager
+            async def open_async(self):
+                yield self
+            async def run_worker_async(self, **kwargs):
+                with manual_span('worker_ingestion', tracer_provider=providers[0]):
+                    pass
+                if fail:
+                    raise RuntimeError('worker test failure')
+        def create(settings, *, tracer_provider):
+            providers.append(tracer_provider)
+            return App()
+        async def recover(app):
+            pass
+        monkeypatch.setattr(cli, 'create_worker_app', create)
+        monkeypatch.setattr(reconciliation, 'recover_stalled_reconciliation', recover)
+        if fail:
+            with pytest.raises(RuntimeError):
+                asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+        else:
+            asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+>       assert providers[0]._shutdown
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:235: AttributeError
+__________________ test_worker_provider_lifecycle[True-True] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x726b81809850>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-8/test_worker_provider_lifecycle3')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x726b8176c130>, handles=[<training_observability.setup.ObservabilityHandle object at 0x726b81755370>])
+enabled = True, fail = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    @pytest.mark.parametrize('fail', [False, True])
+    def test_worker_provider_lifecycle(monkeypatch, tmp_path, tracing, enabled, fail):
+        import training_worker.cli as cli
+        import training_worker.reconciliation as reconciliation
+        from training_observability import manual_span
+        env = tmp_path / 'worker.env'
+        env.write_text('\n'.join(f'{k}={v}' for k, v in ENV.items()) if enabled else '')
+        for key in ENV:
+            monkeypatch.delenv(key, raising=False)
+        monkeypatch.delenv('LANGFUSE_BASE_URL', raising=False)
+        providers = []
+        class App:
+            owns_lineage_engine = True
+            lineage_engine = Mock()
+            @asynccontextmanager
+            async def open_async(self):
+                yield self
+            async def run_worker_async(self, **kwargs):
+                with manual_span('worker_ingestion', tracer_provider=providers[0]):
+                    pass
+                if fail:
+                    raise RuntimeError('worker test failure')
+        def create(settings, *, tracer_provider):
+            providers.append(tracer_provider)
+            return App()
+        async def recover(app):
+            pass
+        monkeypatch.setattr(cli, 'create_worker_app', create)
+        monkeypatch.setattr(reconciliation, 'recover_stalled_reconciliation', recover)
+        if fail:
+            with pytest.raises(RuntimeError):
+                asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+        else:
+            asyncio.run(cli.serve(NS(env_file=str(env)), once=True))
+>       assert providers[0]._shutdown
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TracerProvider' object has no attribute '_shutdown'. Did you mean: 'shutdown'?
+
+packages/generation/tests/test_observability_t040.py:235: AttributeError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-3e926f6b-9157-4bd2-a187-f9e7ac703760'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-1aef3e16-f592-4a1a-ab64-3ccb05914bc3'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-72311806-a030-473e-974b-3f8b1d2d679e'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED packages/generation/tests/test_observability_t040.py::test_helper_provider_export_and_shutdown[False]
+FAILED packages/generation/tests/test_observability_t040.py::test_helper_provider_export_and_shutdown[True]
+FAILED packages/generation/tests/test_observability_t040.py::test_api_uses_shared_provider_and_closes_it[False]
+FAILED packages/generation/tests/test_observability_t040.py::test_api_uses_shared_provider_and_closes_it[True]
+FAILED packages/generation/tests/test_observability_t040.py::test_cli_uses_shared_provider_and_closes_it[False]
+FAILED packages/generation/tests/test_observability_t040.py::test_cli_uses_shared_provider_and_closes_it[True]
+FAILED packages/generation/tests/test_observability_t040.py::test_worker_provider_lifecycle[False-False]
+FAILED packages/generation/tests/test_observability_t040.py::test_worker_provider_lifecycle[False-True]
+FAILED packages/generation/tests/test_observability_t040.py::test_worker_provider_lifecycle[True-False]
+FAILED packages/generation/tests/test_observability_t040.py::test_worker_provider_lifecycle[True-True]
+10 failed, 39 passed, 9 warnings in 7.46s

@@ -1,0 +1,161 @@
+COMPLEMENTO: correção exclusiva das asserções de lifecycle dos casos novos.
+Decisão local autorizada por msg_41d9ccd48e9b (coordenador indisponível; decidir e reportar).
+Spy em TracerProvider.shutdown executa método original; casos congelados intactos.
+Comando: uv run --no-sync pytest packages/generation/tests/test_observability_t040.py -q
+......FF.........                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_api_uses_shared_provider_and_closes_it[False] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fef53935950>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-9/test_api_uses_shared_provider_0')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x7fef5270c7c0>, handles=[], shutdowns=[])
+enabled = False
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_api_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_api.chat_runtime as runtime
+        import training_generation as generation
+        import training_ingestion.indexing as indexing
+        import training_llm as llm
+        import training_retrieval as retrieval
+        import qdrant_client
+        from google import genai
+        from training_generation.settings import GenerationSettings
+        env = tmp_path / 'empty.env'
+        env.write_text('')
+        monkeypatch.setattr(llm, 'read_settings', lambda path: {'CHAT_RERANKER_CALIBRATION': 'cal', **(ENV if enabled else {})})
+        settings = NS(gemini_api_key='test', retry=NS(), timeout_seconds=1)
+        monkeypatch.setattr(GenerationSettings, 'from_env', lambda path: settings)
+        monkeypatch.setattr(llm.ModelSettings, 'from_env', lambda path: NS(qdrant_url='http://localhost', qdrant_api_key=None))
+        monkeypatch.setattr(runtime, 'create_engine', Mock(return_value=Mock()))
+        monkeypatch.setattr(qdrant_client, 'QdrantClient', Mock(return_value=Mock()))
+        monkeypatch.setattr(llm, 'GeminiModels', Mock(return_value=Mock()))
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(indexing, 'IndexingPipeline', Mock(return_value=Mock()))
+        monkeypatch.setattr(indexing, 'QdrantIndex', Mock(return_value=Mock()))
+        monkeypatch.setattr(retrieval, 'LocalReranker', Mock())
+        service = Mock()
+        monkeypatch.setattr(generation, 'GenerationService', service)
+>       obj = runtime.ChatRuntime('postgresql://localhost/test', str(env))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/generation/tests/test_observability_t040.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+apps/api/src/training_api/chat_runtime.py:27: in __init__
+    api_settings = api_settings or ApiSettings(database_url=database_url)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:24: ValueError
+______________ test_api_uses_shared_provider_and_closes_it[True] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fef539be5d0>
+tmp_path = PosixPath('/tmp/pytest-of-caique-brito/pytest-9/test_api_uses_shared_provider_1')
+tracing = namespace(memory=<opentelemetry.sdk.trace.export.in_memory_span_exporter.InMemorySpanExporter object at 0x7fef53d3b790>, handles=[], shutdowns=[])
+enabled = True
+
+    @pytest.mark.parametrize('enabled', [False, True])
+    def test_api_uses_shared_provider_and_closes_it(monkeypatch, tmp_path, tracing, enabled):
+        import training_api.chat_runtime as runtime
+        import training_generation as generation
+        import training_ingestion.indexing as indexing
+        import training_llm as llm
+        import training_retrieval as retrieval
+        import qdrant_client
+        from google import genai
+        from training_generation.settings import GenerationSettings
+        env = tmp_path / 'empty.env'
+        env.write_text('')
+        monkeypatch.setattr(llm, 'read_settings', lambda path: {'CHAT_RERANKER_CALIBRATION': 'cal', **(ENV if enabled else {})})
+        settings = NS(gemini_api_key='test', retry=NS(), timeout_seconds=1)
+        monkeypatch.setattr(GenerationSettings, 'from_env', lambda path: settings)
+        monkeypatch.setattr(llm.ModelSettings, 'from_env', lambda path: NS(qdrant_url='http://localhost', qdrant_api_key=None))
+        monkeypatch.setattr(runtime, 'create_engine', Mock(return_value=Mock()))
+        monkeypatch.setattr(qdrant_client, 'QdrantClient', Mock(return_value=Mock()))
+        monkeypatch.setattr(llm, 'GeminiModels', Mock(return_value=Mock()))
+        monkeypatch.setattr(genai, 'Client', Mock(return_value=Mock()))
+        monkeypatch.setattr('training_llm.retry.client_http_options', lambda *args: None)
+        monkeypatch.setattr(indexing, 'IndexingPipeline', Mock(return_value=Mock()))
+        monkeypatch.setattr(indexing, 'QdrantIndex', Mock(return_value=Mock()))
+        monkeypatch.setattr(retrieval, 'LocalReranker', Mock())
+        service = Mock()
+        monkeypatch.setattr(generation, 'GenerationService', service)
+>       obj = runtime.ChatRuntime('postgresql://localhost/test', str(env))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/generation/tests/test_observability_t040.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+apps/api/src/training_api/chat_runtime.py:27: in __init__
+    api_settings = api_settings or ApiSettings(database_url=database_url)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:4: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def attempt_secret():
+        value = os.environ.get('API_ATTEMPT_KEY_SECRET', '')
+        if not value.strip():
+>           raise ValueError('Defina API_ATTEMPT_KEY_SECRET')
+E           ValueError: Defina API_ATTEMPT_KEY_SECRET
+
+apps/api/src/training_api/config.py:24: ValueError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175/test_backup_gera_manifesto_e_r0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175/test_backup_gera_manifesto_e_r0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175/test_backup_gera_manifesto_e_r0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175/test_backup_gera_manifesto_e_r0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-f957c74d-1630-4281-857c-01197dcb7175'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-eedee361-969c-4f2b-9213-fdcc586646d1'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9/test_jornada_completa_producao0/backups
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9/test_jornada_completa_producao0/backups'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9/test_jornada_completa_producao0
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9/test_jornada_completa_producao0'
+    warnings.warn(
+
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123
+  /home/caique-brito/Documentos/Caique/Training System/.venv/lib/python3.13/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9
+  <class 'OSError'>: [Errno 39] Directory not empty: '/tmp/pytest-of-caique-brito/garbage-a25f6e65-4781-4b64-9542-09f61da232a9'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED packages/generation/tests/test_observability_t040.py::test_api_uses_shared_provider_and_closes_it[False]
+FAILED packages/generation/tests/test_observability_t040.py::test_api_uses_shared_provider_and_closes_it[True]
+2 failed, 15 passed, 9 warnings in 5.60s

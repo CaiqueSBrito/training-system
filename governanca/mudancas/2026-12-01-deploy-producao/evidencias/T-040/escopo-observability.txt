@@ -1,0 +1,27 @@
+T-040 — autorização pontual de escopo (2026-12-02)
+Coordenador msg_080af2818ca2, por delegação: autorizado helper único em
+packages/observability para provider opcional, sem alterar configure_observability;
+revisão google necessária para esse escopo. Preservar GoogleADKInstrumentor.
+
+Inspeção: Bloqueado para implementar exportação com a configuração atual.
+packages/observability/tests/test_spans_e_adk.py, teste
+ test_instrumentacao_adk_real_emite_spans_hierarquia_atributos_e_desinstrumenta:
+verifica que invocation.attributes['input.value'] contém o pedido completo e
+invocation.attributes['output.value'] contém o conteúdo gerado.
+O instrumentor instalado usa TraceConfig() por padrão, sem mascaramento.
+DEP-OBS-001 proíbe conteúdo de documento, prompt completo e segredo nos atributos.
+ADR-0005 exige spans ADK, mas registra mascaramento de produção ainda em aberto.
+Não foram alterados casos congelados nem produto; focal ainda Não executado.
+Proposta para decisão: preservar instrumentação e adicionar configuração explícita
+TraceConfig(hide_inputs=True, hide_outputs=True) no ponto único de instrumentação,
+com teste novo de ausência de conteúdo nos atributos exportados.
+
+Atualização — autorizado msg_1257225bf7d5:
+parâmetro opcional TraceConfig em configure_observability/instrument_google_adk,
+padrão inalterado; helper de produção com hide_inputs=True e hide_outputs=True.
+Casos novos escritos em packages/generation/tests/test_observability_t040.py
+antes da implementação. Instrumentação ADK preservada.
+Decisão de ativação: sem ambas as credenciais (mesmo com HOST padrão no .env),
+modo local sem exportador; com uma das credenciais, validação completa obrigatória.
+O worker exporta o span da tarefa no processo pai; o subprocesso limitado de
+parsing/ingestão não instala SDK/exportador extra nem recebe conteúdo nos atributos.

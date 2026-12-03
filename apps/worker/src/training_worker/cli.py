@@ -3,20 +3,24 @@ import argparse
 import asyncio
 import logging
 
+from training_llm import read_settings
+from training_observability import production_tracer_provider
+
 from .app import create_worker_app
 from .config import WorkerSettings
 
 
 async def serve(settings, *, once=False):
-    app = create_worker_app(settings)
-    try:
-        async with app.open_async():
-            from .reconciliation import recover_stalled_reconciliation
-            await recover_stalled_reconciliation(app)
-            await app.run_worker_async(wait=not once)
-    finally:
-        if app.owns_lineage_engine:
-            app.lineage_engine.dispose()
+    with production_tracer_provider(read_settings(settings.env_file)) as provider:
+        app = create_worker_app(settings, tracer_provider=provider)
+        try:
+            async with app.open_async():
+                from .reconciliation import recover_stalled_reconciliation
+                await recover_stalled_reconciliation(app)
+                await app.run_worker_async(wait=not once)
+        finally:
+            if app.owns_lineage_engine:
+                app.lineage_engine.dispose()
 
 
 def main(argv=None):

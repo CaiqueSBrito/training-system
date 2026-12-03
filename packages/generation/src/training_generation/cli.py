@@ -5,7 +5,9 @@ import json
 import logging
 import os
 import sys
-from opentelemetry.sdk.trace import TracerProvider
+from contextlib import ExitStack
+from training_observability import production_tracer_provider
+from training_llm import read_settings
 from training_lineage import create_lineage_engine
 from training_ingestion.indexing import IndexingPipeline
 from training_retrieval import LocalReranker
@@ -54,6 +56,7 @@ def main(argv=None):
     if args.evaluation_capture and os.path.lexists(args.evaluation_capture):
         return _fail('Caminho de captura já existe ou é link; escolha um arquivo novo.')
     engine=None;processor=None;provider=None
+    resources=ExitStack()
     try:
         settings=GenerationSettings.from_env(args.env_file)
         if args.count>settings.max_items: arguments.error('count excede CHAT_MAX_ITEMS')
@@ -67,7 +70,7 @@ def main(argv=None):
         processor.model_client.client=genai.Client(api_key=settings.gemini_api_key,
             http_options=client_http_options(settings.retry,settings.timeout_seconds))
         admission=RequestAdmission(args.request_interval,args.max_model_calls)
-        provider=TracerProvider()
+        provider=resources.enter_context(production_tracer_provider(read_settings(args.env_file)))
         generation=GenerationService(settings,tracer_provider=provider)
         def progress(record):
             print(json.dumps(record,ensure_ascii=False),file=sys.stderr,flush=True)
@@ -94,7 +97,7 @@ def main(argv=None):
         # Exceções de SDK/SQL não são diagnósticos seguros para stderr.
         return _fail('Configuração ou infraestrutura indisponível.')
     finally:
-        for close in ((provider.shutdown,) if provider is not None else ())+(
+        for close in (resources.close,)+(
                 (processor.index.client.close,processor.model_client.client.close) if processor is not None else ())+(
                 (engine.dispose,) if engine is not None else ()):
             try: close()

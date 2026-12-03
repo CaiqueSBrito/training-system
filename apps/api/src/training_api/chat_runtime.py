@@ -1,7 +1,7 @@
 """Composição dos componentes reais do chat; recursos pertencem ao lifespan."""
 from contextlib import ExitStack
 
-from opentelemetry.sdk.trace import TracerProvider
+from training_observability import production_tracer_provider
 from sqlalchemy import create_engine
 
 
@@ -41,8 +41,7 @@ class ChatRuntime:
                 http_options=client_http_options(settings.retry,settings.timeout_seconds))
             self.resources.callback(model_client.client.close)
             self.processor = IndexingPipeline(model_client, QdrantIndex(client, model_settings))
-            self.provider = TracerProvider()  # local: nenhum exportador Langfuse
-            self.resources.callback(self.provider.shutdown)
+            self.provider = self.resources.enter_context(production_tracer_provider(values))
             self.generation = GenerationService(settings, tracer_provider=self.provider)
             self.reranker = LocalReranker(calibration)
         except BaseException:

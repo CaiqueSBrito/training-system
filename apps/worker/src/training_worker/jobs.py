@@ -109,11 +109,21 @@ def classificar_falha(exc: Exception) -> ClassificacaoFalha:
     return _failure('internal')
 
 
-def register_jobs(app, engine, settings):
+def register_jobs(app, engine, settings, *, tracer_provider=None):
     @app.task(name=TAREFA_INGESTAO, queue=FILA_INGESTAO, pass_context=True, retry=TentativasIngestao())
     def ingerir_pedido(context, *, request_id: str):
         try:
-            return execute_request(context, request_id=request_id)
+            # Nenhum texto, nome de arquivo, credencial ou exceção bruta no span.
+            from opentelemetry import trace
+            tracer = (tracer_provider or trace.get_tracer_provider()).get_tracer('training_worker')
+            with tracer.start_as_current_span('worker_ingestion',
+                    attributes={'training.job.id': context.job.id, 'training.job.attempt': context.job.attempts},
+                    record_exception=False, set_status_on_exception=False) as span:
+                try:
+                    return execute_request(context, request_id=request_id)
+                except Exception:
+                    span.set_attribute('training.job.failed', True)
+                    raise
         except IngestaoTransitoria:
             raise
         except Exception as exc:

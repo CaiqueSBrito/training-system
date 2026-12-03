@@ -9,7 +9,7 @@ from .config import WorkerSettings
 WORKER_REVISION = '0008'
 
 
-def create_worker_app(settings: WorkerSettings, *, engine=None):
+def create_worker_app(settings: WorkerSettings, *, engine=None, tracer_provider=None):
     owned = engine is None
     if owned:
         engine = create_engine(settings.database_url, hide_parameters=True, pool_pre_ping=True,
@@ -24,7 +24,7 @@ def create_worker_app(settings: WorkerSettings, *, engine=None):
         from .temporary import prepare_tmpdir
         prepare_tmpdir(settings.tmpdir)
         from .jobs import register_jobs
-        register_jobs(app, engine, settings)
+        register_jobs(app, engine, settings, tracer_provider=tracer_provider)
         # O criador do engine injetado mantém sua propriedade; CLI fecha só o próprio.
         app.lineage_engine = engine
         app.owns_lineage_engine = owned

@@ -1,5 +1,6 @@
 """Observabilidade do Training System (OpenTelemetry, Langfuse e Google ADK)."""
 
+from training_observability.production import production_tracer_provider
 from training_observability.config import (
     ObservabilityConfig,
     ObservabilityConfigError,
@@ -24,6 +25,7 @@ from training_observability.spans import (
 )
 
 __all__ = [
+    "production_tracer_provider",
     "FaultTolerantSpanExporter",
     "ObservabilityConfig",
     "ObservabilityConfigError",
