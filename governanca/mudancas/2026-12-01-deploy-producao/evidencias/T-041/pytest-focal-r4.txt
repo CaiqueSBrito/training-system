@@ -1,0 +1,16 @@
+# SHA256 infra/tests/test_dep_obs_langfuse.py: 641acfa27c1352bd50d6d31dce1374b184800338d5877373b7c8f3bca87ea7af
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/caique-brito/Documentos/Caique/Training System/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/caique-brito/Documentos/Caique/Training System
+configfile: pyproject.toml
+plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
+collecting ... collected 5 items
+
+infra/tests/test_dep_obs_langfuse.py::test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_args PASSED [ 20%]
+infra/tests/test_dep_obs_langfuse.py::test_falha_de_canario_nao_expoe_valor_nem_saida_bruta PASSED [ 40%]
+infra/tests/test_dep_obs_langfuse.py::test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web PASSED [ 60%]
+infra/tests/test_dep_obs_langfuse.py::test_limites_memoria_e_node_options_langfuse_coerentes_com_medido_e_adr0019 PASSED [ 80%]
+infra/tests/test_dep_obs_langfuse.py::test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativamente PASSED [100%]
+
+============================== 5 passed in 40.70s ==============================

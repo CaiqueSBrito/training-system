@@ -161,7 +161,7 @@ Medições obtidas via `docker stats --no-stream` (amostragem a cada 2 s) nas pr
 - **R1** (`evidencias/T-035/r1-docker-stats.jsonl`): subida, ingestão até `pronto` e chat SSE até E4 (interrompido por HTTP `503` externo do Gemini).
 - **R2** (`evidencias/T-035/r2-docker-stats.jsonl`, commit `89bea71`): subida e tentativa de ingestão (interrompida em ~5,5 s por `erro_interno` no `worker`).
 - **R3** (`evidencias/T-035/r3-docker-stats.jsonl`, commit `393f536`): jornada de aplicação completa até chat SSE E1–E12 (`status='ok'`, reranker BGE em E7) e linhagem; interrompida no backup pela validação de `@` na coleção do Qdrant.
-- **R4 — jornada completa aprovada** (`evidencias/T-035/docker-stats.jsonl`, commit `003855a`, 177 amostras cobrindo pilha A e pilha B): jornada completa pelo Caddy, ingestão, chat SSE E1–E12 (`status='ok'`), linhagem, backup cifrado `age`, auditoria e restauração em pilha nova com verificação pós-restauração.
+- **R4 — jornada completa aprovada** (`evidencias/T-035/docker-stats.jsonl`, commit `003855a`, 177 observações de contêineres em 33 instantes distintos cobrindo pilha A e pilha B): jornada completa pelo Caddy, ingestão, chat SSE E1–E12 (`status='ok'`), linhagem, backup cifrado `age`, auditoria e restauração em pilha nova com verificação pós-restauração.
 
 | Serviço | Pico R3 (pilha A) | Pico R4 (pilha A + restauração pilha B) | Limite (`compose.prod.yaml`) | Maior % do limite (R1–R4) |
 | --- | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ Medições obtidas via `docker stats --no-stream` (amostragem a cada 2 s) nas pr
 | `app-postgres` | `69.02 MiB` | `70.37 MiB` | `2 GiB` | `3.44%` |
 | `qdrant` (incl. restauração de snapshot) | `98.64 MiB` | `254.9 MiB` | `2 GiB` | `12.45%` |
 
-Todos os serviços permaneceram bem abaixo do limite de alerta de 85% do `mem_limit` definido na ADR-0019 — inclusive a `api` com o reranker BGE carregado em E7 (`58.75%` de `4 GiB`) e o `qdrant` durante o upload de snapshot na restauração (`12.45%` de `2 GiB`). A soma dos picos da R4 foi de ~`2.91 GiB` (pior caso composto R1–R4: ~`3.67 GiB`) frente aos `16 GiB` da VM mínima.
+Todos os serviços permaneceram bem abaixo do limite de alerta de 85% do `mem_limit` definido na ADR-0019 — inclusive a `api` com o reranker BGE carregado em E7 (`58.75%` de `4 GiB`) e o `qdrant` durante o upload de snapshot na restauração (`12.45%` de `2 GiB`). A soma dos máximos por serviço na R4 foi de ~`2.91 GiB` (combinação dos maiores picos R1–R4: ~`3.67 GiB`; trata-se da soma de máximos individuais, não de pico simultâneo nem de toda a memória do host) frente aos `16 GiB` da VM mínima.
 
 ---
 
@@ -270,16 +270,36 @@ O timer dispara diariamente às `03:30:00 UTC` (`Persistent=true`, `RandomizedDe
 
 ### 7.4 Restauração em pilha nova ou volumes limpos
 
-O script `/opt/training-system/infra/backup/restaurar-host.sh` exige confirmação explícita (`CONFIRM_WIPE_VOLUMES=SIM`) e o caminho no host da chave privada `age` (`BACKUP_AGE_IDENTITY_FILE`, trazida temporariamente pelo humano):
+O contêiner `backup` executa com **`USER 70:70`** (sem `root`) e o script `/opt/training-system/infra/backup/restaurar-host.sh` monta `BACKUP_AGE_IDENTITY_FILE` como `:ro`, preservando dono e permissões do host. Uma cópia `0600` pertencente ao operador ou a `root` **não pode ser lida pelo UID 70** (falha com `permission denied` após a remoção dos volumes). Portanto, siga rigorosamente a ordem abaixo:
 
-```bash
-cd /opt/training-system
-CONFIRM_WIPE_VOLUMES=SIM \
-BACKUP_AGE_IDENTITY_FILE=/tmp/backup-age.key \
-/opt/training-system/infra/backup/restaurar-host.sh <AAAAMMDDTHHMMSSZ>
-```
-
-> Em testes locais que usam a etiqueta `t033-local-test` (fora de SHA-1 de 40 caracteres), é necessário acrescentar `ALLOW_LOCAL_TEST_IMAGE_TAG=1`. Ao final da restauração, remova `/tmp/backup-age.key` da VM (`shred -u /tmp/backup-age.key` ou `rm -f`).
+1. **Instale temporariamente a chave privada com dono `70:70` e modo `0400`** (nunca legível por grupo ou outros; mantenha a custódia permanente fora da VM):
+   ```bash
+   sudo install -d -o 70 -g 70 -m 0700 /run/training-restore
+   sudo install -o 70 -g 70 -m 0400 <caminho_temporario_transferido>/backup-age.key /run/training-restore/backup-age.key
+   rm -f <caminho_temporario_transferido>/backup-age.key
+   ```
+2. **Execute a pré-checagem não destrutiva pelo mesmo UID `70:70`** antes de derrubar a pilha ou apagar volumes, confirmando que o contêiner `backup` consegue ler a chave e decifrar o backup alvo:
+   ```bash
+   cd /opt/training-system
+   docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production \
+     --profile ops run --rm --no-deps --entrypoint sh \
+     -v /run/training-restore/backup-age.key:/run/secrets/backup-age.key:ro \
+     backup -c 'age -d -i /run/secrets/backup-age.key "/backup/<AAAAMMDDTHHMMSSZ>/app-postgres.dump.age" >/dev/null'
+   ```
+   Só prossiga se o comando acima terminar com código `0`.
+3. **Execute a restauração** passando confirmação explícita (`CONFIRM_WIPE_VOLUMES=SIM`) e a chave preparada:
+   ```bash
+   cd /opt/training-system
+   CONFIRM_WIPE_VOLUMES=SIM \
+   BACKUP_AGE_IDENTITY_FILE=/run/training-restore/backup-age.key \
+   /opt/training-system/infra/backup/restaurar-host.sh <AAAAMMDDTHHMMSSZ>
+   ```
+   > Em testes locais que usam a etiqueta `t033-local-test` (fora de SHA-1 de 40 caracteres), é necessário acrescentar `ALLOW_LOCAL_TEST_IMAGE_TAG=1`.
+4. **Remova imediatamente a cópia temporária da chave privada da VM** (mesmo em caso de erro):
+   ```bash
+   sudo shred -u /run/training-restore/backup-age.key 2>/dev/null || sudo rm -f /run/training-restore/backup-age.key
+   sudo rmdir /run/training-restore
+   ```
 
 Etapas executadas automaticamente por `restaurar-host.sh`:
 
@@ -304,11 +324,15 @@ Medição real obtida na prova completa R4 da T-035 em 2026-12-02 (commit `00385
 | Subida de `app-postgres` + `qdrant` até `healthy` | `5.03 s` |
 | Restauração cifrada (`restaurar.sh`: SHA-256 + decifra `age` + snapshot Qdrant + `pg_restore`) | `0.38 s` |
 | Migração e conferência de privilégios (`migrate` / `migrar.py`) | `0.80 s` |
-| Subida de `api`, `worker`, `web` e `caddy` até `caddy` `healthy` (após `restaurar.sh`) | `18.04 s` |
-| **RTO total medido (início de `app-postgres`/`qdrant` → `caddy` `healthy` atendendo login, `/api/documents` e `/api/lineage/turns/{id}`)** | **`24.26 s`** |
+| Subida de `api`, `worker`, `web` e `caddy` após término do `restaurar.sh` até healthcheck do `caddy` (`:2019/config/`) | `18.04 s` |
+| **Total cronometrado (`app-postgres`/`qdrant` `start` → healthcheck do `caddy` `healthy`)** | **`24.26 s`** |
 
-- O backup cifrado `age` na pilha de origem (`backup.sh`, parando e religando o `worker`) durou `0.34 s` para a mesma massa de prova.
-- **Nota operacional**: em produção, o tempo fixo de orquestração e saúde da pilha é da ordem de ~`24 s`, ao qual se soma o tempo proporcional ao volume real de dados do Postgres e dos snapshots do Qdrant (download do backup externo, decifra `age`, upload de snapshots e `pg_restore`). Reavalie o RTO periodicamente em ensaios de restauração conforme o banco crescer (seção 10).
+**Limites da medição (o que entra e o que não entra):**
+
+- **Entra nos `24.26 s`**: subida de `app-postgres` e `qdrant` em volumes limpos, execução completa de `restaurar.sh`, `migrate` e subida de `api`, `worker`, `web` e `caddy` até o healthcheck administrativo do Caddy (`:2019/config/`) reportar `healthy`.
+- **Não entra nos `24.26 s`**: parada/remoção da pilha anterior (`restaurar-host.sh`), download do backup do armazenamento externo, transferência/instalação temporária da chave privada `age`, execução das consultas pós-restauração (login, `/api/documents` e `/api/lineage/turns/{id}`, executadas e aprovadas pelo teste imediatamente após o Caddy ficar saudável) nem o tempo de uma massa representativa de produção.
+- **Tempo do backup (`0.34 s`)**: refere-se apenas à execução do contêiner `backup` (`start` → `die` de `backup.sh`) na pilha de origem para a mesma massa de prova, excluindo a parada e o religamento do `worker`.
+- **Não trate `24.26 s` como custo fixo garantido em produção**: reavalie o RTO periodicamente em ensaios completos com massa representativa conforme o banco e os snapshots do Qdrant crescerem (seção 10).
 
 ---
 
@@ -316,13 +340,12 @@ Medição real obtida na prova completa R4 da T-035 em 2026-12-02 (commit `00385
 
 ### 8.1 Senhas dos papéis do Postgres (`APP_POSTGRES_APP_PASSWORD`, `APP_POSTGRES_MIGRATOR_PASSWORD`, `APP_POSTGRES_BACKUP_PASSWORD`)
 
-1. Altere a senha do papel no Postgres conectado como `APP_POSTGRES_ADMIN_USER`:
+1. Altere a senha do papel conectado como administrador **dentro do contêiner `app-postgres`** (usando aspas simples para que `$POSTGRES_USER`, `$POSTGRES_PASSWORD` e a variável do papel expandam no contêiner, sem depender de variáveis no shell do host e sem expor a nova senha em `argv` ou no histórico do shell):
    ```bash
    docker compose -f infra/compose.prod.yaml --env-file /etc/training-system/.env.production exec app-postgres \
-     psql -U "$APP_POSTGRES_ADMIN_USER" -d postgres \
-     -c "ALTER ROLE training_app PASSWORD '<nova_senha>';"
+     sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec psql -U "$POSTGRES_USER" -d postgres -c "\\password $APP_POSTGRES_APP_USER"'
    ```
-   (Para migração ou backup, substitua `training_app` pelo valor de `APP_POSTGRES_MIGRATOR_USER` ou `APP_POSTGRES_BACKUP_USER`.)
+   O `psql` solicitará a nova senha de forma interativa (sem eco), calculando o hash SCRAM-SHA-256 localmente e aplicando o `ALTER ROLE` no servidor sem expor a senha em `argv` nem no histórico do shell. Para rotacionar o papel de migração ou o de backup, substitua `$APP_POSTGRES_APP_USER` por `$APP_POSTGRES_MIGRATOR_USER` ou `$APP_POSTGRES_BACKUP_USER`.
 2. Atualize a variável correspondente em `/etc/training-system/.env.production`.
 3. Recrie os serviços que usam a credencial rotacionada:
    ```bash

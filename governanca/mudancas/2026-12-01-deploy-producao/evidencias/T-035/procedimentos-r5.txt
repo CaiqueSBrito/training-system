@@ -1,0 +1,130 @@
+=== Prova focal dos procedimentos corrigidos do runbook (T-035 R5) ===
+Data: 2026-12-03T09:44:12-03:00
+Commit: 47e52af
+Projetos descartáveis: ts-t035-r5-src-16611 (origem) e ts-t035-r5-dst-16611 (destino)
+
+--- Preparação: subir app-postgres, qdrant e migrate na pilha A ---
+ Volume ts-t035-r5-src-16611_qdrant_data Creating 
+ Volume ts-t035-r5-src-16611_qdrant_data Creating 
+ Volume ts-t035-r5-src-16611_qdrant_snapshots Creating 
+ Volume ts-t035-r5-src-16611_qdrant_snapshots Creating 
+ Network ts-t035-r5-src-16611_backend Creating 
+ Network ts-t035-r5-src-16611_backend Creating 
+ Volume ts-t035-r5-src-16611_app_postgres_data Creating 
+ Volume ts-t035-r5-src-16611_app_postgres_data Creating 
+ Volume ts-t035-r5-src-16611_qdrant_data Created 
+ Volume ts-t035-r5-src-16611_qdrant_data Created 
+ Volume ts-t035-r5-src-16611_qdrant_snapshots Created 
+ Volume ts-t035-r5-src-16611_qdrant_snapshots Created 
+ Volume ts-t035-r5-src-16611_app_postgres_data Created 
+ Volume ts-t035-r5-src-16611_app_postgres_data Created 
+ Network ts-t035-r5-src-16611_backend Created 
+ Network ts-t035-r5-src-16611_backend Created 
+ Container ts-t035-r5-src-16611-qdrant-1 Creating 
+ Container ts-t035-r5-src-16611-app-postgres-1 Creating 
+ Container ts-t035-r5-src-16611-qdrant-1 Created 
+ Container ts-t035-r5-src-16611-app-postgres-1 Created 
+ Container ts-t035-r5-src-16611-qdrant-1 Starting 
+ Container ts-t035-r5-src-16611-app-postgres-1 Starting 
+ Container ts-t035-r5-src-16611-qdrant-1 Started 
+ Container ts-t035-r5-src-16611-app-postgres-1 Started 
+ Container ts-t035-r5-src-16611-app-postgres-1 Waiting 
+ Container ts-t035-r5-src-16611-qdrant-1 Waiting 
+ Container ts-t035-r5-src-16611-qdrant-1 Healthy 
+ Container ts-t035-r5-src-16611-app-postgres-1 Healthy 
+ Container ts-t035-r5-src-16611-app-postgres-1 Running 
+ Container ts-t035-r5-src-16611-app-postgres-1 Waiting 
+ Container ts-t035-r5-src-16611-app-postgres-1 Healthy 
+ Container ts-t035-r5-src-16611-migrate-run-185c9f234864 Creating 
+ Container ts-t035-r5-src-16611-migrate-run-185c9f234864 Created 
+migrate OK: alembic=0008, grants verificados para papel de execução
+migrate exit=0
+ Container ts-t035-r5-src-16611-backup-run-be312a3bfb84 Creating 
+ Container ts-t035-r5-src-16611-backup-run-be312a3bfb84 Created 
+Coleção Qdrant criada: gemini-embedding-2@3072@fmt-v1
+ Container ts-t035-r5-src-16611-app-postgres-1 Running 
+ Container ts-t035-r5-src-16611-qdrant-1 Running 
+ Container ts-t035-r5-src-16611-app-postgres-1 Waiting 
+ Container ts-t035-r5-src-16611-qdrant-1 Waiting 
+ Container ts-t035-r5-src-16611-app-postgres-1 Healthy 
+ Container ts-t035-r5-src-16611-qdrant-1 Healthy 
+ Container ts-t035-r5-src-16611-backup-run-30c224803b9f Creating 
+ Container ts-t035-r5-src-16611-backup-run-30c224803b9f Created 
+backup OK: /backup/20261203T124421Z (alembic=0008, qdrant=1.20.2, encryption=age)
+Backup cifrado gerado: 20261203T124421Z
+
+==================================================================
+PROCEDIMENTO 1 (R1): Chave privada age 0400 dono 70:70 + pré-checagem + restauração por arquivo montado
+==================================================================
+[1A] Controle negativo: chave 0600 pertencente ao operador (600 1000:1000) montada :ro no contêiner backup (UID 70):
+exit=1
+ Container ts-t035-r5-src-16611-backup-run-6a0424ad8ed2 Creating 
+ Container ts-t035-r5-src-16611-backup-run-6a0424ad8ed2 Created 
+age: error: reading "/run/secrets/backup-age.key": failed to open file: open /run/secrets/backup-age.key: permission denied
+age: report unexpected or unhelpful errors at https://filippo.io/age/report
+
+[1B] Chave instalada com dono 70:70 e modo 0400 (sem permissão para grupo/outros):
+dir:  700 70:70
+file: 400 70:70
+[1C] Pré-checagem de leitura e decifragem pelo UID 70 (antes de qualquer operação destrutiva):
+ Container ts-t035-r5-src-16611-backup-run-088a724d660a Creating 
+ Container ts-t035-r5-src-16611-backup-run-088a724d660a Created 
+PREFLIGHT_OK: UID 70 leu e decifrou app-postgres.dump.age
+[1D] Restauração na pilha B limpa via BACKUP_AGE_IDENTITY_FILE=/run/secrets/backup-age.key (:ro):
+ Network ts-t035-r5-dst-16611_backend Creating 
+ Network ts-t035-r5-dst-16611_backend Creating 
+ Volume ts-t035-r5-dst-16611_qdrant_snapshots Creating 
+ Volume ts-t035-r5-dst-16611_qdrant_snapshots Creating 
+ Volume ts-t035-r5-dst-16611_qdrant_data Creating 
+ Volume ts-t035-r5-dst-16611_qdrant_data Creating 
+ Volume ts-t035-r5-dst-16611_app_postgres_data Creating 
+ Volume ts-t035-r5-dst-16611_app_postgres_data Creating 
+ Volume ts-t035-r5-dst-16611_qdrant_snapshots Created 
+ Volume ts-t035-r5-dst-16611_qdrant_snapshots Created 
+ Volume ts-t035-r5-dst-16611_qdrant_data Created 
+ Volume ts-t035-r5-dst-16611_qdrant_data Created 
+ Volume ts-t035-r5-dst-16611_app_postgres_data Created 
+ Volume ts-t035-r5-dst-16611_app_postgres_data Created 
+ Network ts-t035-r5-dst-16611_backend Created 
+ Network ts-t035-r5-dst-16611_backend Created 
+ Container ts-t035-r5-dst-16611-qdrant-1 Creating 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Creating 
+ Container ts-t035-r5-dst-16611-qdrant-1 Created 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Created 
+ Container ts-t035-r5-dst-16611-qdrant-1 Starting 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Starting 
+ Container ts-t035-r5-dst-16611-qdrant-1 Started 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Started 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Waiting 
+ Container ts-t035-r5-dst-16611-qdrant-1 Waiting 
+ Container ts-t035-r5-dst-16611-qdrant-1 Healthy 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Healthy 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Running 
+ Container ts-t035-r5-dst-16611-qdrant-1 Running 
+ Container ts-t035-r5-dst-16611-qdrant-1 Waiting 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Waiting 
+ Container ts-t035-r5-dst-16611-qdrant-1 Healthy 
+ Container ts-t035-r5-dst-16611-app-postgres-1 Healthy 
+ Container ts-t035-r5-dst-16611-backup-run-0ba0d6a8f733 Creating 
+ Container ts-t035-r5-dst-16611-backup-run-0ba0d6a8f733 Created 
+restauracao OK: /backup/20261203T124421Z (qdrant=1.20.2)
+restaurar.sh exit=0
+ Container ts-t035-r5-dst-16611-backup-run-4afbb1e90094 Creating 
+ Container ts-t035-r5-dst-16611-backup-run-4afbb1e90094 Created 
+Pilha B alembic_version restaurada: 0008
+Pilha B coleções Qdrant restauradas: gemini-embedding-2@3072@fmt-v1
+
+==================================================================
+PROCEDIMENTO 2 (R2): Rotação de senha do Postgres sem variável no host e sem senha em argv
+==================================================================
+[2A] Verificação no shell do host: APP_POSTGRES_ADMIN_USER=<unset>, APP_POSTGRES_APP_USER=<unset>
+[2B] Executando rotação interativa via \password dentro de app-postgres (sem senha em argv):
+psql \password exit=0
+Enter new password for user "custom_app_r5": 
+Enter it again:
+[2C] Teste de autenticação com senha antiga (esperado falhar):
+old_pw_exit=2 (psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "custom_app_r5")
+[2D] Teste de autenticação com senha nova (esperado sucesso):
+new_pw_exit=0 current_user=custom_app_r5
+
+=== RESULTADO FINAL: ambos os procedimentos (R1 e R2) PASSARAM em pilha descartável ===

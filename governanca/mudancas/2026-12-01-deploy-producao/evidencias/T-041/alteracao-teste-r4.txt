@@ -1,0 +1,134 @@
+# Alteração em infra/tests/test_dep_obs_langfuse.py (T-041 R4 — ressalva P3 A1 da reavaliação Anthropic)
+# Despacho: ctx_1d06f60c79d0 (task_d4cf8305f357)
+
+SHA256_ANTIGO=c1a8c3d659018384cb8ea6978ff77e0b1c507c6bd50505ad3b783a6c5b6cf4f8
+SHA256_NOVO=641acfa27c1352bd50d6d31dce1374b184800338d5877373b7c8f3bca87ea7af
+
+diff --git a/infra/tests/test_dep_obs_langfuse.py b/infra/tests/test_dep_obs_langfuse.py
+index 1d86b22..0a83d13 100644
+--- a/infra/tests/test_dep_obs_langfuse.py
++++ b/infra/tests/test_dep_obs_langfuse.py
+@@ -98,6 +98,21 @@ def _sanitize_diagnostic(text: str, secrets_to_redact: Iterable[str] = ()) -> st
+     return sanitized
+ 
+ 
++def _assert_no_canary_leak(
++    text: str,
++    canary_map: dict[str, str],
++    *,
++    source_label: str,
++) -> None:
++    """Falha com pytest.fail(pytrace=False) se algum canário aparecer, nomeando apenas o canário e a origem."""
++    for secret_name, secret_val in canary_map.items():
++        if secret_val and secret_val in text:
++            pytest.fail(
++                f"Vazamento de {secret_name} detectado em {source_label} (valor e saída omitidos)",
++                pytrace=False,
++            )
++
++
+ def _sample_langfuse_init_env(**overrides: str | None) -> dict[str, str]:
+     """Ambiente sintético completo com todas as variáveis LANGFUSE_INIT_* preenchidas."""
+     env = sample_prod_env()
+@@ -151,6 +166,23 @@ def test_harness_sanitiza_credenciais_em_diagnosticos_e_nao_passa_segredos_em_ar
+     assert "LF_AUTH_B64" not in stack_source
+ 
+ 
++def test_falha_de_canario_nao_expoe_valor_nem_saida_bruta() -> None:
++    """A1 (T-041 R4): falha simulada de vazamento nomeia canário e serviço via pytest.fail sem expor valor nem saída."""
++    canary_val = "sk-lf-simulated-leak-9f8e7d6c5b4a"
++    raw_output = f"langfuse-web | debug line leaked={canary_val} raw-context-marker"
++    with pytest.raises(pytest.fail.Exception) as exc_info:
++        _assert_no_canary_leak(
++            raw_output,
++            {"canario_7": canary_val},
++            source_label="logs do servico langfuse-web",
++        )
++    msg = str(exc_info.value)
++    assert "canario_7" in msg
++    assert "langfuse-web" in msg
++    assert canary_val not in msg
++    assert "raw-context-marker" not in msg
++
++
+ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tmp_path: Path) -> None:
+     """DEP-OBS-001: compose config com overlay exige todos os segredos/campos LANGFUSE_INIT_* e preserva pilha básica sem eles."""
+     # 1. Pilha básica (sem overlay) continua resolvendo sem LANGFUSE_INIT_*
+@@ -183,14 +215,25 @@ def test_overlay_langfuse_exige_todas_variaveis_init_e_mapeia_em_langfuse_web(tm
+             assert rc != 0, (
+                 f"compose.langfuse.yaml aceitou {missing} {variant_name} no perfil langfuse"
+             )
+-            assert missing in combined, _sanitize_diagnostic(
+-                f"Erro do compose não nomeou {missing} ({variant_name}):\n{combined}",
+-                canaries,
++            if missing not in combined:
++                pytest.fail(
++                    _sanitize_diagnostic(
++                        f"Erro do compose não nomeou {missing} ({variant_name}):\n{combined}",
++                        canaries,
++                    ),
++                    pytrace=False,
++                )
++            # Nenhum segredo pode vazar na saída de erro (sem imprimir valores nem saída crua)
++            active_canaries = {
++                secret_var: env[secret_var]
++                for secret_var in LANGFUSE_SECRET_CANARY_VARS
++                if secret_var != missing and env.get(secret_var)
++            }
++            _assert_no_canary_leak(
++                combined,
++                active_canaries,
++                source_label=f"erro de compose config ({missing} {variant_name})",
+             )
+-            # Nenhum segredo pode vazar na saída de erro (sem imprimir valores)
+-            for secret_var in LANGFUSE_SECRET_CANARY_VARS:
+-                if secret_var != missing and env.get(secret_var):
+-                    assert env[secret_var] not in combined, f"Segredo {secret_var} vazou no erro do compose"
+ 
+     # 3. Com todas preenchidas, langfuse-web recebe o mapeamento declarativo completo
+     full_env = _sample_langfuse_init_env()
+@@ -534,21 +577,28 @@ def test_perfil_langfuse_sobe_saudavel_sem_reinicio_e_provisiona_declarativament
+         )
+ 
+         # 5. Prova de confidencialidade nos logs reais dos 6 serviços e na saída de subida (sem imprimir canários)
+-        logs_res = run_compose(
+-            env_file,
+-            ["logs", "--no-color", *LANGFUSE_SERVICES],
+-            project=project,
+-            extra_files=(COMPOSE_LANGFUSE,),
+-            profiles=("langfuse",),
+-            check=False,
+-            timeout=60,
++        _assert_no_canary_leak(
++            f"{up.stdout}\n{up.stderr}",
++            canary_map,
++            source_label="saida de inicializacao (up -d --wait)",
+         )
+-        logs_rc = logs_res.returncode
+-        assert logs_rc == 0, f"Coleta de `docker compose logs` falhou (exit {logs_rc})"
+-        all_runtime_output = f"{up.stdout}\n{up.stderr}\n{logs_res.stdout}\n{logs_res.stderr}"
+-        assert len(logs_res.stdout.strip()) > 0, "Logs coletados dos serviços do Langfuse vieram vazios"
+-
+-        for secret_name, secret_val in canary_map.items():
+-            assert secret_val not in all_runtime_output, (
+-                f"Vazamento de {secret_name} detectado nos logs ou na saída de inicialização do perfil langfuse"
++        total_log_chars = 0
++        for svc in LANGFUSE_SERVICES:
++            logs_res = run_compose(
++                env_file,
++                ["logs", "--no-color", svc],
++                project=project,
++                extra_files=(COMPOSE_LANGFUSE,),
++                profiles=("langfuse",),
++                check=False,
++                timeout=60,
++            )
++            logs_rc = logs_res.returncode
++            assert logs_rc == 0, f"Coleta de `docker compose logs {svc}` falhou (exit {logs_rc})"
++            total_log_chars += len(logs_res.stdout.strip())
++            _assert_no_canary_leak(
++                f"{logs_res.stdout}\n{logs_res.stderr}",
++                canary_map,
++                source_label=f"logs do servico {svc}",
+             )
++        assert total_log_chars > 0, "Logs coletados dos serviços do Langfuse vieram vazios"
