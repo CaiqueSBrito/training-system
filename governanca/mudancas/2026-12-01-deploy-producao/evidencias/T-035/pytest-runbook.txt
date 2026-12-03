@@ -4,10 +4,14 @@ cachedir: .pytest_cache
 rootdir: /home/caique-brito/Documentos/Caique/Training System
 configfile: pyproject.toml
 plugins: langsmith-0.15.0, anyio-4.16.0, Faker-40.54.0
-collecting ... collected 3 items / 1 deselected / 2 selected
+collecting ... collected 7 items / 1 deselected / 6 selected
 
-infra/tests/test_dep_jornada_prod.py::test_runbook_deploy_existe_e_cobre_secoes_obrigatorias PASSED [ 50%]
-infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local PASSED [100%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_deploy_existe_e_cobre_secoes_obrigatorias PASSED [ 16%]
+infra/tests/test_dep_jornada_prod.py::test_runbook_registra_medicoes_empiricas_da_prova_local PASSED [ 33%]
+infra/tests/test_dep_runbook_consistencia.py::test_runbook_nao_usa_tmp_para_chave_privada_age PASSED [ 50%]
+infra/tests/test_dep_runbook_consistencia.py::test_toda_chamada_restaurar_host_tem_preparo_uid70_e_conferencia_previa PASSED [ 66%]
+infra/tests/test_dep_runbook_consistencia.py::test_reversao_9_2_reutiliza_secao_7_4_sem_comando_divergente PASSED [ 83%]
+infra/tests/test_dep_runbook_consistencia.py::test_rotacao_postgres_expande_no_conteiner_sem_senha_em_argv PASSED [100%]
 
 =============================== warnings summary ===============================
 infra/tests/test_dep_jornada_prod.py:298
@@ -15,4 +19,4 @@ infra/tests/test_dep_jornada_prod.py:298
     @pytest.mark.jornada_prod
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 2 passed, 1 deselected, 1 warning in 0.06s ==================
+================== 6 passed, 1 deselected, 1 warning in 0.07s ==================

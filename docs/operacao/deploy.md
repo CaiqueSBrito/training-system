@@ -276,7 +276,7 @@ O contêiner `backup` executa com **`USER 70:70`** (sem `root`) e o script `/opt
    ```bash
    sudo install -d -o 70 -g 70 -m 0700 /run/training-restore
    sudo install -o 70 -g 70 -m 0400 <caminho_temporario_transferido>/backup-age.key /run/training-restore/backup-age.key
-   rm -f <caminho_temporario_transferido>/backup-age.key
+   shred -u <caminho_temporario_transferido>/backup-age.key 2>/dev/null || rm -f <caminho_temporario_transferido>/backup-age.key
    ```
 2. **Execute a pré-checagem não destrutiva pelo mesmo UID `70:70`** antes de derrubar a pilha ou apagar volumes, confirmando que o contêiner `backup` consegue ler a chave e decifrar o backup alvo:
    ```bash
@@ -322,9 +322,10 @@ Medição real obtida na prova completa R4 da T-035 em 2026-12-02 (commit `00385
 | Etapa da recuperação (pilha limpa) | Duração medida |
 | --- | --- |
 | Subida de `app-postgres` + `qdrant` até `healthy` | `5.03 s` |
+| Intervalo entre dados `healthy` e início do contêiner `backup` (`restaurar.sh`) | `0.81 s` |
 | Restauração cifrada (`restaurar.sh`: SHA-256 + decifra `age` + snapshot Qdrant + `pg_restore`) | `0.38 s` |
-| Migração e conferência de privilégios (`migrate` / `migrar.py`) | `0.80 s` |
-| Subida de `api`, `worker`, `web` e `caddy` após término do `restaurar.sh` até healthcheck do `caddy` (`:2019/config/`) | `18.04 s` |
+| Disparo e execução de `migrate` / `migrar.py` após `restaurar.sh` (`0.80 s` de `migrate` + `0.82 s` de orquestração) | `1.63 s` |
+| Subida de `api`, `worker`, `web` e `caddy` após `migrate` até healthcheck do `caddy` (`:2019/config/`) | `16.41 s` |
 | **Total cronometrado (`app-postgres`/`qdrant` `start` → healthcheck do `caddy` `healthy`)** | **`24.26 s`** |
 
 **Limites da medição (o que entra e o que não entra):**
@@ -398,16 +399,16 @@ Medição real obtida na prova completa R4 da T-035 em 2026-12-02 (commit `00385
 
 ### 9.2 Com migração de esquema aplicada pela versão nova
 
-Downgrades de migração podem recusar apagar dados; portanto, o procedimento padrão de reversão com mudança de esquema é restaurar o backup feito imediatamente antes da atualização:
+Downgrades de migração podem recusar apagar dados; portanto, o procedimento padrão de reversão com mudança de esquema é restaurar o backup feito imediatamente antes da atualização (`<backup_pre_atualizacao>`).
 
-```bash
-cd /opt/training-system
-CONFIRM_WIPE_VOLUMES=SIM \
-BACKUP_AGE_IDENTITY_FILE=/tmp/backup-age.key \
-/opt/training-system/infra/backup/restaurar-host.sh <backup_pre_atualizacao>
-```
+**Reutilize exatamente os passos 1 a 4 da seção 7.4** informando `<backup_pre_atualizacao>` como diretório alvo:
 
-O script restaura Postgres e Qdrant e sobe automaticamente a pilha com a `IMAGE_TAG` registrada no `manifest.json` do backup.
+1. instale temporariamente a chave privada `age` em `/run/training-restore/backup-age.key` (`0400`, dono `70:70`, em diretório `0700` `70:70`), removendo a cópia transferida intermediária;
+2. execute a pré-checagem não destrutiva pelo UID `70:70` contra `/backup/<backup_pre_atualizacao>/app-postgres.dump.age` e só prossiga com saída `0` (antes de derrubar a pilha ou apagar volumes);
+3. execute `/opt/training-system/infra/backup/restaurar-host.sh <backup_pre_atualizacao>` com `CONFIRM_WIPE_VOLUMES=SIM` e `BACKUP_AGE_IDENTITY_FILE=/run/training-restore/backup-age.key`;
+4. destrua imediatamente `/run/training-restore/backup-age.key` (`shred -u` / `rm -f` e `rmdir /run/training-restore`).
+
+O `restaurar-host.sh` restaura Postgres e Qdrant e sobe automaticamente a pilha com a `IMAGE_TAG` registrada no `manifest.json` do backup. Confirme login, `/api/documents` e `/api/lineage/turns/{id}` pelo Caddy ao final.
 
 ---
 
