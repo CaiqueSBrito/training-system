@@ -16,6 +16,7 @@ def authority(value):
 
 async def require_same_origin(request: Request):
     if request.headers.get('sec-fetch-site', '').lower() == 'cross-site':
+        request.state.security_refusal = 'origin_rejected'
         raise HTTPException(403, 'Cross-site authentication forbidden')
     origin = request.headers.get('origin')
     if origin is not None:
@@ -24,4 +25,5 @@ async def require_same_origin(request: Request):
             if authority(origin) != expected:
                 raise ValueError()
         except ValueError:
+            request.state.security_refusal = 'origin_rejected'
             raise HTTPException(403, 'Cross-site authentication forbidden') from None

@@ -21,6 +21,7 @@ async def require_csrf(
     await strategy.database.session.commit()
     supplied = request.headers.get('X-CSRF-Token', '')
     if token is None or not supplied or len(supplied) > 64:
+        request.state.security_refusal = 'csrf_rejected'
         raise HTTPException(403, 'CSRF token inválido')
     # Compara digests ASCII de tamanho fixo, inclusive para entrada não ASCII.
     supplied_digest = digest(supplied)
@@ -30,4 +31,5 @@ async def require_csrf(
     # Compatibilidade com sessões anteriores: recuperar não revoga tokens de abas.
     stored_valid = secrets.compare_digest(supplied_digest, token.csrf_token)
     if not (derived_valid | stored_valid):
+        request.state.security_refusal = 'csrf_rejected'
         raise HTTPException(403, 'CSRF token inválido')

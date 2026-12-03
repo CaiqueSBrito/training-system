@@ -123,6 +123,7 @@ async def reserve_login(request: Request, email: str):
         # Mesma função/collation usada pela busca e pelo índice único de app_user.
         normalized = await session.scalar(select(func.lower(email)))
         account = attempt_key(request, normalized)
+        request.state.security_user_key = account
         await lock(session, 'login_failure', 'account', account)
         await lock(session, 'login_failure', 'origin', origin)
         reservations = []

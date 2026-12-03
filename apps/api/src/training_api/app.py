@@ -76,11 +76,14 @@ def create_app(settings: ApiSettings) -> FastAPI:
 
     app = FastAPI(title='Training System API', lifespan=lifespan,
                   docs_url='/docs' if settings.docs_enabled else None,
-                  redoc_url='/redoc' if settings.docs_enabled else None)
+                  redoc_url='/redoc' if settings.docs_enabled else None,
+                  openapi_url='/openapi.json' if settings.docs_enabled else None)
     from .chat_body import ChatBodyLimit
     from .chat_execution import ChatWorkers
     from .document_routes import DocumentsNoStore, router as documents_router
+    from .security import SecurityEvents
     app.add_middleware(ChatBodyLimit)
+    app.add_middleware(SecurityEvents)
     app.add_middleware(DocumentsNoStore)
     app.include_router(documents_router)
     app.state.document_uploads = BoundedSemaphore(settings.documents_max_uploads_in_flight)
@@ -98,6 +101,10 @@ def create_app(settings: ApiSettings) -> FastAPI:
     app.state.auth_engine = engine
     app.state.auth_sessions = async_sessionmaker(engine, expire_on_commit=False)
     transport = cookie_transport(settings)
+
+    @app.get('/healthz', include_in_schema=False)
+    async def healthz():
+        return {'status': 'ok'}
 
     @app.post('/auth/register', status_code=201, response_model=UserRead,
               dependencies=[Depends(require_same_origin), Depends(register_attempt)])
@@ -168,6 +175,26 @@ def create_app(settings: ApiSettings) -> FastAPI:
     ):
         await strategy.destroy_token(request.cookies[SESSION_COOKIE], user)
         return await transport.get_logout_response()
+
+    @app.post('/auth/logout-all', status_code=204, dependencies=[Depends(require_csrf)])
+    async def logout_all(
+        request: Request, user: User = Depends(current_user),
+        session: AsyncSession = Depends(get_session, scope='function'),
+    ):
+        from .limits import digest
+        # Mesmo lock da troca de senha/login: serializa emissão/revogação.
+        locked = await session.scalar(select(User).where(User.id == user.id).with_for_update()
+                                      .execution_options(populate_existing=True))
+        strategy = await get_strategy(request, session)
+        current = await strategy.database.get_by_token(request.cookies[SESSION_COOKIE])
+        if locked is None or not locked.is_active or current is None:
+            raise HTTPException(401, 'Unauthorized')
+        await session.execute(delete(AccessToken).where(
+            AccessToken.user_id == user.id,
+            AccessToken.token != digest(request.cookies[SESSION_COOKIE]),
+        ))
+        await session.commit()
+        return Response(status_code=204, headers={'Cache-Control': 'no-store'})
 
     @app.post('/auth/change-password', status_code=204, dependencies=[Depends(require_csrf)])
     async def change_password(

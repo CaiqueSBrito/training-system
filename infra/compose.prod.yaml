@@ -208,7 +208,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=4).status == 200",
+          "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status == 200",
         ]
       interval: 10s
       timeout: 5s

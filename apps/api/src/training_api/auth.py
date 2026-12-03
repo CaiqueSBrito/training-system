@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from threading import Lock
 from uuid import UUID
+from importlib.resources import files
 import secrets
 import hmac
 
@@ -21,6 +22,10 @@ from .limits import digest, maybe_purge_expired
 from .database import AccessToken, TokenDatabase, User, UserDatabase, get_session
 
 SESSION_COOKIE = '__Host-training_session'
+COMMON_PASSWORDS = frozenset(
+    line.casefold() for line in files('training_api').joinpath('data/common_passwords.txt').read_text().splitlines()
+    if line and not line.startswith('#')
+)
 
 
 class PasswordBudgetExceeded(HTTPException):
@@ -74,6 +79,11 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
             raise exceptions.InvalidPasswordException(
                 reason=f'A senha deve ter entre {self.settings.password_min_length} e 1024 caracteres.'
             )
+
+        folded = password.casefold()
+        if (folded in COMMON_PASSWORDS or 'training' in folded
+                or user.email.casefold() in folded):
+            raise exceptions.InvalidPasswordException(reason='Senha fraca: escolha uma senha menos previsível.')
 
     async def hash_password(self, password):
         with self.password_budget.admit():
@@ -186,6 +196,8 @@ async def current_user(
     await manager.user_db.session.commit()
     if user is None or not user.is_active:
         raise HTTPException(401, 'Unauthorized')
+    from .limits import attempt_key
+    request.state.security_user_key = attempt_key(request, user.email.lower())
     return user
 
 
