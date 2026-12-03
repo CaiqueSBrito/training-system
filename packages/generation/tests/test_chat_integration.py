@@ -602,12 +602,18 @@ def test_coverage_repair_is_one_call_with_filtered_union_and_refs_mapped_back(sa
 def _cli_harness(sandbox,qdrant_url,monkeypatch,*,classify=None,reranker_error=None):
     """CLI real com PG/Qdrant descartáveis; só modelos/SDK externos são dublês de teste."""
     import training_generation.cli as cli
+    from training_observability import production_tracer_provider
     from training_llm.retry import RetryPolicy
     from google import genai
     closed=[]
-    class Provider(cli.TracerProvider):
-        def shutdown(self):
-            closed.append('provider');return super().shutdown()
+    @contextmanager
+    def observed_provider(env):
+        with production_tracer_provider(env) as provider:
+            original_shutdown=provider.shutdown
+            def shutdown():
+                closed.append('provider');return original_shutdown()
+            monkeypatch.setattr(provider,'shutdown',shutdown)
+            yield provider
     class SdkClient:
         def __init__(self,**kwargs): self.kwargs=kwargs
         def close(self): closed.append('genai')
@@ -627,7 +633,7 @@ def _cli_harness(sandbox,qdrant_url,monkeypatch,*,classify=None,reranker_error=N
     monkeypatch.setattr(cli,'create_lineage_engine',lambda path:engine)
     monkeypatch.setattr(cli.IndexingPipeline,'from_env',staticmethod(lambda path:SimpleNamespace(index=index,model_client=ModelClient())))
     monkeypatch.setattr(genai,'Client',SdkClient)
-    monkeypatch.setattr(cli,'TracerProvider',Provider)
+    monkeypatch.setattr(cli,'production_tracer_provider',observed_provider)
     monkeypatch.setattr(cli,'GenerationService',lambda settings,tracer_provider=None:apis)
     def reranker(path):
         if reranker_error: raise RuntimeError(reranker_error)

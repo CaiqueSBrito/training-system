@@ -23,7 +23,11 @@ def production_tracer_provider(env: Mapping[str, str] | None = None) -> Iterator
         handle = configure_observability(
             env=values,
             set_global_tracer_provider=False,
-            adk_trace_config=TraceConfig(hide_inputs=True, hide_outputs=True),
+            adk_trace_config=TraceConfig(
+                hide_inputs=True,
+                hide_outputs=True,
+                hide_llm_invocation_parameters=True,
+            ),
         )
         try:
             yield handle.tracer_provider
