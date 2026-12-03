@@ -148,6 +148,8 @@ def _event_error(codigo: str, stage: Stage) -> GenerationError:
     if status is not None:
         return GenerationError("provider", stage=stage, status_code=status,
                                retryable=status in _RETRYABLE, provider_code=conhecido)
+    if conhecido == "MAX_TOKENS":
+        return GenerationError("invalid_output", stage=stage, provider_code=conhecido)
     if conhecido in _BLOCK_REASONS:
         return GenerationError("blocked", stage=stage, provider_code=conhecido)
     # Categoria de exceção conhecida, sem status HTTP.
@@ -292,7 +294,7 @@ class GenerationService:
                 disallow_transfer_to_parent=True,
                 disallow_transfer_to_peers=True,
                 include_contents="none",
-                generate_content_config=self._content_config(),
+                generate_content_config=self._content_config(chave.split("_")[0]),
             )
             self._agents[chave] = agente
             self._runners[chave] = Runner(app_name=_APP_NAME, agent=agente,
@@ -313,11 +315,11 @@ class GenerationService:
     def _transport_config(self, callback_context, llm_request):
         llm_request.config.http_options=request_http_options(self.settings.retry)
 
-    @staticmethod
-    def _content_config():
+    def _content_config(self, stage: Stage):
         from google.genai import types
 
-        return types.GenerateContentConfig(temperature=0)
+        return types.GenerateContentConfig(temperature=0,
+                                           max_output_tokens=self.settings.max_output_tokens(stage))
 
     @staticmethod
     def _instruction(texto: str):
@@ -382,6 +384,9 @@ class GenerationService:
                                            new_message=mensagem)
                 async with aclosing(eventos) as stream:
                     async for evento in stream:
+                        if getattr(evento, "finish_reason", None) == types.FinishReason.MAX_TOKENS:
+                            raise GenerationError("invalid_output", stage=stage,
+                                                  provider_code="MAX_TOKENS") from None
                         if evento.error_code:
                             raise _event_error(str(evento.error_code), stage) from None
                         if evento.is_final_response() and evento.content and evento.content.parts:
@@ -414,6 +419,7 @@ class GenerationService:
                     model=model,api_key=chave,
                     messages=[{'role':'system','content':system},{'role':'user','content':user}],
                     temperature=0,timeout=remaining,num_retries=0,max_retries=0,
+                    max_tokens=self.settings.max_output_tokens(stage),
                     response_format={'type':'json_schema','json_schema':{
                         'name':schema_name,'strict':True,'schema':_strict_json_schema(schema_model)}},
                     **{'no-log':True})
@@ -424,9 +430,14 @@ class GenerationService:
         except Exception as exc:
             raise _provider_error(exc, stage) from None
         try:
-            conteudo = resposta.choices[0].message.content
+            choice = resposta.choices[0]
+            finish_reason = getattr(choice, "finish_reason", None)
+            conteudo = choice.message.content
         except Exception:
             raise GenerationError("invalid_output", stage=stage) from None
+        # LiteLLM normaliza o corte de Gemini/OpenAI para `length`.
+        if finish_reason in {"length", "MAX_TOKENS", "max_tokens"}:
+            raise GenerationError("invalid_output", stage=stage, provider_code="MAX_TOKENS")
         if not isinstance(conteudo, str) or not conteudo.strip():
             raise GenerationError("invalid_output", stage=stage)
         return conteudo

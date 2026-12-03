@@ -1,0 +1,7 @@
+T-045 — escopo pontual autorizado no despacho ctx_4872033e66f4 e na tarefa.
+Arquivo: packages/contracts/src/training_contracts/geracao.py.
+Somente max_length nos campos de texto dos itens: Flashcard.front=2000,
+Flashcard.back=4000, Question.stem=2000, Question.explanation=4000,
+cada Question.options[]=1000 e Citation.evidence=1000 caracteres.
+Não alterados ContextChunk, TextoNaoVazio global, prompts, modelos ou dependências.
+Revisão desse trecho: google (pendente; executor openai não se atribui revisão).

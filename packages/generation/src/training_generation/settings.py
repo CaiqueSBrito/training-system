@@ -140,6 +140,13 @@ class GenerationSettings:
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
     retry: RetryPolicy = field(default_factory=RetryPolicy)
     turn_timeout_seconds: float = 180.0
+    e2_max_output_tokens: int = 512
+    e3_max_output_tokens: int = 1024
+    e4_max_output_tokens: int = 2048
+    e10_max_output_tokens: int = 4096
+    # Orçamento máximo por item, incluindo JSON, alternativas e citações.
+    # E8 recebe max_items * este teto, inclusive nas chamadas de reparo.
+    max_item_output_tokens: int = 2048
 
     def __post_init__(self) -> None:
         if self.prompt_source != PROMPT_SOURCE_OFFLINE:
@@ -166,8 +173,21 @@ class GenerationSettings:
         for nome in ("max_items", "max_input_chars"):
             if getattr(self, nome) < 1:
                 raise ConfiguracaoInvalida(f"{nome} deve ser positivo")
+        for nome in ("e2_max_output_tokens", "e3_max_output_tokens", "e4_max_output_tokens",
+                     "e10_max_output_tokens", "max_item_output_tokens"):
+            valor = getattr(self, nome)
+            if type(valor) is not int or valor < 1:
+                raise ConfiguracaoInvalida(f"{nome} deve ser inteiro positivo")
         if not self.timeout_seconds > 0:
             raise ConfiguracaoInvalida("timeout_seconds deve ser positivo")
+
+    def max_output_tokens(self, stage: str) -> int:
+        """Teto de saída por etapa; nunca há chamada com orçamento implícito."""
+        if stage == "E8":
+            return self.max_items * self.max_item_output_tokens
+        if stage not in {"E2", "E3", "E4", "E10"}:
+            raise ValueError("etapa de geração desconhecida")
+        return getattr(self, f"{stage.lower()}_max_output_tokens")
 
     @classmethod
     def from_mapping(cls, env: Mapping[str, str]) -> GenerationSettings:
@@ -181,6 +201,11 @@ class GenerationSettings:
             max_items=_positive_int(env, "CHAT_MAX_ITEMS", DEFAULT_MAX_ITEMS),
             max_input_chars=_positive_int(env, "CHAT_MAX_INPUT_CHARS", DEFAULT_MAX_INPUT_CHARS),
             timeout_seconds=_positive_float(env, "LLM_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS),
+            e2_max_output_tokens=_positive_int(env, "GENERATION_E2_MAX_OUTPUT_TOKENS", 512),
+            e3_max_output_tokens=_positive_int(env, "GENERATION_E3_MAX_OUTPUT_TOKENS", 1024),
+            e4_max_output_tokens=_positive_int(env, "GENERATION_E4_MAX_OUTPUT_TOKENS", 2048),
+            e10_max_output_tokens=_positive_int(env, "GENERATION_E10_MAX_OUTPUT_TOKENS", 4096),
+            max_item_output_tokens=_positive_int(env, "GENERATION_MAX_ITEM_OUTPUT_TOKENS", 2048),
             retry=RetryPolicy.from_mapping(env),
             turn_timeout_seconds=_positive_float(env,"CHAT_TURN_TIMEOUT_SECONDS",180.0),
         )

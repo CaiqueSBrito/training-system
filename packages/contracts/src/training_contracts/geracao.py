@@ -39,7 +39,7 @@ class Citation(Contrato):
     """Citação de um item: `chunk_ref` do contexto e evidência literal curta (RAG-GEN-002)."""
 
     chunk_ref: ChunkRef
-    evidence: TextoNaoVazio = Field(description="Trecho literal curto da fonte.")
+    evidence: TextoNaoVazio = Field(max_length=1000, description="Trecho literal curto da fonte.")
 
 
 Citations = Annotated[list[Citation], Field(min_length=1, description="Ao menos uma citação.")]
@@ -64,8 +64,8 @@ class _ItemBase(Contrato):
 
 class Flashcard(_ItemBase):
     tipo: Literal["flashcard"]
-    front: TextoNaoVazio
-    back: TextoNaoVazio
+    front: TextoNaoVazio = Field(max_length=2000)
+    back: TextoNaoVazio = Field(max_length=4000)
     bloom_level: BloomLevel
     citations: Citations
 
@@ -78,10 +78,10 @@ class Question(_ItemBase):
     """Questão de múltipla escolha. Invariantes: ≥ 2 alternativas únicas e `correct_index` válido."""
 
     tipo: Literal["question"]
-    stem: TextoNaoVazio
-    options: list[TextoNaoVazio] = Field(min_length=2)
+    stem: TextoNaoVazio = Field(max_length=2000)
+    options: list[Annotated[TextoNaoVazio, Field(max_length=1000)]] = Field(min_length=2)
     correct_index: int = Field(ge=0)
-    explanation: TextoNaoVazio
+    explanation: TextoNaoVazio = Field(max_length=4000)
     bloom_level: BloomLevel
     citations: Citations
 
