@@ -200,6 +200,7 @@
           },
           "evidence": {
             "description": "Trecho literal curto da fonte.",
+            "maxLength": 1000,
             "pattern": "\\S",
             "title": "Evidence",
             "type": "string"
@@ -424,6 +425,7 @@
         "properties": {
           "back": {
             "description": "Texto com ao menos um caractere visível.",
+            "maxLength": 4000,
             "pattern": "\\S",
             "title": "Back",
             "type": "string"
@@ -442,6 +444,7 @@
           },
           "front": {
             "description": "Texto com ao menos um caractere visível.",
+            "maxLength": 2000,
             "pattern": "\\S",
             "title": "Front",
             "type": "string"
@@ -700,6 +703,7 @@
           },
           "explanation": {
             "description": "Texto com ao menos um caractere visível.",
+            "maxLength": 4000,
             "pattern": "\\S",
             "title": "Explanation",
             "type": "string"
@@ -707,6 +711,7 @@
           "options": {
             "items": {
               "description": "Texto com ao menos um caractere visível.",
+              "maxLength": 1000,
               "pattern": "\\S",
               "type": "string"
             },
@@ -716,6 +721,7 @@
           },
           "stem": {
             "description": "Texto com ao menos um caractere visível.",
+            "maxLength": 2000,
             "pattern": "\\S",
             "title": "Stem",
             "type": "string"
@@ -1064,6 +1070,17 @@
           }
         },
         "summary": "Logout"
+      }
+    },
+    "/auth/logout-all": {
+      "post": {
+        "operationId": "logout_all_auth_logout_all_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout All"
       }
     },
     "/auth/register": {

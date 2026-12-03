@@ -1,0 +1,105 @@
+=== Sincronização OpenAPI apps/web (T-045) ===
+Data: 2026-12-03T10:03:43-03:00
+HEAD: d39d00c docs(governanca): registra reprovação da T-045 e decisões de limites
+
+>>> 1) npm run openapi:generate
+
+> training-web@0.1.0 openapi:generate
+> npm run openapi:export && npm run openapi:types
+
+
+> training-web@0.1.0 openapi:export
+> node scripts/export-openapi.mjs
+
+OpenAPI exportado para /home/caique-brito/Documentos/Caique/Training System/apps/web/openapi.json
+
+> training-web@0.1.0 openapi:types
+> openapi-typescript openapi.json -o src/api/schema.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 openapi.json → src/api/schema.d.ts [51.3ms]
+EXIT_CODE_GENERATE=0
+
+>>> 2) npm run build (inclui prebuild openapi:check)
+
+> training-web@0.1.0 prebuild
+> node scripts/check-openapi.mjs
+
+OpenAPI e src/api/schema.d.ts conferidos com a apps/api.
+
+> training-web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 62ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1143ms
+  Running TypeScript ...
+  Finished TypeScript in 2.5s ...
+  Collecting page data using 10 workers ...
+  Generating static pages using 10 workers (0/8) ...
+  Generating static pages using 10 workers (2/8) 
+  Generating static pages using 10 workers (4/8) 
+  Generating static pages using 10 workers (6/8) 
+✓ Generating static pages using 10 workers (8/8) in 432ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/[...path]
+├ ○ /cadastro
+├ ○ /chat
+├ ○ /conta/senha
+├ ○ /documentos
+└ ○ /entrar
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT_CODE_BUILD=0
+
+>>> 3) npm test
+
+> training-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /home/caique-brito/Documentos/Caique/Training System/apps/web
+
+ ✓ tests/regressao-t031-polling-lento.test.tsx (2 tests) 203ms
+ ✓ tests/documentos-componentes.test.tsx (6 tests) 406ms
+ ✓ tests/regressao-t031-sse-abort.test.tsx (5 tests) 646ms
+   ✓ Regressão T-031 (F2) — AbortController no SSE e no polling (3)
+     ✓ aborta fetch e cancela leitor SSE ao desmontar ChatPanel durante stream aberto 365ms
+ ✓ tests/regressao-t031-csrf.test.tsx (5 tests) 780ms
+ ✓ tests/chat-componentes.test.tsx (10 tests) 1130ms
+   ✓ WEB-CHT-001 — Chat com progresso SSE via fetch (ChatPanel) (6)
+     ✓ envia POST /api/chat com fetch, X-CSRF-Token e session_id, exibe rótulos de progresso em ordem e substitui pelo resultado final 539ms
+ ✓ tests/conta-componentes.test.tsx (8 tests) 1473ms
+   ✓ WEB-CTA-001 — Formulário de entrada (LoginForm) (3)
+     ✓ envia credenciais, guarda CSRF em memória e redireciona para /documentos 457ms
+     ✓ mostra exatamente a mesma mensagem para e-mail inexistente e senha errada 365ms
+ ✓ tests/regressao-t030.test.tsx (11 tests) 1980ms
+   ✓ F2/S4 — Recuperação de CSRF, Sair seguro e sem loop em PublicOnlyShell (4)
+     ✓ ChangePasswordForm em 403 recupera CSRF e exibe erro sem encerrar a sessão 390ms
+   ✓ F5 — Guarda de OpenAPI no build (prebuild) (1)
+     ✓ package.json define prebuild conferindo OpenAPI e script falha quando openapi.json diverge 1290ms
+ ✓ tests/texto-puro.test.tsx (2 tests) 3069ms
+   ✓ WEB-TXT-001 — Conteúdo gerado só como texto (2)
+     ✓ ESLint proíbe dangerouslySetInnerHTML no código JSX 2710ms
+     ✓ renderiza mensagem com HTML/XSS vinda da API literalmente como texto, sem criar elementos 353ms
+ ✓ tests/openapi-tipos.test.ts (4 tests) 4796ms
+   ✓ WEB-TIP-001 — Tipos gerados do OpenAPI (4)
+     ✓ openapi.json versionado coincide com o OpenAPI atual da apps/api 1550ms
+     ✓ src/api/schema.d.ts coincide com o gerado pelo openapi-typescript a partir de openapi.json 708ms
+     ✓ falha a compilação TypeScript quando um campo de ChatResponse é removido do OpenAPI 2533ms
+
+ Test Files  9 passed (9)
+      Tests  53 passed (53)
+   Start at  10:03:53
+   Duration  6.34s (tests 55%, environment 33%, setup 9%, import 2%, transform 1%)
+
+EXIT_CODE_TEST=0

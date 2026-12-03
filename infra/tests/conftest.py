@@ -16,6 +16,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INFRA_DIR = REPO_ROOT / "infra"
 COMPOSE_PROD = INFRA_DIR / "compose.prod.yaml"
+COMPOSE_DEV = INFRA_DIR / "compose.dev.yaml"
 CADDYFILE = INFRA_DIR / "Caddyfile"
 ENV_PROD_EXAMPLE = REPO_ROOT / ".env.production.example"
 DOCKERIGNORE_ROOT = REPO_ROOT / ".dockerignore"
@@ -54,6 +55,10 @@ def sample_prod_env(**overrides: str | None) -> dict[str, str]:
     """Ambiente sintético completo para validação do compose.prod.yaml (sem segredos reais)."""
     env: dict[str, str] = {
         "IMAGE_TAG": TEST_IMAGE_TAG,
+        "API_IMAGE_DIGEST": "sha256:" + "1" * 64,
+        "WORKER_IMAGE_DIGEST": "sha256:" + "2" * 64,
+        "WEB_IMAGE_DIGEST": "sha256:" + "3" * 64,
+        "BACKUP_IMAGE_DIGEST": "sha256:" + "4" * 64,
         "SITE_ADDRESS": "localhost",
         "ACME_EMAIL": "operacao@example.invalid",
         "CADDY_TLS": "internal",
@@ -241,7 +246,7 @@ def ensure_api_image_built(tmp_path: Path) -> str:
     require_compose_prod()
     assert API_DOCKERFILE.is_file(), f"Arquivo ausente: {API_DOCKERFILE.relative_to(REPO_ROOT)}"
     env_file = write_env_file(tmp_path, sample_prod_env(), name=".env.build.api")
-    result = run_compose(env_file, ["build", "api"], check=False, timeout=900)
+    result = run_compose(env_file, ["build", "api"], extra_files=(COMPOSE_DEV,), check=False, timeout=900)
     assert result.returncode == 0, (
         f"Build da imagem api falhou (exit {result.returncode}):\n"
         f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
