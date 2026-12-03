@@ -1,6 +1,6 @@
 # ADR-0020 — Papéis do Postgres da aplicação: migração separada da execução
 
-Estado: **Aceita** (por delegação do humano, 2026-12-01: "Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma"; registro em `governanca/progresso/progresso.md`). G1 da mudança `2026-12-01-deploy-producao`. Requisito: DEP-BD-001. Responde ao achado S8 da revisão de segurança da T-028.
+Estado: **Aceita** (por delegação do humano, 2026-12-01: "Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma"; registro em `governanca/progresso/progresso.md`). G1 da mudança `2026-12-01-deploy-producao`. Requisito: DEP-BD-001. Responde ao achado S8 da revisão de segurança da T-028. Emendada em 2026-12-03 (item 6 novo, exclusão pelo titular; por delegação do humano, T-044, requisito DEP-LGPD-001).
 
 ## Contexto
 
@@ -93,6 +93,86 @@ Duas regras do Postgres decidem linhas da matriz, ambas provadas na sonda R2 (`e
 - Os testes atuais usam um papel só (o superusuário do `infra/compose.yaml` de desenvolvimento), criam bancos descartáveis com `CREATE DATABASE … TEMPLATE template0` e, em algumas fixtures, usam `DISABLE TRIGGER` (`apps/api/tests/api_documentos_support.py`) ou provam que `TRUNCATE` é recusado. **Esses testes continuam como estão**: a fixture de preparação e de limpeza é papel de administrador por natureza, e os casos aprovados não são alterados.
 - A prova do DEP-BD-001 é **nova** e roda contra o mesmo arquivo de grants de produção: num banco descartável migrado por um papel de migração descartável, um papel de execução descartável (papéis do Postgres são do cluster inteiro, então os nomes levam sufixo aleatório e são removidos no fim) tenta `ALTER TABLE document_request DISABLE TRIGGER ALL`, `DROP TABLE`, `TRUNCATE`, `CREATE TABLE`, `SET session_replication_role = replica` e `SELECT` numa função da Procrastinate fora da lista, e o banco recusa cada um com `42501` (privilégio insuficiente ou não é dono); e a jornada completa (cadastro, login, envio, ingestão pelo worker, chat, linhagem, purga de tentativas) roda conectada como esse papel sem nenhuma recusa.
 - A pilha de produção local da T-035 já sobe com os três papéis; a jornada pelo Caddy é a segunda prova do cenário 2.
+
+### 6. Exclusão pelo titular por função `SECURITY DEFINER` (emenda de 2026-12-03)
+
+> **Emenda de 2026-12-03**, por delegação do humano ("Continue a implementação em loop, ate ter uma aplicação pronta para deploy, caso precise tomar decisões, considere as regras de negócio busque na internet algo e resolva de forma autônoma"), registrada em `governanca/mudancas/2026-12-01-deploy-producao/tarefas/T-044.md` (Decisões e conflitos, 2026-12-03). Os itens 1 a 5 continuam valendo; este item acrescenta um caminho e não afrouxa nenhum outro.
+
+**Motivo.** O achado C2 da revisão OWASP (ASVS-04; `evidencias/T-042/consolidado.md`) pede que o titular apague um documento e a própria conta (LGPD, art. 18, IV e VI; art. 16). Duas regras do projeto impedem isso hoje. O item 2 nega `DELETE` ao papel de execução nas tabelas de histórico, em `document_version`, `chunk`, `document_request`, `app_user` e nas tabelas operacionais da ingestão. E os gatilhos de imutabilidade das migrações 0001, 0002, 0003, 0004, 0005 e 0008 recusam a exclusão com `23514`. Dar `DELETE` ao papel de execução, ou deixá-lo desligar gatilhos, devolveria o achado S8. A exclusão física passa então por **um caminho único**: funções do banco, de dono `training_migrator`, que só o papel de execução pode chamar.
+
+O *crypto-shredding* (cifrar por titular e destruir a chave) foi descartado. Ainda não há consenso de que ele conte como eliminação (EDPB, Guidelines 02/2025), e ele exigiria cifrar colunas e o índice vetorial.
+
+#### 6.1 Interface
+
+Uma migração aditiva nova em `packages/lineage` (papel `rag-backend`, T-044) cria:
+
+| Objeto | Assinatura | Retorno | Erros |
+| --- | --- | --- | --- |
+| função | `public.erase_document(p_owner text, p_request uuid, p_owner_hmac text, p_target_hmac text)` | `uuid` do recibo | `P0002` (`no_data_found`): o pedido não existe **ou** é de outro dono, com a mesma resposta nos dois casos; `55006` (`object_in_use`): um pedido do mesmo documento está `processando`; `22023`: HMAC fora do formato |
+| função | `public.erase_owner(p_owner text, p_owner_hmac text)` | `uuid` do recibo | `P0002`: não existe `app_user` com `id::text = p_owner`; `55006`: algum pedido do dono está `processando`; `22023` |
+| tabela | `public.erasure_receipt(receipt_id uuid PRIMARY KEY, scope text CHECK (scope IN ('document','owner')), owner_hmac text, target_hmac text NULL, erased_at timestamptz, counts jsonb)` | — | imutável: gatilhos recusam `UPDATE`, `DELETE` e `TRUNCATE` sem exceção |
+
+- O "documento" da API é o pedido (`document_request.request_id`, o `pedido_id` de `GET /documents/{id}`). Se o pedido tem `document_version_id`, `erase_document` apaga essa versão e **todos** os pedidos do mesmo dono que apontam para ela, porque são o mesmo conteúdo (`document_version_owner_sha256`). Se o pedido não tem versão (`pendente`, `recusado` ou `falhou` sem versão), apaga só o pedido e o seu conteúdo.
+- **Sem dado pessoal no recibo**. `owner_hmac` é o HMAC-SHA256 do `owner_id` e `target_hmac` é o HMAC-SHA256 do `request_id`, ambos em hexadecimal (`^[0-9a-f]{64}$`), calculados pela aplicação com `API_ATTEMPT_KEY_SECRET` e os rótulos `b"erasure-owner-v1:"` e `b"erasure-target-v1:"`. A chave não entra no banco, por isso o HMAC chega pronto como argumento. `counts` traz só o nome de cada tabela e o número de linhas apagadas. O recibo não guarda e-mail, nome de arquivo, texto nem identificador em claro.
+- As duas funções são `SECURITY DEFINER`, `LANGUAGE plpgsql`, `SET search_path = pg_catalog, public, pg_temp`, com todo nome qualificado por `public.`. Elas são criadas pela migração rodando como `training_migrator`, que fica sendo o dono. O papel de execução não tem `CREATE` em esquema nem `TEMPORARY` no banco (item 1), então não consegue colocar objetos no caminho de busca.
+- Cada função roda numa transação da aplicação e começa travando as linhas: os pedidos alvo com `SELECT … FOR UPDATE` e, em `erase_owner`, o `app_user` com `FOR UPDATE`. A trava impede que um envio ou uma ingestão concorrente do mesmo dono crie linhas novas no meio da cascata.
+
+#### 6.2 O sinal de exclusão e como os gatilhos o verificam
+
+1. Depois das travas, a função executa `set_config('training.erasure', p_owner, true)`. O terceiro argumento `true` limita o valor à transação corrente. Antes de retornar, a função volta o valor para `''` com `set_config('training.erasure', '', true)`.
+2. As funções de gatilho que hoje recusam a exclusão (`reject_chunk_mutation`, `reject_document_version_mutation`, `t011_immutable`, `chat_reject_mutation` e `document_request_no_delete`) passam a aceitar **só** `TG_OP = 'DELETE'` **por linha**, e só quando as três condições abaixo valem juntas. Nos outros casos elas recusam com `23514`, como antes:
+   - `current_setting('training.erasure', true)` não é vazio e é igual ao **dono da linha** (`OLD`);
+   - `current_user` é o dono da tabela do gatilho (`pg_class.relowner` de `TG_RELID`). Dentro de uma função `SECURITY DEFINER`, `current_user` é o `training_migrator`. Na sessão do papel de execução não é, então definir `training.erasure` por conta própria não abre nada. Além disso, o papel de execução continua sem `DELETE` nessas tabelas;
+   - o dono da linha é obtido da própria linha, quando ela tem `owner_id` (`document_version`, `document_request`, `ingestion_audit_event`, `chat_turn`, `chat_candidate`, `chat_citation`). Nas outras, ele é obtido pela cadeia de pais: `chunk` e `canonical_text` → `document_version`; `canonical_span` → `canonical_text` → `document_version`; `chunk_provenance` e `embedding_input` → `chunk` → `document_version`; `chat_plan`, `chat_retrieval`, `chat_item`, `chat_input_audit`, `chat_generation_call` e `chat_generation_attempt` → `chat_turn`; `chat_verdict` → `chat_item` → `chat_turn`. Se não for possível determinar o dono, a exclusão é recusada.
+3. `UPDATE` e `TRUNCATE` continuam recusados sempre, com ou sem o sinal.
+4. O gatilho adiado `document_request_integrity` dispara ao apagar `document_request_content`, e por isso também lê o sinal. Se o pedido não existe mais, ele passa a aceitar (`RETURN NULL`) somente quando o sinal estava definido e `current_user` é o dono da tabela. Nos outros casos ele continua recusando com `pedido ausente`. O pedido só some pelo caminho do item 2, que já conferiu o dono.
+
+#### 6.3 Ordem da cascata
+
+A ordem vai **dos filhos para os pais**. Assim cada gatilho ainda encontra o pai para derivar o dono, e nenhuma chave estrangeira fica pendente. Os grupos abaixo valem para as duas funções. Em `erase_document`, o escopo é a versão V do pedido e o conjunto T de turnos de chat do dono que têm candidato ou citação em algum `chunk` de V, porque os itens gerados carregam texto do documento. Em `erase_owner`, o escopo é tudo com aquele dono.
+
+| Passo | Grupo | Tabelas, nesta ordem |
+| --- | --- | --- |
+| 1 | travas e verificação | `document_request` (e `app_user` em `erase_owner`) `FOR UPDATE`; recusa `55006` se algum pedido do escopo está `processando`; liga o sinal |
+| 2 | histórico de chat | `chat_generation_attempt`, `chat_generation_call`, `chat_input_audit`, `chat_verdict`, `chat_citation`, `chat_candidate`, `chat_item`, `chat_retrieval`, `chat_plan`, `chat_continuation` (as que apontam para T), `chat_turn`; em `erase_owner`, também `chat_rate_event` do dono |
+| 3 | estado operacional da ingestão | `index_ack`, `effective_chunk_decision`, `reconciliation_job`, `ingestion_reservation` |
+| 4 | canônico e auditoria | `ingestion_audit_event`, `embedding_input`, `chunk_provenance`, `canonical_span`, `canonical_text` |
+| 5 | conteúdo e pedido | `document_request_content` (cascata de `document_request`) e `document_request` |
+| 6 | versões e chunks | `chunk`, `document_version` |
+| 7 | sessões e usuário (só `erase_owner`) | `auth_access_token` (cascata de `app_user`) e `app_user` |
+| 8 | recibo | desliga o sinal e insere uma linha em `erasure_receipt` |
+
+As referências internas de `ingestion_audit_event` e de `chat_generation_call` (`triage_event_id`, `judge_event_id`, `supersedes_decision_id`, `repairs_call_id`) são apagadas num único `DELETE` por tabela, e as chaves estrangeiras são conferidas no fim do comando. A transação inteira é atômica: se qualquer passo falhar, nada é apagado e nenhum recibo é gravado.
+
+#### 6.4 Grants e verificação do `migrate`
+
+- `infra/postgres/grants.sql` ganha `GRANT EXECUTE ON FUNCTION public.erase_document(text, uuid, text, text), public.erase_owner(text, text) TO {app_role}`. O `REVOKE EXECUTE … FROM PUBLIC` que já existe continua tirando o `EXECUTE` padrão de `PUBLIC`.
+- A matriz do item 2 ganha a categoria **sem privilégio**, com `erasure_receipt`: o papel de execução não lê nem escreve nessa tabela, e só as funções inserem nela. A linha de `app_user` deixa de dizer "exclusão de conta não está montada" e passa a dizer "exclusão só por `erase_owner`". Nenhuma outra linha muda: o papel de execução **continua sem `DELETE` direto** nas tabelas da cascata.
+- A verificação do item 4.2.3 passa a exigir também que:
+  - as duas funções existam com essas assinaturas, sejam `prosecdef`, tenham `proconfig` com o `search_path` acima e tenham `training_migrator` como dono;
+  - nenhuma outra função do esquema seja `SECURITY DEFINER`;
+  - `EXECUTE` nelas seja concedido só ao papel de execução.
+  
+  Se qualquer uma dessas condições falhar, o `migrate` falha.
+- A prova do DEP-BD-001 (item 5) ganha estes casos:
+  - o papel de execução, mesmo com `set_config('training.erasure', <dono>, false)` na própria sessão, continua recebendo `42501` ou `23514` em `DELETE` direto;
+  - `erase_document` com um pedido de outro dono devolve `P0002` sem apagar nada;
+  - depois de `erase_owner`, não sobra nenhuma linha com aquele dono em nenhuma tabela da cascata, e o recibo não contém o `owner_id` em claro.
+
+#### 6.5 O que fica para a aplicação (T-044)
+
+- **Rotas**: `DELETE /documents/{id}` e `DELETE /users/me`, com CSRF (ADR-0017, item 7) e reautenticação pela senha atual. `P0002` → 404, igual ao de um documento inexistente. `55006` → 409 "documento em processamento, tente novamente".
+- **Jobs da Procrastinate**: na mesma transação e antes de chamar a função, a aplicação cancela o job pendente de cada pedido do escopo (`procrastinate_cancel_job_v1`, já concedido no item 3). Depois do commit, ela apaga as linhas de `procrastinate_jobs` desses pedidos, o que o item 2 já permite. Um worker que pegue um job cujo pedido não existe mais termina sem efeito.
+- **Pontos no Qdrant**: o Qdrant fica fora do Postgres, então a remoção é da aplicação. Ela apaga por filtro de payload (`owner_id` e, no documento, `document_version_id`) com `wait=true`, **antes** de chamar a função. Depois do commit, faz uma segunda varredura com o mesmo filtro para remover pontos que uma indexação concorrente tenha escrito entre as duas etapas. As duas chamadas são idempotentes. Se a função falhar, o pedido é repetido inteiro, e um documento sem pontos fica apenas sem resultados de busca até a nova tentativa.
+- **Sessão e tentativas**: em `erase_owner`, a cascata apaga todos os tokens de acesso, e a resposta limpa o cookie. As linhas de `auth_attempt` guardam só HMAC e expiram pela purga da janela (`limits.py`). A aplicação pode apagar a chave de conta do e-mail, porque tem `DELETE` nessa tabela.
+- **Eventos de segurança** (T-043): a exclusão registra o evento com o `receipt_id`, sem e-mail nem `owner_id` em claro.
+
+#### 6.6 Retenção nos backups
+
+- Os backups cifrados (`age`) do Postgres e dos snapshots do Qdrant seguem a retenção do runbook, `BACKUP_KEEP_DAILY=7` e `BACKUP_KEEP_WEEKLY=4` (`docs/operacao/deploy.md`). Um dado apagado sai de todos os backups em **até 4 semanas e alguns dias**. Até lá ele existe só de forma cifrada, sem acesso da aplicação, e o runbook informa esse prazo ao titular.
+- **Restauração**: o `erasure_receipt` também entra no backup. Depois de restaurar um backup mais antigo que um recibo, o operador roda o passo do runbook que reaplica as exclusões. Como o papel de migração, com a chave da aplicação, ele calcula os HMACs dos `app_user.id` e `document_request.request_id` restaurados, compara com os recibos de `erased_at` posterior à data do backup e chama `erase_owner` ou `erase_document` para cada um que coincidir, antes de abrir o tráfego. Restaurar o Qdrant segue a mesma lista, com os filtros do item 6.5.
+
+**Fontes**: PostgreSQL 17, *CREATE FUNCTION*, seção "Writing `SECURITY DEFINER` Functions Safely" (`search_path` fixo com `pg_temp` por último, `REVOKE EXECUTE … FROM PUBLIC`), <https://www.postgresql.org/docs/17/sql-createfunction.html>; PostgreSQL 17, *System Administration Functions* (`set_config` com `is_local`), <https://www.postgresql.org/docs/17/functions-admin.html>; EDPB, *Guidelines 02/2025 on processing of personal data through blockchain technologies* (eliminação e o limite da destruição de chave); Lei nº 13.709/2018 (LGPD), art. 16 e art. 18, IV e VI; OWASP ASVS 5.0, V14.2; `evidencias/T-042/owasp-asvs-l2.md` (ASVS-04).
 
 ## Alternativas consideradas
 
