@@ -64,6 +64,36 @@ QUANDO a pilha de produção subir com o perfil do Langfuse, a api e o worker DE
 - Cenário: Dada a pilha sem o overlay, Quando um turno termina, Então nada é exportado e o turno conclui normalmente.
 - Cenário: Dado o perfil do Langfuse ocioso, Quando a pilha sobe com `--wait`, Então todos os serviços ficam saudáveis sem reinício por falta de memória.
 
+### DEP-AUD-001 — Eventos de segurança registrados
+O sistema DEVE registrar em log estruturado, sem senha, token, e-mail em claro nem conteúdo, os eventos de login com sucesso e com falha, bloqueio por limite (429), recusa de CSRF ou de origem, 401, 403 e 404 de recurso de outro dono, troca de senha, logout e exclusão de conta ou documento, com horário UTC, resultado e chaves de usuário e de origem em HMAC; a borda DEVE registrar o acesso sem os cabeçalhos `Cookie`, `Set-Cookie`, `X-CSRF-Token` e `X-File-Name`. (OWASP A09; ASVS 16.3; achados C1 da T-042)
+
+- Cenário: Dadas 3 tentativas de login com senha errada, Quando o log de segurança é lido, Então há 3 eventos de falha com a chave HMAC da conta e nenhum e-mail ou senha em claro.
+- Cenário: Dada uma requisição com cookie de sessão, Quando o log de acesso da borda é lido, Então o valor do cookie não aparece.
+
+### DEP-LGPD-001 — Exclusão pelo titular
+QUANDO o titular autenticado pedir, com CSRF e reautenticação, a exclusão de um documento seu ou da própria conta, o sistema DEVE apagar o documento ou todos os dados do titular no Postgres e no Qdrant (pedido, conteúdo, versões, chunks, pontos, linhagem e turnos ligados) e responder sem revelar dados de outro titular; os backups expiram pela retenção documentada. (LGPD art. 18, IV e VI; ASVS V14.2; achado C2 da T-042)
+
+- Cenário: Dado um documento pronto do titular A, Quando A o apaga, Então os chunks e os pontos dele somem e o chat não o cita mais.
+- Cenário: Dado o titular B, Quando ele tenta apagar o documento de A, Então recebe 404 e nada muda.
+- Cenário: Dado o titular A, Quando apaga a conta, Então não consegue mais entrar e nenhum dado dele permanece no Postgres nem no Qdrant.
+
+### DEP-SEN-001 — Senhas comuns recusadas e sessões encerráveis
+O sistema DEVE recusar no cadastro e na troca de senha as senhas de uma lista embarcada das mais comuns e as que contenham o e-mail ou o nome do produto, e DEVE permitir ao titular encerrar todas as outras sessões com CSRF. (ASVS 6.2.4, 7.4.3; achados C3 e C8 da T-042)
+
+- Cenário: Dada a senha `123456789012`, Quando o cadastro é tentado, Então a API recusa com o motivo de senha fraca.
+- Cenário: Dadas duas sessões do mesmo titular, Quando ele encerra as outras, Então a outra sessão recebe 401.
+
+### DEP-LLM-001 — Limite de tokens de saída
+Toda chamada da aplicação a um modelo de linguagem DEVE ter limite configurado de tokens de saída por etapa, e os campos de texto dos itens gerados DEVEM ter tamanho máximo; resposta cortada pelo limite DEVE falhar fechada como saída inválida. (OWASP LLM10; achado C7 da T-042)
+
+- Cenário: Dada uma resposta do modelo cortada por `MAX_TOKENS`, Quando a etapa a recebe, Então o turno trata como saída inválida, sem item parcial.
+
+### DEP-SUP-001 — Cadeia de suprimentos verificável
+O CI DEVE varrer as dependências Python e npm e as imagens em busca de vulnerabilidades conhecidas, e o deploy DEVE usar imagens referenciadas por digest, publicadas com proveniência e SBOM, sem construir imagem na VM. (OWASP A03, A08; ASVS 15.2.1; achados C5 e C6 da T-042)
+
+- Cenário: Dada uma dependência com vulnerabilidade crítica conhecida, Quando o CI roda, Então o job de varredura falha.
+- Cenário: Dado o compose de produção, Quando é lido, Então cada imagem da aplicação aparece por digest e sem `build:`.
+
 ## MODIFICA
 
 ## REMOVE
