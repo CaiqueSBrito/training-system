@@ -1,0 +1,33 @@
+=== Varredura OSV-Scanner de lockfiles — R4 (pós-correção filelock 4.3.3 e minimatch 11.0.10, isolada, somente leitura) ===
+Data: 2026-12-11T15:51:31-03:00
+Data UTC: 2026-12-11T18:51:31Z
+Imagem OCI: ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
+Entrypoint: /root/osv-scanner
+Args: scan source --lockfile=uv.lock --lockfile=apps/web/package-lock.json
+Escopo: somente lockfiles (sem suprimir diskcache nem orjson; distinto da prova dos 4 digests de imagens)
+
+=== SHA-256 dos lockfiles varridos ===
+5f9affd20e40032241f23a0788bddd11cb7d13f5f8f2f77461d123607e776cf8  uv.lock
+05d2568886626a6eb8bf2dacd52878ebacd0cb3d158c3c9edd3006c9cb4deb5a  apps/web/package-lock.json
+
+=== Saída do scanner ===
+Starting filesystem walk for root: /
+Scanned /work/uv.lock file and found 243 packages
+Scanned /work/apps/web/package-lock.json file and found 525 packages
+End status: 0 dirs visited, 2 inodes visited, 2 Extract calls, 43.729918ms elapsed, 43.729969ms wall time
+
+Total 2 packages affected by 5 known vulnerabilities (0 Critical, 0 High, 1 Medium, 0 Low, 4 Unknown) from 1 ecosystem.
+0 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+-----------+---------+---------------+---------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE   | VERSION | FIXED VERSION | SOURCE  |
++-------------------------------------+------+-----------+-----------+---------+---------------+---------+
+| https://osv.dev/PYSEC-2026-2447     | 5.2  | PyPI      | diskcache | 5.6.3   | --            | uv.lock |
+| https://osv.dev/GHSA-w8v5-vhqr-4h9v |      |           |           |         |               |         |
+| https://osv.dev/PYSEC-2026-4403     |      | PyPI      | orjson    | 3.13.0  | --            | uv.lock |
+| https://osv.dev/PYSEC-2026-4404     |      | PyPI      | orjson    | 3.13.0  | --            | uv.lock |
+| https://osv.dev/PYSEC-2026-4405     |      | PyPI      | orjson    | 3.13.0  | --            | uv.lock |
+| https://osv.dev/PYSEC-2026-4406     |      | PyPI      | orjson    | 3.13.0  | --            | uv.lock |
++-------------------------------------+------+-----------+-----------+---------+---------------+---------+
+
+EXIT_CODE_OSV_SCAN=1
